@@ -1,0 +1,121 @@
+import * as React from "react";
+import { CheckCircle2, Database, FilterX, Inbox } from "lucide-react";
+import { cn } from "./utils";
+import { Button } from "./button";
+
+export type EmptyStateVariant = "default" | "filtered" | "healthy" | "unseeded";
+
+const VARIANT_CONFIG: Record<
+  EmptyStateVariant,
+  {
+    icon: React.ComponentType<{ className?: string }>;
+    containerClass: string;
+    iconWrapperClass: string;
+    iconClass: string;
+    defaultTitle: string;
+    defaultDescription: string;
+  }
+> = {
+  default: {
+    icon: Inbox,
+    containerClass: "border-[#E2E8F0] bg-white",
+    iconWrapperClass: "border-[#E2E8F0] bg-[#F1F5F9]",
+    iconClass: "text-[#475569]",
+    defaultTitle: "No records available",
+    defaultDescription:
+      "There are currently no operational records in this view.",
+  },
+  filtered: {
+    icon: FilterX,
+    containerClass: "border-[#E2E8F0] bg-white",
+    iconWrapperClass: "border-[#E2E8F0] bg-[#F1F5F9]",
+    iconClass: "text-[#475569]",
+    defaultTitle: "No records match active filters",
+    defaultDescription:
+      "Try clearing or broadening your facility scope, horizon, or search criteria.",
+  },
+  healthy: {
+    icon: CheckCircle2,
+    containerClass: "border-[#BBF7D0] bg-[#F0FDF4]",
+    iconWrapperClass: "border-[#BBF7D0] bg-white",
+    iconClass: "text-[#166534]",
+    defaultTitle: "All monitored thresholds are healthy",
+    defaultDescription:
+      "No active shortages, breaches, or urgent alerts detected for the selected scope.",
+  },
+  unseeded: {
+    icon: Database,
+    containerClass: "border-[#BAE6FD] bg-[#F0F9FF]",
+    iconWrapperClass: "border-[#BAE6FD] bg-white",
+    iconClass: "text-[#075985]",
+    defaultTitle: "Synthetic dataset not yet initialized",
+    defaultDescription:
+      "Ask an administrator to configure facilities or initialize the synthetic demonstration seed.",
+  },
+};
+
+export interface EmptyStateProps {
+  variant?: EmptyStateVariant;
+  title?: string;
+  description?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  actionLabel?: string;
+  onAction?: () => void;
+  secondaryAction?: React.ReactNode;
+  className?: string;
+}
+
+export function EmptyState({
+  variant = "default",
+  title,
+  description,
+  icon,
+  actionLabel,
+  onAction,
+  secondaryAction,
+  className,
+}: EmptyStateProps) {
+  const cfg = VARIANT_CONFIG[variant];
+  const Icon = icon ?? cfg.icon;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "flex flex-col items-center justify-center rounded-lg border px-6 py-10 text-center",
+        cfg.containerClass,
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          "flex size-12 items-center justify-center rounded-full border",
+          cfg.iconWrapperClass,
+        )}
+      >
+        <Icon className={cn("size-6", cfg.iconClass)} aria-hidden="true" />
+      </div>
+      <h3 className="mt-4 text-[15px] font-semibold text-[#0F172A]">
+        {title ?? cfg.defaultTitle}
+      </h3>
+      <p className="mt-1.5 max-w-md text-sm text-[#475569]">
+        {description ?? cfg.defaultDescription}
+      </p>
+      {(actionLabel && onAction) || secondaryAction ? (
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          {actionLabel && onAction ? (
+            <Button
+              variant={variant === "healthy" ? "outline" : "default"}
+              size="sm"
+              onClick={onAction}
+            >
+              {actionLabel}
+            </Button>
+          ) : null}
+          {secondaryAction}
+        </div>
+      ) : null}
+    </div>
+  );
+}

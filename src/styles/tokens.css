@@ -1,0 +1,121 @@
+/* MediBridge Enterprise Healthcare Design System Tokens
+ * Source: docs/UI_SPECIFICATION.md (§1.2–1.4, §3.3) & Phase 0C.2 Addendum
+ */
+
+:root {
+  /* Surface & Chrome */
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --chrome-navy: #0f172a;
+  --chrome-navy-hover: #1e293b;
+  --chrome-navy-border: #1e3a5f;
+
+  /* Brand & Interactive */
+  --brand-primary: #1e40af;
+  --brand-action: #2563eb;
+  --brand-action-hover: #1d4ed8;
+  --brand-active-indicator: #3b82f6;
+
+  /* Borders & Text */
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Semantic Status & Clinical Risk Palette */
+  --status-critical-text: #991b1b;
+  --status-critical-bg: #fef2f2;
+  --status-critical-border: #fecaca;
+
+  --status-warning-text: #9a3412;
+  --status-warning-bg: #fff7ed;
+  --status-warning-border: #fed7aa;
+
+  --status-caution-text: #854d0e;
+  --status-caution-bg: #fefce8;
+  --status-caution-border: #fef08a;
+
+  --status-healthy-text: #166534;
+  --status-healthy-bg: #f0fdf4;
+  --status-healthy-border: #bbf7d0;
+
+  --status-surplus-text: #075985;
+  --status-surplus-bg: #f0f9ff;
+  --status-surplus-border: #bae6fd;
+
+  --status-ai-text: #3730a3;
+  --status-ai-bg: #eef2ff;
+  --status-ai-border: #c7d2fe;
+
+  --status-neutral-text: #334155;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-border: #cbd5e1;
+
+  /* Radii & Layout */
+  --radius-card: 0.5rem;
+  --radius-control: 0.375rem;
+  --radius-pill: 9999px;
+  --shell-header-height: 3.5rem;
+  --shell-sidebar-width: 16rem;
+  --shell-rail-width: 4.25rem;
+}
+
+/* Base operational canvas & focus visibility */
+.mb-shell-root {
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.mb-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-mono {
+  font-family:
+    var(--font-mono, "JetBrains Mono"),
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+}
+
+/* Standardized WCAG 2.1 AA focus ring */
+.mb-focus-ring:focus-visible {
+  outline: 2px solid var(--brand-action);
+  outline-offset: 2px;
+}
+
+/* Custom subtle scrollbars for deep navy sidebar & dense tables */
+.mb-navy-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.mb-navy-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mb-navy-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+.mb-navy-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Reduced motion preference (UI_SPECIFICATION.md §3.3) */
+@media (prefers-reduced-motion: reduce) {
+  .mb-shell-root *,
+  .mb-shell-root *::before,
+  .mb-shell-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

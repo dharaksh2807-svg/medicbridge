@@ -1,0 +1,514 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleCode {
+  PLATFORM_ADMIN
+  FACILITY_MANAGER
+  INVENTORY_OFFICER
+  LOGISTICS_COORDINATOR
+  PROCUREMENT_OFFICER
+  AUDITOR
+}
+
+enum Criticality {
+  CRITICAL
+  HIGH
+  NORMAL
+  LOW
+}
+
+enum UrgencyTier {
+  CRITICAL_IMMINENT
+  HIGH
+  MODERATE
+  LOW
+}
+
+enum TransferStatus {
+  PROPOSED
+  PENDING_APPROVAL
+  RESERVED
+  DISPATCHED
+  IN_TRANSIT
+  PARTIALLY_RECEIVED
+  COMPLETED
+  REJECTED
+  CANCELLED
+  EXCEPTION
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  ORDERED
+  RECEIVED
+}
+
+enum LedgerEventType {
+  RECEIPT
+  CONSUMPTION
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  RESERVE
+  RELEASE_RESERVATION
+  QUARANTINE
+  RELEASE_QUARANTINE
+  EXPIRE
+  DISPATCH
+  TRANSFER_RECEIPT
+  WRITE_OFF
+}
+
+model User {
+  id                             String                 @id @default(uuid()) @db.Uuid
+  name                           String
+  email                          String                 @unique
+  passwordHash                   String
+  active                         Boolean                @default(true)
+  createdAt                      DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt                      DateTime               @updatedAt @db.Timestamptz(3)
+  userRole_user                  UserRole[]             @relation("UserRole_user")
+  facilityMembership_user        FacilityMembership[]   @relation("FacilityMembership_user")
+  inventoryLedgerEntry_actorUser InventoryLedgerEntry[] @relation("InventoryLedgerEntry_actorUser")
+  purchaseOrder_createdBy        PurchaseOrder[]        @relation("PurchaseOrder_createdBy")
+  purchaseOrder_approvedBy       PurchaseOrder[]        @relation("PurchaseOrder_approvedBy")
+  transfer_requestedBy           Transfer[]             @relation("Transfer_requestedBy")
+  transfer_approvedBy            Transfer[]             @relation("Transfer_approvedBy")
+  transfer_dispatchedBy          Transfer[]             @relation("Transfer_dispatchedBy")
+  transfer_receivedBy            Transfer[]             @relation("Transfer_receivedBy")
+  transferEvent_actorUser        TransferEvent[]        @relation("TransferEvent_actorUser")
+  simulationRun_createdBy        SimulationRun[]        @relation("SimulationRun_createdBy")
+  auditEvent_actorUser           AuditEvent[]           @relation("AuditEvent_actorUser")
+}
+
+model Role {
+  id            String     @id @default(uuid()) @db.Uuid
+  code          RoleCode   @unique
+  name          String
+  userRole_role UserRole[] @relation("UserRole_role")
+}
+
+model UserRole {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  roleId String @db.Uuid
+  user   User   @relation("UserRole_user", fields: [userId], references: [id], onDelete: Restrict)
+  role   Role   @relation("UserRole_role", fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, roleId])
+}
+
+model FacilityMembership {
+  id         String   @id @default(uuid()) @db.Uuid
+  active     Boolean  @default(true)
+  userId     String   @db.Uuid
+  facilityId String   @db.Uuid
+  user       User     @relation("FacilityMembership_user", fields: [userId], references: [id], onDelete: Restrict)
+  facility   Facility @relation("FacilityMembership_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, facilityId])
+}
+
+model Facility {
+  id                                    String                    @id @default(uuid()) @db.Uuid
+  code                                  String                    @unique
+  name                                  String
+  type                                  String
+  address                               String?
+  latitude                              Float?
+  longitude                             Float?
+  timezone                              String
+  status                                String                    @default("ACTIVE")
+  storageCapabilities                   String[]
+  createdAt                             DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt                             DateTime                  @updatedAt @db.Timestamptz(3)
+  medicineBatch_facility                MedicineBatch[]           @relation("MedicineBatch_facility")
+  inventoryLedgerEntry_facility         InventoryLedgerEntry[]    @relation("InventoryLedgerEntry_facility")
+  consumptionRecord_facility            ConsumptionRecord[]       @relation("ConsumptionRecord_facility")
+  stockPolicy_facility                  StockPolicy[]             @relation("StockPolicy_facility")
+  recommendation_facility               Recommendation[]          @relation("Recommendation_facility")
+  facilityMembership_facility           FacilityMembership[]      @relation("FacilityMembership_facility")
+  purchaseOrder_facility                PurchaseOrder[]           @relation("PurchaseOrder_facility")
+  transfer_donorFacility                Transfer[]                @relation("Transfer_donorFacility")
+  transfer_recipientFacility            Transfer[]                @relation("Transfer_recipientFacility")
+  recommendationCandidate_donorFacility RecommendationCandidate[] @relation("RecommendationCandidate_donorFacility")
+  routeCache_originFacility             RouteCache[]              @relation("RouteCache_originFacility")
+  routeCache_destinationFacility        RouteCache[]              @relation("RouteCache_destinationFacility")
+  auditEvent_facility                   AuditEvent[]              @relation("AuditEvent_facility")
+}
+
+model Medicine {
+  id                            String                 @id @default(uuid()) @db.Uuid
+  canonicalCode                 String                 @unique
+  genericName                   String
+  displayName                   String
+  strength                      String
+  dosageForm                    String
+  unitOfMeasure                 String
+  category                      String
+  configuredCriticality         Criticality
+  storageRequirements           String[]
+  active                        Boolean                @default(true)
+  createdAt                     DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt                     DateTime               @updatedAt @db.Timestamptz(3)
+  medicineBatch_medicine        MedicineBatch[]        @relation("MedicineBatch_medicine")
+  inventoryLedgerEntry_medicine InventoryLedgerEntry[] @relation("InventoryLedgerEntry_medicine")
+  consumptionRecord_medicine    ConsumptionRecord[]    @relation("ConsumptionRecord_medicine")
+  stockPolicy_medicine          StockPolicy[]          @relation("StockPolicy_medicine")
+  recommendation_medicine       Recommendation[]       @relation("Recommendation_medicine")
+  purchaseOrderLine_medicine    PurchaseOrderLine[]    @relation("PurchaseOrderLine_medicine")
+  transfer_medicine             Transfer[]             @relation("Transfer_medicine")
+  supplierMedicine_medicine     SupplierMedicine[]     @relation("SupplierMedicine_medicine")
+}
+
+model Supplier {
+  id                        String             @id @default(uuid()) @db.Uuid
+  code                      String             @unique
+  name                      String
+  leadTimeDays              Int
+  minimumOrderQuantity      Int
+  packSize                  Int
+  status                    String
+  contactMetadata           Json?
+  purchaseOrder_supplier    PurchaseOrder[]    @relation("PurchaseOrder_supplier")
+  supplierMedicine_supplier SupplierMedicine[] @relation("SupplierMedicine_supplier")
+}
+
+model MedicineBatch {
+  id                               String                 @id @default(uuid()) @db.Uuid
+  batchNumber                      String
+  expiryDate                       DateTime               @db.Date
+  receivedAt                       DateTime               @db.Timestamptz(3)
+  qualityStatus                    String
+  storageStatus                    String
+  physicalQuantity                 Int                    @default(0)
+  reservedQuantity                 Int                    @default(0)
+  quarantinedQuantity              Int                    @default(0)
+  expiredQuantity                  Int                    @default(0)
+  version                          Int                    @default(0)
+  createdAt                        DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt                        DateTime               @updatedAt @db.Timestamptz(3)
+  facilityId                       String                 @db.Uuid
+  medicineId                       String                 @db.Uuid
+  facility                         Facility               @relation("MedicineBatch_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+  medicine                         Medicine               @relation("MedicineBatch_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+  inventoryLedgerEntry_batch       InventoryLedgerEntry[] @relation("InventoryLedgerEntry_batch")
+  transferLineBatch_donorBatch     TransferLineBatch[]    @relation("TransferLineBatch_donorBatch")
+  transferLineBatch_recipientBatch TransferLineBatch[]    @relation("TransferLineBatch_recipientBatch")
+
+  @@unique([facilityId, medicineId, batchNumber])
+  @@unique([id, facilityId, medicineId])
+  @@index([facilityId, medicineId, expiryDate])
+}
+
+model InventoryLedgerEntry {
+  id               String          @id @default(uuid()) @db.Uuid
+  eventType        LedgerEventType
+  physicalDelta    Int             @default(0)
+  reservedDelta    Int             @default(0)
+  quarantinedDelta Int             @default(0)
+  expiredDelta     Int             @default(0)
+  referenceType    String
+  referenceId      String
+  reason           String
+  idempotencyKey   String
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  facilityId       String          @db.Uuid
+  medicineId       String          @db.Uuid
+  batchId          String          @db.Uuid
+  actorUserId      String          @db.Uuid
+  facility         Facility        @relation("InventoryLedgerEntry_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+  medicine         Medicine        @relation("InventoryLedgerEntry_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+  batch            MedicineBatch   @relation("InventoryLedgerEntry_batch", fields: [batchId], references: [id], onDelete: Restrict)
+  actorUser        User            @relation("InventoryLedgerEntry_actorUser", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([idempotencyKey])
+  @@index([facilityId, medicineId, createdAt])
+}
+
+model IdempotencyRecord {
+  key         String   @id
+  action      String
+  entityType  String
+  entityId    String   @db.Uuid
+  requestHash String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model ConsumptionRecord {
+  id         String   @id @default(uuid()) @db.Uuid
+  consumedOn DateTime @db.Date
+  quantity   Int
+  source     String
+  confidence Float?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  facilityId String   @db.Uuid
+  medicineId String   @db.Uuid
+  facility   Facility @relation("ConsumptionRecord_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+  medicine   Medicine @relation("ConsumptionRecord_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+
+  @@index([facilityId, medicineId, consumedOn])
+}
+
+model StockPolicy {
+  id                          String       @id @default(uuid()) @db.Uuid
+  safetyStockQuantity         Int
+  reviewPeriodDays            Int
+  forecastHorizonDays         Int
+  donorReviewPeriodDays       Int          @default(7)
+  criticalityOverride         Criticality?
+  minRemainingShelfLifeDays   Int?
+  deliverySafetyBufferMinutes Int
+  serviceDependencyScore      Float
+  updatedAt                   DateTime     @updatedAt @db.Timestamptz(3)
+  facilityId                  String       @db.Uuid
+  medicineId                  String       @db.Uuid
+  facility                    Facility     @relation("StockPolicy_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+  medicine                    Medicine     @relation("StockPolicy_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+
+  @@unique([facilityId, medicineId])
+}
+
+model PurchaseOrder {
+  id                              String              @id @default(uuid()) @db.Uuid
+  status                          PurchaseOrderStatus @default(DRAFT)
+  orderedAt                       DateTime?           @db.Timestamptz(3)
+  expectedDeliveryAt              DateTime?           @db.Timestamptz(3)
+  currency                        String              @db.Char(3)
+  subtotalMinor                   Int
+  createdAt                       DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt                       DateTime            @updatedAt @db.Timestamptz(3)
+  facilityId                      String              @db.Uuid
+  supplierId                      String              @db.Uuid
+  createdById                     String              @db.Uuid
+  approvedById                    String?             @db.Uuid
+  facility                        Facility            @relation("PurchaseOrder_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+  supplier                        Supplier            @relation("PurchaseOrder_supplier", fields: [supplierId], references: [id], onDelete: Restrict)
+  createdBy                       User                @relation("PurchaseOrder_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy                      User?               @relation("PurchaseOrder_approvedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  purchaseOrderLine_purchaseOrder PurchaseOrderLine[] @relation("PurchaseOrderLine_purchaseOrder")
+}
+
+model PurchaseOrderLine {
+  id               String        @id @default(uuid()) @db.Uuid
+  quantityOrdered  Int
+  quantityReceived Int           @default(0)
+  unitCostMinor    Int
+  packSizeSnapshot Int
+  purchaseOrderId  String        @db.Uuid
+  medicineId       String        @db.Uuid
+  purchaseOrder    PurchaseOrder @relation("PurchaseOrderLine_purchaseOrder", fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  medicine         Medicine      @relation("PurchaseOrderLine_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+}
+
+model Transfer {
+  id                           String                @id @default(uuid()) @db.Uuid
+  code                         String                @unique
+  status                       TransferStatus        @default(PROPOSED)
+  proposedQuantity             Int
+  approvedQuantity             Int?
+  dispatchedQuantity           Int?
+  receivedQuantity             Int                   @default(0)
+  requiredBy                   DateTime?             @db.Timestamptz(3)
+  estimatedArrivalAt           DateTime?             @db.Timestamptz(3)
+  approvedAt                   DateTime?             @db.Timestamptz(3)
+  reservationExpiresAt         DateTime?             @db.Timestamptz(3)
+  routeSnapshot                Json?
+  costSnapshot                 Json?
+  priority                     UrgencyTier
+  version                      Int                   @default(0)
+  createdAt                    DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt                    DateTime              @updatedAt @db.Timestamptz(3)
+  donorFacilityId              String                @db.Uuid
+  recipientFacilityId          String                @db.Uuid
+  medicineId                   String                @db.Uuid
+  recommendationId             String?               @db.Uuid
+  requestedById                String                @db.Uuid
+  approvedById                 String?               @db.Uuid
+  dispatchedById               String?               @db.Uuid
+  receivedById                 String?               @db.Uuid
+  donorFacility                Facility              @relation("Transfer_donorFacility", fields: [donorFacilityId], references: [id], onDelete: Restrict)
+  recipientFacility            Facility              @relation("Transfer_recipientFacility", fields: [recipientFacilityId], references: [id], onDelete: Restrict)
+  medicine                     Medicine              @relation("Transfer_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+  recommendation               Recommendation?       @relation("Transfer_recommendation", fields: [recommendationId], references: [id], onDelete: Restrict)
+  requestedBy                  User                  @relation("Transfer_requestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
+  approvedBy                   User?                 @relation("Transfer_approvedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  dispatchedBy                 User?                 @relation("Transfer_dispatchedBy", fields: [dispatchedById], references: [id], onDelete: Restrict)
+  receivedBy                   User?                 @relation("Transfer_receivedBy", fields: [receivedById], references: [id], onDelete: Restrict)
+  transferLineBatch_transfer   TransferLineBatch[]   @relation("TransferLineBatch_transfer")
+  transferEvent_transfer       TransferEvent[]       @relation("TransferEvent_transfer")
+  decisionExplanation_transfer DecisionExplanation[] @relation("DecisionExplanation_transfer")
+
+  @@index([status, createdAt])
+}
+
+model TransferLineBatch {
+  id                      String         @id @default(uuid()) @db.Uuid
+  batchNumberSnapshot     String
+  batchExpirySnapshot     DateTime       @db.Date
+  allocatedQuantity       Int
+  dispatchedQuantity      Int            @default(0)
+  receivedGoodQuantity    Int            @default(0)
+  receivedDamagedQuantity Int            @default(0)
+  discrepancyQuantity     Int            @default(0)
+  transferId              String         @db.Uuid
+  donorBatchId            String         @db.Uuid
+  recipientBatchId        String?        @db.Uuid
+  transfer                Transfer       @relation("TransferLineBatch_transfer", fields: [transferId], references: [id], onDelete: Restrict)
+  donorBatch              MedicineBatch  @relation("TransferLineBatch_donorBatch", fields: [donorBatchId], references: [id], onDelete: Restrict)
+  recipientBatch          MedicineBatch? @relation("TransferLineBatch_recipientBatch", fields: [recipientBatchId], references: [id], onDelete: Restrict)
+
+  @@unique([transferId, donorBatchId])
+}
+
+model TransferEvent {
+  id             String          @id @default(uuid()) @db.Uuid
+  fromStatus     TransferStatus?
+  toStatus       TransferStatus
+  note           String?
+  metadata       Json?
+  idempotencyKey String
+  receiptReference String?
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  transferId     String          @db.Uuid
+  actorUserId    String          @db.Uuid
+  transfer       Transfer        @relation("TransferEvent_transfer", fields: [transferId], references: [id], onDelete: Restrict)
+  actorUser      User            @relation("TransferEvent_actorUser", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([transferId, createdAt])
+  @@index([idempotencyKey])
+  @@unique([transferId, receiptReference])
+}
+
+model Recommendation {
+  id                                     String                    @id @default(uuid()) @db.Uuid
+  status                                 String
+  predictedStockoutAt                    DateTime?                 @db.Timestamptz(3)
+  requiredQuantity                       Int
+  priorityScore                          Float
+  reasonCodes                            String[]
+  inputSnapshot                          Json
+  createdAt                              DateTime                  @default(now()) @db.Timestamptz(3)
+  expiresAt                              DateTime?                 @db.Timestamptz(3)
+  facilityId                             String                    @db.Uuid
+  medicineId                             String                    @db.Uuid
+  facility                               Facility                  @relation("Recommendation_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+  medicine                               Medicine                  @relation("Recommendation_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+  transfer_recommendation                Transfer[]                @relation("Transfer_recommendation")
+  recommendationCandidate_recommendation RecommendationCandidate[] @relation("RecommendationCandidate_recommendation")
+  decisionExplanation_recommendation     DecisionExplanation[]     @relation("DecisionExplanation_recommendation")
+
+  @@index([facilityId, status, createdAt])
+}
+
+model RecommendationCandidate {
+  id                    String         @id @default(uuid()) @db.Uuid
+  feasible              Boolean
+  rejectionCodes        String[]
+  transferableQuantity  Int
+  geographicDistanceKm  Float?
+  roadDistanceKm        Float?
+  etaMinutes            Float?
+  deadlineMarginMinutes Float?
+  estimatedCostMinor    Int?
+  currency              String?        @db.Char(3)
+  rankScore             Float?
+  routeSource           String?
+  calculationSnapshot   Json
+  recommendationId      String         @db.Uuid
+  donorFacilityId       String         @db.Uuid
+  recommendation        Recommendation @relation("RecommendationCandidate_recommendation", fields: [recommendationId], references: [id], onDelete: Restrict)
+  donorFacility         Facility       @relation("RecommendationCandidate_donorFacility", fields: [donorFacilityId], references: [id], onDelete: Restrict)
+}
+
+model RouteCache {
+  id                    String   @id @default(uuid()) @db.Uuid
+  provider              String
+  distanceMeters        Float
+  durationSeconds       Float
+  retrievedAt           DateTime @db.Timestamptz(3)
+  expiresAt             DateTime @db.Timestamptz(3)
+  routeGeometry         Json?
+  originFacilityId      String   @db.Uuid
+  destinationFacilityId String   @db.Uuid
+  originFacility        Facility @relation("RouteCache_originFacility", fields: [originFacilityId], references: [id], onDelete: Restrict)
+  destinationFacility   Facility @relation("RouteCache_destinationFacility", fields: [destinationFacilityId], references: [id], onDelete: Restrict)
+}
+
+model SimulationRun {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String
+  scenarioType   String
+  inputSnapshot  Json
+  outputSnapshot Json
+  status         String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  createdById    String   @db.Uuid
+  createdBy      User     @relation("SimulationRun_createdBy", fields: [createdById], references: [id], onDelete: Restrict)
+}
+
+model DecisionExplanation {
+  id               String          @id @default(uuid()) @db.Uuid
+  provider         String
+  text             String
+  facts            Json
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  recommendationId String?         @db.Uuid
+  transferId       String?         @db.Uuid
+  recommendation   Recommendation? @relation("DecisionExplanation_recommendation", fields: [recommendationId], references: [id], onDelete: Restrict)
+  transfer         Transfer?       @relation("DecisionExplanation_transfer", fields: [transferId], references: [id], onDelete: Restrict)
+}
+
+model AuditEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  action      String
+  entityType  String
+  entityId    String
+  reason      String
+  metadata    Json?
+  requestId   String
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  actorUserId String?   @db.Uuid
+  facilityId  String?   @db.Uuid
+  actorUser   User?     @relation("AuditEvent_actorUser", fields: [actorUserId], references: [id], onDelete: Restrict)
+  facility    Facility? @relation("AuditEvent_facility", fields: [facilityId], references: [id], onDelete: Restrict)
+
+  @@index([facilityId, createdAt])
+}
+
+model TransportPricingProfile {
+  id                         String  @id @default(uuid()) @db.Uuid
+  name                       String
+  currency                   String  @db.Char(3)
+  fixedVehicleMinor          Int
+  ratePerKmMinor             Int
+  handlingCostMinor          Int
+  specialHandlingMinor       Int
+  coldChainCostMinor         Int
+  supportsColdChain          Boolean
+  maxUnitsPerTrip            Int
+  maxColdChainTransitMinutes Int?
+  source                     String  @default("CONFIGURED_SIMULATION")
+}
+
+model SupplierMedicine {
+  id                   String   @id @default(uuid()) @db.Uuid
+  leadTimeDays         Int
+  minimumOrderQuantity Int
+  packSize             Int
+  unitCostMinor        Int
+  currency             String   @db.Char(3)
+  supplierId           String   @db.Uuid
+  medicineId           String   @db.Uuid
+  supplier             Supplier @relation("SupplierMedicine_supplier", fields: [supplierId], references: [id], onDelete: Restrict)
+  medicine             Medicine @relation("SupplierMedicine_medicine", fields: [medicineId], references: [id], onDelete: Restrict)
+
+  @@unique([supplierId, medicineId])
+}
