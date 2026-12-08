@@ -181,11 +181,12 @@ Credentialed verification confirmed this model is available and generated an app
 Build before running the complete database/HTTP suite. Explicitly set `TEST_DATABASE_URL` to isolated local PostgreSQL with create-schema permission.
 
 ```sh
+npm run quality:check
 npm run lint
 npm run typecheck
 npm run db:validate
 npm run build
-npm run test:integration -- --coverage
+MEDIBRIDGE_AI_EXPLANATIONS_ENABLED=false npm run test:integration -- --coverage
 ```
 
 The integration runner creates a unique `medibridge_test_*` schema, applies all migrations, seeds synthetic fixtures, starts the built app on port 3187, runs the entire suite and removes its schema. `DIRECT_URL` is a fallback connection, so explicitly supply the local test URL. Keep port 3187 available.
@@ -197,11 +198,11 @@ The integration runner creates a unique `medibridge_test_*` schema, applies all 
 | **Code Quality** | Modular services and pure engines, strict TypeScript, shared Zod contracts, three retained migrations. Lint, typecheck, schema validation and production build passed |
 | **Security** | Real Auth.js/RBAC/scope, separation-of-duties, idempotency and concurrent-stock integration tests. Transactional ledger/audit. Redacted scan results and limitations are documented |
 | **Efficiency** | Accepted-source local medians improved emergency intelligence from 314.1 to 102.5 ms and executive dashboard from 339.1 to 165.3 ms. Five sequential warm samples per endpoint. Small local sample |
-| **Testing** | Fresh complete run passed 634 tests across 60 files with zero failures/skips. Currency remediation then passed 20 focused explanation tests, including four new unit regressions, plus a dedicated fact-scope integration regression |
+| **Testing** | Local hardening acceptance passed 694 tests across 68 files with zero failures/skips. Added behavioral coverage targets API adapters, authorization/error boundaries, reservation integrity and Gemini output validation |
 | **Accessibility** | Prior accepted-source axe checks reported zero violations across four representative routes at 390 and 1440 px, with keyboard/focus and overflow checks |
 | **Problem Statement Alignment** | All five requested capabilities connect shortage detection to safe replenishment, expiry rescue and transparent decision support |
 
-The complete-run V8 coverage measured 63.88% statements, 58.10% branches, 52.82% functions and 65.59% lines before the focused currency remediation. Domain statement coverage was 89.71%. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. Performance/accessibility measurements are reused from the accepted source. [Exact verification scope](docs/SUBMISSION_VERIFICATION.md) · [Prior measured evidence](docs/FINAL_OPTIMIZATION.md)
+The local hardening candidate measured **65.15% statements, 59.27% branches, 53.85% functions and 66.87% lines**. Domain statement coverage was 89.80%. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. Performance/accessibility measurements are reused from the accepted source. The hardening report records before/after maintainability metrics, exact commands, the initial transient HTTP test failure and successful diagnostic retry. [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [Prior submission verification](docs/SUBMISSION_VERIFICATION.md) · [Accepted optimization evidence](docs/FINAL_OPTIMIZATION.md)
 
 ## Assumptions and limitations
 

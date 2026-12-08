@@ -13,14 +13,15 @@ import type {
   DataProvenance,
   RouteSource,
   UrgencyTier,
-} from "@/components/shared/types";
+} from "@/contracts/display";
 
 /**
  * Approved Facility Location Contract & Logistics Map View Models.
  * Strictly consumes Phase 0 DTO shapes from `src/contracts/dto.ts`.
  */
 
-export type FacilityMarkerShape = "hospital" | "clinic" | "care_centre" | "depot";
+export type FacilityMarkerShape =
+  "hospital" | "clinic" | "care_centre" | "depot";
 
 export type FacilityNetworkRole =
   | "RECIPIENT_SELECTED"
@@ -157,9 +158,7 @@ export interface LogisticsMapActorScope {
 }
 
 export type AdapterPreviewMode =
-  | "SIMULATED_FALLBACK"
-  | "MOCK_PROVIDER_COMPARISON"
-  | "PROVIDER_UNAVAILABLE";
+  "SIMULATED_FALLBACK" | "MOCK_PROVIDER_COMPARISON" | "PROVIDER_UNAVAILABLE";
 
 export interface MapLayerVisibility {
   facilities: boolean;
@@ -191,7 +190,11 @@ export interface LogisticsNetworkPayload {
   transportProfiles: TransportProfileOption[];
   routingHealth: "OSRM_LIVE" | "SIMULATED_FALLBACK" | "UNAVAILABLE";
   dataSource: "api" | "simulated_fallback";
-  unavailable?: Array<{ facilityId: string; medicineId: string; reasonCodes: string[] }>;
+  unavailable?: Array<{
+    facilityId: string;
+    medicineId: string;
+    reasonCodes: string[];
+  }>;
   endpointStatusNote?: string;
 }
 

@@ -141,7 +141,7 @@ export type TransferDTO = {
   donorFacilityId: UUID;
   recipientFacilityId: UUID;
   medicineId: UUID;
-  status: import("./transfers").TransferStatus;
+  status: import("./transfer-status").TransferStatus;
   proposedQuantity: Quantity;
   approvedQuantity: Quantity | null;
   dispatchedQuantity: Quantity | null;

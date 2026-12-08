@@ -1,4 +1,19 @@
-import { recommendationRecordSchema, redistributionResponseSchema } from "@/contracts/phase-three-responses";
+import {
+  asRecord,
+  asString,
+  asNumber,
+  asNullableNumber,
+  asNullableString,
+  readApiError,
+  isUnmountedEndpointResponse,
+  createIdempotencyKey,
+  defaultApiErrorCode,
+  defaultApiErrorMessage,
+} from "@/lib/api-response";
+import {
+  recommendationRecordSchema,
+  redistributionResponseSchema,
+} from "@/contracts/phase-three-responses";
 import { transferProposalSchema } from "@/contracts/transfers";
 import type {
   DonorCandidateDTO,
@@ -42,53 +57,19 @@ export class RedistributionApiError extends Error {
   }
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNullableString(value: unknown): string | null {
-  return typeof value === "string" ? value : null;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function asNullableNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
 async function parseErrorResponse(
   response: Response,
 ): Promise<RedistributionApiError> {
-  const rawJson: unknown = await response.json().catch(() => null);
-  const errorObj = asRecord(asRecord(rawJson).error);
+  const errorObj = await readApiError(response);
 
   const code =
-    asNullableString(errorObj.code) ??
-    (response.status === 401
-      ? "UNAUTHENTICATED"
-      : response.status === 403
-        ? "FORBIDDEN"
-        : response.status === 404
-          ? "NOT_FOUND"
-          : "INTERNAL_ERROR");
-
+    asNullableString(errorObj.code) ?? defaultApiErrorCode(response.status);
   const message =
     asNullableString(errorObj.message) ??
-    (response.status === 401
-      ? "Authentication required."
-      : response.status === 403
-        ? "Access restricted for this facility or role."
-        : response.status === 404
-          ? "Requested recommendation was not found."
-          : `Request failed with status ${response.status}.`);
+    defaultApiErrorMessage(response.status, {
+      403: "Access restricted for this facility or role.",
+      404: "Requested recommendation was not found.",
+    });
 
   return new RedistributionApiError(
     response.status,
@@ -103,16 +84,6 @@ async function parseErrorResponse(
  * Distinguishes an unmounted Phase 3 endpoint (Next.js 404 HTML / 405 / 501)
  * from a mounted API endpoint returning a structured ApiError envelope.
  */
-async function isUnmountedEndpointResponse(response: Response): Promise<boolean> {
-  if (response.status === 405 || response.status === 501) return true;
-  if (response.status !== 404) return false;
-  const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/json")) return true;
-  const cloned = response.clone();
-  const payload = await cloned.json().catch(() => null);
-  const errorObj = asRecord(asRecord(payload).error);
-  return typeof errorObj.code !== "string";
-}
 
 function findFallbackFacility(
   facilityId: string,
@@ -289,7 +260,10 @@ export function normalizeApiRecommendation(
   const recipientFacility =
     (obj.recipientFacility as FacilityDTO | undefined) ??
     matchedFixture?.recipientFacility ??
-    findFallbackFacility(recommendation.recipientFacilityId, context?.facilities);
+    findFallbackFacility(
+      recommendation.recipientFacilityId,
+      context?.facilities,
+    );
   const medicine =
     (obj.medicine as MedicineDTO | undefined) ??
     matchedFixture?.medicine ??
@@ -322,7 +296,8 @@ export function normalizeApiRecommendation(
     recommendation,
     code: asString(
       obj.code,
-      matchedFixture?.code ?? `REC-${recommendation.id.slice(0, 8).toUpperCase()}`,
+      matchedFixture?.code ??
+        `REC-${recommendation.id.slice(0, 8).toUpperCase()}`,
     ),
     status,
     expiresAt: asNullableString(obj.expiresAt),
@@ -345,7 +320,9 @@ export function normalizeApiRecommendation(
       openProposedReference: asNullableString(
         rawRecipientContext.openProposedReference,
       ),
-      averageDailyUsage: asNullableNumber(rawRecipientContext.averageDailyUsage),
+      averageDailyUsage: asNullableNumber(
+        rawRecipientContext.averageDailyUsage,
+      ),
       daysOfSupply: asNullableNumber(rawRecipientContext.daysOfSupply),
       dataQuality:
         rawRecipientContext.dataQuality === "SUFFICIENT" ||
@@ -427,7 +404,7 @@ export async function fetchRedistributionRecommendations(params: {
     cache: "no-store",
   });
 
-  if (params.previewFixtures && await isUnmountedEndpointResponse(response)) {
+  if (params.previewFixtures && (await isUnmountedEndpointResponse(response))) {
     return buildScopedRedistributionFallback(params.scope, params.facilityId);
   }
 
@@ -437,7 +414,12 @@ export async function fetchRedistributionRecommendations(params: {
 
   const json = (await response.json()) as { data?: unknown };
   if (!params.previewFixtures) {
-    if (!redistributionResponseSchema.safeParse(json.data).success) throw new RedistributionApiError(502, "INVALID_RESPONSE", "Invalid redistribution API response.");
+    if (!redistributionResponseSchema.safeParse(json.data).success)
+      throw new RedistributionApiError(
+        502,
+        "INVALID_RESPONSE",
+        "Invalid redistribution API response.",
+      );
     return json.data as RedistributionListPayload;
   }
   const envelopeData = json.data;
@@ -485,7 +467,7 @@ export async function fetchRedistributionRecommendationDetail(params: {
     },
   );
 
-  if (params.previewFixtures && await isUnmountedEndpointResponse(response)) {
+  if (params.previewFixtures && (await isUnmountedEndpointResponse(response))) {
     const fallback = buildScopedRedistributionDetailFallback(
       params.id,
       params.scope,
@@ -512,8 +494,18 @@ export async function fetchRedistributionRecommendationDetail(params: {
   }
 
   const json = (await response.json()) as { data?: unknown };
-  if (!params.previewFixtures && !recommendationRecordSchema.safeParse(json.data).success) throw new RedistributionApiError(502, "INVALID_RESPONSE", "Invalid recommendation API response.");
-  const record = params.previewFixtures ? normalizeApiRecommendation(json.data) : json.data as RedistributionRecommendationRecord;
+  if (
+    !params.previewFixtures &&
+    !recommendationRecordSchema.safeParse(json.data).success
+  )
+    throw new RedistributionApiError(
+      502,
+      "INVALID_RESPONSE",
+      "Invalid recommendation API response.",
+    );
+  const record = params.previewFixtures
+    ? normalizeApiRecommendation(json.data)
+    : (json.data as RedistributionRecommendationRecord);
 
   const hasProviderRoute = record.recommendation.candidates.some(
     (c) =>
@@ -522,7 +514,8 @@ export async function fetchRedistributionRecommendationDetail(params: {
       (c.route.source === "CACHE" && c.route.originalSource !== "SIMULATED"),
   );
   const hasSimulatedRoute = record.recommendation.candidates.some(
-    (c) => c.route.source === "SIMULATED" || c.route.originalSource === "SIMULATED",
+    (c) =>
+      c.route.source === "SIMULATED" || c.route.originalSource === "SIMULATED",
   );
 
   return {
@@ -564,7 +557,7 @@ export async function refreshRedistributionRecommendation(params: {
     },
   );
 
-  if (params.previewFixtures && await isUnmountedEndpointResponse(response)) {
+  if (params.previewFixtures && (await isUnmountedEndpointResponse(response))) {
     return {
       status: "endpoint_unavailable",
       message:
@@ -579,8 +572,11 @@ export async function refreshRedistributionRecommendation(params: {
   const json = (await response.json()) as { data?: unknown };
   return {
     status: "refreshed",
-    record: recommendationRecordSchema.parse(json.data) as unknown as RedistributionRecommendationRecord,
-    message: "Recommendation refreshed against live backend stock and route state.",
+    record: recommendationRecordSchema.parse(
+      json.data,
+    ) as unknown as RedistributionRecommendationRecord,
+    message:
+      "Recommendation refreshed against live backend stock and route state.",
   };
 }
 
@@ -601,7 +597,10 @@ export async function requestRecommendationExplanation(params: {
       body: JSON.stringify({ recommendationId: params.recommendationId }),
     });
 
-    if (params.previewFixtures && await isUnmountedEndpointResponse(response)) {
+    if (
+      params.previewFixtures &&
+      (await isUnmountedEndpointResponse(response))
+    ) {
       return {
         ...params.currentRecord.explanation,
         provider: "DETERMINISTIC_TEMPLATE",
@@ -661,10 +660,7 @@ export async function requestRecommendationExplanation(params: {
 }
 
 export function createRedistributionIdempotencyKey(prefix = "redist"): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `${prefix}-${crypto.randomUUID()}`;
-  }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return createIdempotencyKey(prefix);
 }
 
 /**
@@ -685,7 +681,12 @@ export async function submitRecommendationForApproval(params: {
   estimatedArrivalAt?: string | null;
   fetchImpl?: typeof fetch;
 }): Promise<SubmitForApprovalResult> {
-  if (!params.previewFixtures) throw new RedistributionApiError(501, "PHASE_4_UNAVAILABLE", "Transfer submission awaits Phase 4 integration.");
+  if (!params.previewFixtures)
+    throw new RedistributionApiError(
+      501,
+      "PHASE_4_UNAVAILABLE",
+      "Transfer submission awaits Phase 4 integration.",
+    );
   const validated = transferProposalSchema.parse({
     recommendationId: params.recommendationId,
     donorFacilityId: params.donorFacilityId,
@@ -741,7 +742,10 @@ export async function submitRecommendationForApproval(params: {
   const createdJson = (await createResp.json()) as { data: TransferDTO };
   const createdTransfer = createdJson.data;
 
-  const submitIdempotencyKey = `${validated.idempotencyKey}-submit`.slice(0, 128);
+  const submitIdempotencyKey = `${validated.idempotencyKey}-submit`.slice(
+    0,
+    128,
+  );
   const submitResp = await fetchFn(
     `/api/v1/transfers/${encodeURIComponent(createdTransfer.id)}/submit`,
     {
@@ -799,12 +803,21 @@ export async function rejectRecommendationOrTransfer(params: {
   reason: string;
   category: string;
   idempotencyKey: string;
-  linkedTransfer?: { id: string; status: string; isMockPreview: boolean } | null;
+  linkedTransfer?: {
+    id: string;
+    status: string;
+    isMockPreview: boolean;
+  } | null;
   canRejectPendingTransfer?: boolean;
   rejectedAtIso: string;
   fetchImpl?: typeof fetch;
 }): Promise<RejectRecommendationResult> {
-  if (!params.previewFixtures) throw new RedistributionApiError(501, "PHASE_4_UNAVAILABLE", "Recommendation rejection awaits a persisted review workflow in Phase 4.");
+  if (!params.previewFixtures)
+    throw new RedistributionApiError(
+      501,
+      "PHASE_4_UNAVAILABLE",
+      "Recommendation rejection awaits a persisted review workflow in Phase 4.",
+    );
   const trimmedReason = params.reason.trim();
   if (!trimmedReason) {
     throw new RedistributionApiError(
@@ -936,7 +949,11 @@ export function getModifiableQuantityBounds(
   candidate: DonorCandidateDTO | null,
   details?: CandidateDisplayDetails | null,
 ): { min: number; max: number } {
-  if (!candidate || !candidate.feasible || candidate.transferableQuantity <= 0) {
+  if (
+    !candidate ||
+    !candidate.feasible ||
+    candidate.transferableQuantity <= 0
+  ) {
     return { min: 0, max: 0 };
   }
   const vehicleCap = details?.maxUnitsPerTrip ?? candidate.transferableQuantity;
@@ -969,7 +986,10 @@ export function filterRecommendations(
       return false;
     }
 
-    if (filters.medicineId && recommendation.medicineId !== filters.medicineId) {
+    if (
+      filters.medicineId &&
+      recommendation.medicineId !== filters.medicineId
+    ) {
       return false;
     }
 
@@ -980,7 +1000,10 @@ export function filterRecommendations(
       if (!hasBatch) return false;
     }
 
-    if (filters.priority !== "ALL" && recommendation.priority !== filters.priority) {
+    if (
+      filters.priority !== "ALL" &&
+      recommendation.priority !== filters.priority
+    ) {
       return false;
     }
 
@@ -1051,7 +1074,9 @@ export function hasActiveRedistributionFilters(
   );
 }
 
-export function formatMinutesDuration(minutes: number | null | undefined): string {
+export function formatMinutesDuration(
+  minutes: number | null | undefined,
+): string {
   if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) {
     return "Unknown";
   }
@@ -1069,7 +1094,9 @@ export function formatMinutesDuration(minutes: number | null | undefined): strin
   return `${mins}m`;
 }
 
-export function formatDeadlineMargin(marginMinutes: number | null | undefined): string {
+export function formatDeadlineMargin(
+  marginMinutes: number | null | undefined,
+): string {
   if (marginMinutes === null || marginMinutes === undefined) {
     return "Unknown";
   }

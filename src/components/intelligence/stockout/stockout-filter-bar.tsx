@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { FilterX, Search, X } from "lucide-react";
 import type { FacilityDTO, MedicineDTO } from "@/contracts/dto";
 import { Button } from "@/components/shared/button";

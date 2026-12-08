@@ -51,7 +51,8 @@ function collectAuthorizedNumbers(obj: unknown, allowed: Set<string>): void {
     return;
   }
   if (obj && typeof obj === "object") {
-    for (const val of Object.values(obj)) collectAuthorizedNumbers(val, allowed);
+    for (const val of Object.values(obj))
+      collectAuthorizedNumbers(val, allowed);
   }
 }
 
@@ -76,6 +77,9 @@ export function verifyLlmExplanation(
     candidate.headline,
     candidate.summary,
     ...candidate.keyFactors,
+    ...candidate.constraintsSummary.passed,
+    ...candidate.constraintsSummary.failed,
+    ...candidate.uncertaintyDisclosures,
     candidate.recommendedNextAction,
   ].join("\n");
 

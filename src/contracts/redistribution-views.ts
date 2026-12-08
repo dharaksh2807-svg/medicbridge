@@ -13,7 +13,7 @@ import type {
   CanonicalRoleCode,
   ForecastDataQuality,
   UrgencyTier,
-} from "@/components/shared/types";
+} from "@/contracts/display";
 
 export interface RedistributionActorScope {
   userId: string;
@@ -24,10 +24,7 @@ export interface RedistributionActorScope {
 }
 
 export type RecommendationReviewStatus =
-  | "OPEN"
-  | "SUBMITTED_FOR_APPROVAL"
-  | "REJECTED"
-  | "EXPIRED";
+  "OPEN" | "SUBMITTED_FOR_APPROVAL" | "REJECTED" | "EXPIRED";
 
 export interface RecipientOperationalContext {
   usableAvailableQuantity: number;
@@ -137,7 +134,11 @@ export interface RedistributionRecommendationRecord {
   rejectionRecord?: RejectedRecommendationRecord;
   dataSource: "api" | "mock_preview";
   operationsAvailable?: boolean;
-  safety?: { requiresHumanReview: boolean; feasibilityStatus: string; uncertaintyFlags: string[] };
+  safety?: {
+    requiresHumanReview: boolean;
+    feasibilityStatus: string;
+    uncertaintyFlags: string[];
+  };
 }
 
 export interface RedistributionListPayload {
@@ -146,7 +147,11 @@ export interface RedistributionListPayload {
   routingHealth: "OSRM_LIVE" | "SIMULATED_FALLBACK" | "UNAVAILABLE";
   recommendations: RedistributionRecommendationRecord[];
   dataSource: "api" | "mock_preview";
-  unavailable?: Array<{ facilityId: string; medicineId: string; reasonCodes: string[] }>;
+  unavailable?: Array<{
+    facilityId: string;
+    medicineId: string;
+    reasonCodes: string[];
+  }>;
   endpointStatusNote?: string;
 }
 
@@ -156,7 +161,11 @@ export interface RedistributionDetailPayload {
   routingHealth: "OSRM_LIVE" | "SIMULATED_FALLBACK" | "UNAVAILABLE";
   record: RedistributionRecommendationRecord;
   dataSource: "api" | "mock_preview";
-  unavailable?: Array<{ facilityId: string; medicineId: string; reasonCodes: string[] }>;
+  unavailable?: Array<{
+    facilityId: string;
+    medicineId: string;
+    reasonCodes: string[];
+  }>;
   endpointStatusNote?: string;
 }
 
@@ -176,9 +185,7 @@ export interface RejectRecommendationResult {
 }
 
 export type FeasibilityFilterMode =
-  | "ALL"
-  | "FEASIBLE_ONLY"
-  | "ESCALATION_OR_CONSTRAINED";
+  "ALL" | "FEASIBLE_ONLY" | "ESCALATION_OR_CONSTRAINED";
 
 export interface RedistributionFilterState {
   facilityId: string | null;

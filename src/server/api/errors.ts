@@ -12,7 +12,7 @@ export class ApiFailure extends Error {
 }
 export function errorResponse(
   error: unknown,
-  requestId = randomUUID(),
+  requestId: string = randomUUID(),
 ): Response {
   if (
     error &&

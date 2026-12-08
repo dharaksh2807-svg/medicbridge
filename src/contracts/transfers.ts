@@ -8,19 +8,9 @@ import {
   paginationSchema,
 } from "./common";
 import type { TransferDTO } from "./dto";
-export const transferStatusSchema = z.enum([
-  "PROPOSED",
-  "PENDING_APPROVAL",
-  "RESERVED",
-  "DISPATCHED",
-  "IN_TRANSIT",
-  "PARTIALLY_RECEIVED",
-  "COMPLETED",
-  "REJECTED",
-  "CANCELLED",
-  "EXCEPTION",
-]);
-export type TransferStatus = z.infer<typeof transferStatusSchema>;
+import { transferStatusSchema, type TransferStatus } from "./transfer-status";
+export { transferStatusSchema, type TransferStatus } from "./transfer-status";
+
 export const transferProposalSchema = z
   .object({
     recommendationId: uuidSchema.optional(),

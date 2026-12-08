@@ -1,10 +1,33 @@
 import "server-only";
+import { z } from "zod";
+import { explanationOutputSchema } from "@/contracts/explanations";
 import type {
   ExplanationFactBundle,
   ExplanationOutput,
 } from "@/contracts/explanations";
 import { ADVISORY_NOTICE } from "@/domain/explanations/templates";
 import type { ExplanationProvider } from "@/domain/explanations/types";
+
+const geminiEnvelopeSchema = z.object({
+  candidates: z.array(
+    z.object({
+      content: z.object({ parts: z.array(z.object({ text: z.string() })) }),
+    }),
+  ),
+});
+
+// Only narrative fields come from the provider. Identity and provenance stay server-owned.
+const geminiNarrativeSchema = explanationOutputSchema
+  .pick({
+    headline: true,
+    summary: true,
+    keyFactors: true,
+    constraintsSummary: true,
+    uncertaintyDisclosures: true,
+    recommendedNextAction: true,
+    citedFactKeys: true,
+  })
+  .strip();
 
 export interface GeminiProviderConfig {
   readonly apiKey: string;
@@ -40,7 +63,9 @@ export function createOptionalGeminiProviderFromEnv(): GeminiExplanationProvider
   }
   const modelId =
     process.env.GEMINI_EXPLANATION_MODEL?.trim() || "gemini-3.5-flash-lite";
-  const parsedTimeout = Number(process.env.GEMINI_EXPLANATION_TIMEOUT_MS ?? "4000");
+  const parsedTimeout = Number(
+    process.env.GEMINI_EXPLANATION_TIMEOUT_MS ?? "4000",
+  );
   const timeoutMs =
     Number.isFinite(parsedTimeout) && parsedTimeout >= 500
       ? Math.min(parsedTimeout, 15_000)
@@ -103,17 +128,19 @@ export class GeminiExplanationProvider implements ExplanationProvider {
       throw new Error(`HTTP_${response.status}`);
     }
 
-    const payload = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-    const rawText = payload.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      throw new Error("EMPTY_GEMINI_RESPONSE");
-    }
+    const payload = geminiEnvelopeSchema.safeParse(await response.json());
+    if (!payload.success) throw new Error("INVALID_GEMINI_RESPONSE");
+    const rawText = payload.data.candidates[0]?.content.parts[0]?.text;
+    if (!rawText) throw new Error("EMPTY_GEMINI_RESPONSE");
 
-    const parsed = JSON.parse(rawText) as Partial<ExplanationOutput>;
+    let parsedNarrative: unknown;
+    try {
+      parsedNarrative = JSON.parse(rawText);
+    } catch {
+      throw new Error("INVALID_GEMINI_JSON");
+    }
+    const narrative = geminiNarrativeSchema.safeParse(parsedNarrative);
+    if (!narrative.success) throw new Error("INVALID_GEMINI_NARRATIVE");
     return {
       explanationType: bundle.explanationType,
       recommendationId: bundle.recommendationId,
@@ -121,27 +148,8 @@ export class GeminiExplanationProvider implements ExplanationProvider {
       modelId: this.modelId,
       fallbackUsed: false,
       fallbackReason: null,
-      headline: String(parsed.headline ?? ""),
-      summary: String(parsed.summary ?? ""),
-      keyFactors: Array.isArray(parsed.keyFactors)
-        ? parsed.keyFactors.map(String)
-        : [],
-      constraintsSummary: {
-        passed: Array.isArray(parsed.constraintsSummary?.passed)
-          ? parsed.constraintsSummary.passed.map(String)
-          : [],
-        failed: Array.isArray(parsed.constraintsSummary?.failed)
-          ? parsed.constraintsSummary.failed.map(String)
-          : [],
-      },
-      uncertaintyDisclosures: Array.isArray(parsed.uncertaintyDisclosures)
-        ? parsed.uncertaintyDisclosures.map(String)
-        : [],
-      recommendedNextAction: String(parsed.recommendedNextAction ?? ""),
+      ...narrative.data,
       advisoryNotice: ADVISORY_NOTICE,
-      citedFactKeys: Array.isArray(parsed.citedFactKeys)
-        ? parsed.citedFactKeys.map(String)
-        : [],
       generatedAt: asOf,
     };
   }

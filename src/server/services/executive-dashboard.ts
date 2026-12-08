@@ -4,7 +4,7 @@ import { uuidSchema } from "@/contracts/common";
 import type {
   DashboardDatasetSnapshot,
   ExpiryDistributionBucket,
-} from "@/components/dashboard/types";
+} from "@/contracts/dashboard-views";
 import { getIntelligenceSnapshot } from "./intelligence";
 import { listProcurementRecommendations } from "./procurement";
 import { listTransfers } from "./transfers";

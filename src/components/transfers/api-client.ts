@@ -1,3 +1,15 @@
+import {
+  asRecord,
+  asString,
+  asNumber,
+  asNullableNumber,
+  asNonemptyString as asNullableString,
+  readApiError,
+  isUnmountedEndpointResponse,
+  createIdempotencyKey,
+  defaultApiErrorCode,
+  defaultApiErrorMessage,
+} from "@/lib/api-response";
 import { uuidSchema } from "@/contracts/common";
 import {
   transferExceptionSchema,
@@ -10,7 +22,11 @@ import type {
   TransferDTO,
   TransferLineBatchDTO,
 } from "@/contracts/dto";
-import type { CanonicalRoleCode, RouteSource, UrgencyTier } from "@/components/shared/types";
+import type {
+  CanonicalRoleCode,
+  RouteSource,
+  UrgencyTier,
+} from "@/components/shared/types";
 import type { RedistributionRecommendationRecord } from "@/components/redistribution/types";
 import { recommendationRecordSchema } from "@/contracts/phase-three-responses";
 import type {
@@ -43,28 +59,6 @@ export class TransferApiError extends Error {
     super(message);
     this.name = "TransferApiError";
   }
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNullableString(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value : null;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function asNullableNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function asStringArray(value: unknown): string[] {
@@ -102,41 +96,25 @@ function asRouteSource(value: unknown): RouteSource {
   return "UNAVAILABLE";
 }
 
-async function parseErrorResponse(response: Response): Promise<TransferApiError> {
-  const contentType = response.headers.get("content-type") ?? "";
-  const isJson = contentType.includes("application/json");
-  const rawJson: unknown = isJson ? await response.json().catch(() => null) : null;
-  const errorObj = asRecord(asRecord(rawJson).error);
-
-  const hasStructuredCode = typeof errorObj.code === "string";
-  const unmountedRoute =
-    response.status === 405 ||
-    response.status === 501 ||
-    (response.status === 404 && !hasStructuredCode);
+async function parseErrorResponse(
+  response: Response,
+): Promise<TransferApiError> {
+  const unmountedRoute = await isUnmountedEndpointResponse(response);
+  const errorObj = await readApiError(response);
 
   const code =
     asNullableString(errorObj.code) ??
     (unmountedRoute
       ? "TRANSFER_API_UNAVAILABLE"
-      : response.status === 401
-        ? "UNAUTHENTICATED"
-        : response.status === 403
-          ? "FORBIDDEN"
-          : response.status === 404
-            ? "NOT_FOUND"
-            : "INTERNAL_ERROR");
-
+      : defaultApiErrorCode(response.status));
   const message =
     asNullableString(errorObj.message) ??
     (unmountedRoute
       ? "Transfer backend API endpoint is not yet mounted on this environment."
-      : response.status === 401
-        ? "Authentication required."
-        : response.status === 403
-          ? "Your role or facility scope does not permit this transfer action."
-          : response.status === 404
-            ? "Requested transfer record was not found."
-            : `Request failed with status ${response.status}.`);
+      : defaultApiErrorMessage(response.status, {
+          403: "Your role or facility scope does not permit this transfer action.",
+          404: "Requested transfer record was not found.",
+        }));
 
   return new TransferApiError(
     response.status,
@@ -221,7 +199,10 @@ function normalizeMedicine(
   if (!id || (!obj.canonicalCode && !obj.displayName)) {
     return fallbackMedicine(fallbackId || id, medicinesById);
   }
-  const critRaw = asString(obj.criticality ?? obj.configuredCriticality, "NORMAL");
+  const critRaw = asString(
+    obj.criticality ?? obj.configuredCriticality,
+    "NORMAL",
+  );
   const criticality =
     critRaw === "CRITICAL" ||
     critRaw === "HIGH" ||
@@ -235,7 +216,10 @@ function normalizeMedicine(
       obj.canonicalCode,
       fallbackMedicine(id, medicinesById).canonicalCode,
     ),
-    genericName: asString(obj.genericName, asString(obj.displayName, "Medicine")),
+    genericName: asString(
+      obj.genericName,
+      asString(obj.displayName, "Medicine"),
+    ),
     displayName: asString(
       obj.displayName,
       fallbackMedicine(id, medicinesById).displayName,
@@ -250,7 +234,10 @@ function normalizeMedicine(
   };
 }
 
-function normalizeLineBatch(raw: unknown, transferId: string): TransferLineBatchDTO {
+function normalizeLineBatch(
+  raw: unknown,
+  transferId: string,
+): TransferLineBatchDTO {
   const obj = asRecord(raw);
   const donorBatchObj = asRecord(obj.donorBatch);
   return {
@@ -274,7 +261,10 @@ function normalizeLineBatch(raw: unknown, transferId: string): TransferLineBatch
   };
 }
 
-function normalizeTransferEvent(raw: unknown, transferId: string): TransferEventView {
+function normalizeTransferEvent(
+  raw: unknown,
+  transferId: string,
+): TransferEventView {
   const obj = asRecord(raw);
   const actorObj = asRecord(obj.actorUser ?? obj.actor);
   const metadataObj = asRecord(obj.metadata);
@@ -284,7 +274,9 @@ function normalizeTransferEvent(raw: unknown, transferId: string): TransferEvent
     fromStatus: obj.fromStatus ? asTransferStatus(obj.fromStatus) : null,
     toStatus: asTransferStatus(obj.toStatus),
     actorUserId: asString(obj.actorUserId ?? actorObj.id, ""),
-    actorName: asNullableString(obj.actorName ?? actorObj.name ?? actorObj.email),
+    actorName: asNullableString(
+      obj.actorName ?? actorObj.name ?? actorObj.email,
+    ),
     actorRoleLabel: asNullableString(obj.actorRoleLabel),
     note: asNullableString(obj.note),
     metadata: Object.keys(metadataObj).length > 0 ? metadataObj : null,
@@ -293,7 +285,9 @@ function normalizeTransferEvent(raw: unknown, transferId: string): TransferEvent
   };
 }
 
-function normalizeRouteSnapshot(raw: unknown): TransferRouteSnapshotView | null {
+function normalizeRouteSnapshot(
+  raw: unknown,
+): TransferRouteSnapshotView | null {
   const obj = asRecord(raw);
   if (Object.keys(obj).length === 0) return null;
   const originalRaw = obj.originalSource;
@@ -343,20 +337,20 @@ function normalizeRecommendationSummary(
   return {
     id: recId ?? asString(rawRec.id),
     code: asNullableString(rawRec.code ?? inputSnap.code),
-    priority: rawRec.priority
-      ? asUrgencyTier(rawRec.priority)
-      : rawRec.priorityScore !== undefined
-        ? null
-        : null,
+    priority: rawRec.priority ? asUrgencyTier(rawRec.priority) : null,
     requiredQuantity: asNullableNumber(rawRec.requiredQuantity),
     predictedStockoutAt: asNullableString(rawRec.predictedStockoutAt),
     reasonCodes: asStringArray(rawRec.reasonCodes),
     explanationText: asNullableString(rawRec.explanationText),
     explanationProvider: asNullableString(rawRec.explanationProvider),
-    donorTransferableQuantity: asNullableNumber(rawRec.donorTransferableQuantity),
+    donorTransferableQuantity: asNullableNumber(
+      rawRec.donorTransferableQuantity,
+    ),
     candidateCount: asNullableNumber(
       rawRec.candidateCount ??
-        (Array.isArray(rawRec.candidates) ? rawRec.candidates.length : undefined),
+        (Array.isArray(rawRec.candidates)
+          ? rawRec.candidates.length
+          : undefined),
     ),
     expectedArrivalAt: asNullableString(rawRec.expectedArrivalAt),
     deliveryDeadlineAt: asNullableString(rawRec.deliveryDeadlineAt),
@@ -375,10 +369,20 @@ export function extractRejectionReasonFromEvents(
     .find((evt) => evt.toStatus === "REJECTED");
   if (rejectedEvent?.note) return rejectedEvent.note;
   if (status === "REJECTED") {
-    const metaReason = asNullableString(asRecord(rejectedEvent?.metadata).reason);
-    return metaReason ?? "Rejected during approval review (no narrative note provided).";
+    const metaReason = asNullableString(
+      asRecord(rejectedEvent?.metadata).reason,
+    );
+    return (
+      metaReason ??
+      "Rejected during approval review (no narrative note provided)."
+    );
   }
   return null;
+}
+
+/** Preserve supported response shapes in precedence order, including explicit empty arrays. */
+function firstArray(...values: unknown[]): unknown[] {
+  return values.find((value): value is unknown[] => Array.isArray(value)) ?? [];
 }
 
 export function normalizeTransferRecord(
@@ -399,7 +403,10 @@ export function normalizeTransferRecord(
 
   const transfer: TransferDTO = {
     id,
-    code: asString(transferObj.code, id ? `TRF-${id.slice(0, 6).toUpperCase()}` : "TRF"),
+    code: asString(
+      transferObj.code,
+      id ? `TRF-${id.slice(0, 6).toUpperCase()}` : "TRF",
+    ),
     donorFacilityId,
     recipientFacilityId,
     medicineId,
@@ -412,35 +419,25 @@ export function normalizeTransferRecord(
     estimatedArrivalAt: asNullableString(transferObj.estimatedArrivalAt),
   };
 
-  const rawLines = Array.isArray(root.lineBatches)
-    ? root.lineBatches
-    : Array.isArray(root.lines)
-      ? root.lines
-      : Array.isArray(root.batches)
-        ? root.batches
-        : Array.isArray(transferObj.lineBatches)
-          ? transferObj.lineBatches
-          : Array.isArray(transferObj.lines)
-            ? transferObj.lines
-            : Array.isArray(transferObj.transferLineBatches)
-              ? transferObj.transferLineBatches
-              : Array.isArray(transferObj.transferLineBatch_transfer)
-                ? transferObj.transferLineBatch_transfer
-                : [];
+  const rawLines = firstArray(
+    root.lineBatches,
+    root.lines,
+    root.batches,
+    transferObj.lineBatches,
+    transferObj.lines,
+    transferObj.transferLineBatches,
+    transferObj.transferLineBatch_transfer,
+  );
 
   const lineBatches = rawLines.map((line) => normalizeLineBatch(line, id));
 
-  const rawEvents = Array.isArray(root.events)
-    ? root.events
-    : Array.isArray(root.timeline)
-      ? root.timeline
-      : Array.isArray(transferObj.events)
-        ? transferObj.events
-        : Array.isArray(transferObj.transferEvents)
-          ? transferObj.transferEvents
-          : Array.isArray(transferObj.transferEvent_transfer)
-            ? transferObj.transferEvent_transfer
-            : [];
+  const rawEvents = firstArray(
+    root.events,
+    root.timeline,
+    transferObj.events,
+    transferObj.transferEvents,
+    transferObj.transferEvent_transfer,
+  );
 
   const events = rawEvents
     .map((evt) => normalizeTransferEvent(evt, id))
@@ -448,7 +445,9 @@ export function normalizeTransferRecord(
 
   const requestedByObj = asRecord(transferObj.requestedBy ?? root.requestedBy);
   const approvedByObj = asRecord(transferObj.approvedBy ?? root.approvedBy);
-  const dispatchedByObj = asRecord(transferObj.dispatchedBy ?? root.dispatchedBy);
+  const dispatchedByObj = asRecord(
+    transferObj.dispatchedBy ?? root.dispatchedBy,
+  );
   const receivedByObj = asRecord(transferObj.receivedBy ?? root.receivedBy);
 
   const explicitRejection = asNullableString(
@@ -480,29 +479,37 @@ export function normalizeTransferRecord(
     priority: asUrgencyTier(transferObj.priority ?? root.priority),
     version: asNumber(transferObj.version, 0),
     createdAt: asString(transferObj.createdAt, ""),
-    updatedAt: asString(transferObj.updatedAt, asString(transferObj.createdAt, "")),
+    updatedAt: asString(
+      transferObj.updatedAt,
+      asString(transferObj.createdAt, ""),
+    ),
     approvedAt: asNullableString(transferObj.approvedAt),
     reservationExpiresAt: asNullableString(transferObj.reservationExpiresAt),
     recommendationId: asNullableString(
       transferObj.recommendationId ?? recommendationObj.id,
     ),
-    requestedById: asString(
-      transferObj.requestedById ?? requestedByObj.id,
-      "",
+    requestedById: asString(transferObj.requestedById ?? requestedByObj.id, ""),
+    approvedById: asNullableString(
+      transferObj.approvedById ?? approvedByObj.id,
     ),
-    approvedById: asNullableString(transferObj.approvedById ?? approvedByObj.id),
     dispatchedById: asNullableString(
       transferObj.dispatchedById ?? dispatchedByObj.id,
     ),
-    receivedById: asNullableString(transferObj.receivedById ?? receivedByObj.id),
+    receivedById: asNullableString(
+      transferObj.receivedById ?? receivedByObj.id,
+    ),
     requestedByName: asNullableString(
-      transferObj.requestedByName ?? requestedByObj.name ?? requestedByObj.email,
+      transferObj.requestedByName ??
+        requestedByObj.name ??
+        requestedByObj.email,
     ),
     approvedByName: asNullableString(
       transferObj.approvedByName ?? approvedByObj.name ?? approvedByObj.email,
     ),
     dispatchedByName: asNullableString(
-      transferObj.dispatchedByName ?? dispatchedByObj.name ?? dispatchedByObj.email,
+      transferObj.dispatchedByName ??
+        dispatchedByObj.name ??
+        dispatchedByObj.email,
     ),
     receivedByName: asNullableString(
       transferObj.receivedByName ?? receivedByObj.name ?? receivedByObj.email,
@@ -531,9 +538,7 @@ export function normalizeTransferRecord(
   };
 }
 
-async function fetchMetadataLookups(
-  fetchFn: typeof fetch,
-): Promise<{
+async function fetchMetadataLookups(fetchFn: typeof fetch): Promise<{
   facilitiesById: Map<string, FacilityDTO>;
   medicinesById: Map<string, MedicineDTO>;
 }> {
@@ -554,7 +559,9 @@ async function fetchMetadataLookups(
   ]);
 
   if (facRes?.ok) {
-    const json = (await facRes.json().catch(() => null)) as { data?: unknown } | null;
+    const json = (await facRes.json().catch(() => null)) as {
+      data?: unknown;
+    } | null;
     if (Array.isArray(json?.data)) {
       for (const entry of json.data) {
         const obj = asRecord(entry);
@@ -566,7 +573,9 @@ async function fetchMetadataLookups(
   }
 
   if (medRes?.ok) {
-    const json = (await medRes.json().catch(() => null)) as { data?: unknown } | null;
+    const json = (await medRes.json().catch(() => null)) as {
+      data?: unknown;
+    } | null;
     if (Array.isArray(json?.data)) {
       for (const entry of json.data) {
         const obj = asRecord(entry);
@@ -583,11 +592,15 @@ async function fetchMetadataLookups(
 function recordNeedsLookup(raw: unknown): boolean {
   const root = asRecord(raw);
   const transferObj = root.transfer ? asRecord(root.transfer) : root;
-  const hasDonor = Boolean(asRecord(root.donorFacility ?? transferObj.donorFacility).code);
+  const hasDonor = Boolean(
+    asRecord(root.donorFacility ?? transferObj.donorFacility).code,
+  );
   const hasRecip = Boolean(
     asRecord(root.recipientFacility ?? transferObj.recipientFacility).code,
   );
-  const hasMed = Boolean(asRecord(root.medicine ?? transferObj.medicine).canonicalCode);
+  const hasMed = Boolean(
+    asRecord(root.medicine ?? transferObj.medicine).canonicalCode,
+  );
   return !hasDonor || !hasRecip || !hasMed;
 }
 
@@ -632,9 +645,13 @@ export async function fetchTransfers(params: {
         : [];
 
   const needsLookups = rawArray.some(recordNeedsLookup);
-  const lookups = needsLookups ? await fetchMetadataLookups(fetchFn) : undefined;
+  const lookups = needsLookups
+    ? await fetchMetadataLookups(fetchFn)
+    : undefined;
 
-  const transfers = rawArray.map((item) => normalizeTransferRecord(item, lookups));
+  const transfers = rawArray.map((item) =>
+    normalizeTransferRecord(item, lookups),
+  );
   const dataObj = asRecord(json.data);
   const paginationObj = json.pagination ?? asRecord(dataObj.pagination);
 
@@ -710,25 +727,31 @@ export async function fetchTransferDetail(params: {
         if (parsed.success) {
           recommendationDetail =
             parsed.data as unknown as RedistributionRecommendationRecord;
-          const matchingCand = recommendationDetail.recommendation.candidates.find(
-            (c) => c.donorFacility.id === transfer.transfer.donorFacilityId,
-          );
+          const matchingCand =
+            recommendationDetail.recommendation.candidates.find(
+              (c) => c.donorFacility.id === transfer.transfer.donorFacilityId,
+            );
           transfer = {
             ...transfer,
             recommendationSummary: {
               id: recommendationDetail.recommendation.id,
               code: recommendationDetail.code,
               priority: recommendationDetail.recommendation.priority,
-              requiredQuantity: recommendationDetail.recommendation.requiredQuantity,
+              requiredQuantity:
+                recommendationDetail.recommendation.requiredQuantity,
               predictedStockoutAt:
                 recommendationDetail.recommendation.predictedStockoutAt ?? null,
               reasonCodes: recommendationDetail.recommendation.reasonCodes,
               explanationText: recommendationDetail.explanation.text,
               explanationProvider: recommendationDetail.explanation.provider,
-              donorTransferableQuantity: matchingCand?.transferableQuantity ?? null,
-              candidateCount: recommendationDetail.recommendation.candidates.length,
-              expectedArrivalAt: matchingCand?.transport.expectedArrivalAt ?? null,
-              deliveryDeadlineAt: matchingCand?.transport.deliveryDeadlineAt ?? null,
+              donorTransferableQuantity:
+                matchingCand?.transferableQuantity ?? null,
+              candidateCount:
+                recommendationDetail.recommendation.candidates.length,
+              expectedArrivalAt:
+                matchingCand?.transport.expectedArrivalAt ?? null,
+              deliveryDeadlineAt:
+                matchingCand?.transport.deliveryDeadlineAt ?? null,
               deadlineMarginMinutes:
                 matchingCand?.transport.deadlineMarginMinutes ?? null,
             },
@@ -785,7 +808,10 @@ export async function createTransfer(params: {
   idempotencyKey: string;
   fetchImpl?: typeof fetch;
 }): Promise<TransferRecordView> {
-  if (!Number.isInteger(params.proposedQuantity) || params.proposedQuantity <= 0) {
+  if (
+    !Number.isInteger(params.proposedQuantity) ||
+    params.proposedQuantity <= 0
+  ) {
     throw new TransferApiError(
       422,
       "VALIDATION_ERROR",
@@ -804,7 +830,9 @@ export async function createTransfer(params: {
   return postTransferAction({
     url: "/api/v1/transfers",
     body: {
-      ...(params.recommendationId ? { recommendationId: params.recommendationId } : {}),
+      ...(params.recommendationId
+        ? { recommendationId: params.recommendationId }
+        : {}),
       donorFacilityId: params.donorFacilityId,
       recipientFacilityId: params.recipientFacilityId,
       medicineId: params.medicineId,
@@ -838,7 +866,10 @@ export async function approveTransfer(params: {
   idempotencyKey: string;
   fetchImpl?: typeof fetch;
 }): Promise<TransferRecordView> {
-  if (!Number.isInteger(params.approvedQuantity) || params.approvedQuantity <= 0) {
+  if (
+    !Number.isInteger(params.approvedQuantity) ||
+    params.approvedQuantity <= 0
+  ) {
     throw new TransferApiError(
       422,
       "VALIDATION_ERROR",
@@ -1016,10 +1047,7 @@ export async function closeTransferException(params: {
 }
 
 export function createTransferIdempotencyKey(prefix = "trf"): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `${prefix}-${crypto.randomUUID()}`;
-  }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return createIdempotencyKey(prefix);
 }
 
 function hasRoleInScope(
@@ -1063,7 +1091,11 @@ export function getTransferActorPermissions(
 
   const hasEitherProposeRole =
     hasRoleInScope(scope, ["FACILITY_MANAGER", "INVENTORY_OFFICER"], donorId) ||
-    hasRoleInScope(scope, ["FACILITY_MANAGER", "INVENTORY_OFFICER"], recipientId);
+    hasRoleInScope(
+      scope,
+      ["FACILITY_MANAGER", "INVENTORY_OFFICER"],
+      recipientId,
+    );
 
   const canSubmit = status === "PROPOSED" && hasEitherProposeRole;
   const submitReason =
@@ -1073,7 +1105,11 @@ export function getTransferActorPermissions(
         ? "Authorised to submit proposal into the pending approval queue."
         : `Requires Facility Manager or Inventory Officer scope at ${donorLabel} or ${recipientLabel}.`;
 
-  const hasDonorApproveRole = hasRoleInScope(scope, ["FACILITY_MANAGER"], donorId);
+  const hasDonorApproveRole = hasRoleInScope(
+    scope,
+    ["FACILITY_MANAGER"],
+    donorId,
+  );
   const canApprove =
     status === "PENDING_APPROVAL" && !isRequester && hasDonorApproveRole;
   const canReject = canApprove;
@@ -1115,18 +1151,23 @@ export function getTransferActorPermissions(
     receiptStatus.remainingUnreceivedQuantity > 0 &&
     hasReceiveRole;
 
-  const receiveReason =
-    !["DISPATCHED", "IN_TRANSIT", "PARTIALLY_RECEIVED"].includes(status)
-      ? `Receipt requires DISPATCHED, IN_TRANSIT, or PARTIALLY_RECEIVED status (currently ${status}).`
-      : receiptStatus.remainingUnreceivedQuantity <= 0
-        ? "No remaining unreceived units are open on this shipment."
-        : hasReceiveRole
-          ? "Authorised to confirm full or partial delivery receipt into recipient inventory."
-          : `Requires Inventory Officer, Facility Manager, or Logistics Coordinator scope at recipient ${recipientLabel}.`;
+  const receiveReason = ![
+    "DISPATCHED",
+    "IN_TRANSIT",
+    "PARTIALLY_RECEIVED",
+  ].includes(status)
+    ? `Receipt requires DISPATCHED, IN_TRANSIT, or PARTIALLY_RECEIVED status (currently ${status}).`
+    : receiptStatus.remainingUnreceivedQuantity <= 0
+      ? "No remaining unreceived units are open on this shipment."
+      : hasReceiveRole
+        ? "Authorised to confirm full or partial delivery receipt into recipient inventory."
+        : `Requires Inventory Officer, Facility Manager, or Logistics Coordinator scope at recipient ${recipientLabel}.`;
 
-  const canCancelPreDispatch = ["PROPOSED", "PENDING_APPROVAL", "RESERVED"].includes(
-    status,
-  );
+  const canCancelPreDispatch = [
+    "PROPOSED",
+    "PENDING_APPROVAL",
+    "RESERVED",
+  ].includes(status);
   const inEitherFacility =
     scope.isAdmin ||
     scope.roles.includes("PLATFORM_ADMIN") ||
@@ -1152,7 +1193,11 @@ export function getTransferActorPermissions(
         : "Cancelling requires requester scope or Facility Manager scope at an involved facility.";
 
   const hasCloseExceptionRole =
-    hasRoleInScope(scope, ["FACILITY_MANAGER", "LOGISTICS_COORDINATOR"], donorId) ||
+    hasRoleInScope(
+      scope,
+      ["FACILITY_MANAGER", "LOGISTICS_COORDINATOR"],
+      donorId,
+    ) ||
     hasRoleInScope(
       scope,
       ["FACILITY_MANAGER", "LOGISTICS_COORDINATOR"],
@@ -1163,9 +1208,11 @@ export function getTransferActorPermissions(
     receiptStatus.remainingUnreceivedQuantity > 0 &&
     hasCloseExceptionRole;
 
-  const closeExceptionReason = !["DISPATCHED", "IN_TRANSIT", "PARTIALLY_RECEIVED"].includes(
-    status,
-  )
+  const closeExceptionReason = ![
+    "DISPATCHED",
+    "IN_TRANSIT",
+    "PARTIALLY_RECEIVED",
+  ].includes(status)
     ? "Exception closure applies only to in-transit or partially received shipments."
     : receiptStatus.remainingUnreceivedQuantity <= 0
       ? "No open unreceived balance remains to close as an exception."
@@ -1252,7 +1299,8 @@ export function getReservationStatusMeta(
       return {
         label: "Consumed · Exception",
         tone: "critical",
-        detail: "Donor reservation was dispatched; unreceived balance closed as transit discrepancy.",
+        detail:
+          "Donor reservation was dispatched; unreceived balance closed as transit discrepancy.",
       };
   }
 }
@@ -1262,7 +1310,8 @@ export function getDispatchStatusMeta(
 ): TransferAxisStatusMeta {
   const { transfer, dispatchedByName, dispatchedById } = record;
   const dispatchedQty = transfer.dispatchedQuantity ?? 0;
-  const actorLabel = dispatchedByName ?? (dispatchedById ? dispatchedById.slice(0, 8) : null);
+  const actorLabel =
+    dispatchedByName ?? (dispatchedById ? dispatchedById.slice(0, 8) : null);
 
   switch (transfer.status) {
     case "PROPOSED":
@@ -1432,7 +1481,9 @@ export function formatUtcTimestamp(iso: string | null | undefined): string {
   return `${new Date(parsed).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
 
-export function formatMinutesDuration(minutes: number | null | undefined): string {
+export function formatMinutesDuration(
+  minutes: number | null | undefined,
+): string {
   if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) {
     return "Unknown";
   }
@@ -1446,7 +1497,9 @@ export function formatMinutesDuration(minutes: number | null | undefined): strin
   return `${mins}m`;
 }
 
-export function formatDeadlineMargin(marginMinutes: number | null | undefined): string {
+export function formatDeadlineMargin(
+  marginMinutes: number | null | undefined,
+): string {
   if (marginMinutes === null || marginMinutes === undefined) return "Unknown";
   const sign = marginMinutes >= 0 ? "+" : "-";
   return `${sign}${formatMinutesDuration(Math.abs(marginMinutes))} ${marginMinutes >= 0 ? "slack" : "breach"}`;
@@ -1465,10 +1518,17 @@ export function sortTransfersByOperationalPriority(
   return [...records].sort((a, b) => {
     const urgDiff = URGENCY_RANK[a.priority] - URGENCY_RANK[b.priority];
     if (urgDiff !== 0) return urgDiff;
-    const reqA = a.transfer.requiredBy ? Date.parse(a.transfer.requiredBy) : Number.MAX_SAFE_INTEGER;
-    const reqB = b.transfer.requiredBy ? Date.parse(b.transfer.requiredBy) : Number.MAX_SAFE_INTEGER;
+    const reqA = a.transfer.requiredBy
+      ? Date.parse(a.transfer.requiredBy)
+      : Number.MAX_SAFE_INTEGER;
+    const reqB = b.transfer.requiredBy
+      ? Date.parse(b.transfer.requiredBy)
+      : Number.MAX_SAFE_INTEGER;
     if (reqA !== reqB) return reqA - reqB;
-    return b.createdAt.localeCompare(a.createdAt) || a.transfer.code.localeCompare(b.transfer.code);
+    return (
+      b.createdAt.localeCompare(a.createdAt) ||
+      a.transfer.code.localeCompare(b.transfer.code)
+    );
   });
 }
 
@@ -1490,7 +1550,11 @@ export function matchesTransferQueueTab(
     case "COMPLETED":
       return status === "COMPLETED";
     case "CLOSED_OR_REJECTED":
-      return status === "REJECTED" || status === "CANCELLED" || status === "EXCEPTION";
+      return (
+        status === "REJECTED" ||
+        status === "CANCELLED" ||
+        status === "EXCEPTION"
+      );
   }
 }
 
@@ -1526,8 +1590,13 @@ export function filterTransfers(
   const query = filters.searchQuery.trim().toLowerCase();
 
   return records.filter((record) => {
-    const { transfer, donorFacility, recipientFacility, medicine, lineBatches } =
-      record;
+    const {
+      transfer,
+      donorFacility,
+      recipientFacility,
+      medicine,
+      lineBatches,
+    } = record;
 
     if (!matchesTransferQueueTab(transfer.status, filters.tab)) {
       return false;
@@ -1542,7 +1611,8 @@ export function filterTransfers(
       const isRecipient = transfer.recipientFacilityId === filters.facilityId;
       if (filters.facilityRole === "DONOR" && !isDonor) return false;
       if (filters.facilityRole === "RECIPIENT" && !isRecipient) return false;
-      if (filters.facilityRole === "ALL" && !isDonor && !isRecipient) return false;
+      if (filters.facilityRole === "ALL" && !isDonor && !isRecipient)
+        return false;
     }
 
     if (query) {

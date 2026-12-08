@@ -1,3 +1,26 @@
+import { z } from "zod";
+import {
+  facilityResponseSchema,
+  medicineResponseSchema,
+  supplierOptionSchema,
+  scalarFactsSchema,
+} from "./response-schemas";
+import {
+  projectProcurementSupply,
+  readSupplyReferences,
+} from "./supply-context";
+import {
+  asRecord,
+  asString,
+  asNumber,
+  asNullableNumber,
+  asNullableString,
+  readApiError,
+  isUnmountedEndpointResponse,
+  createIdempotencyKey,
+  defaultApiErrorCode,
+  defaultApiErrorMessage,
+} from "@/lib/api-response";
 import type { Paginated } from "@/contracts/common";
 import type {
   FacilityDTO,
@@ -16,8 +39,6 @@ import {
   PROCUREMENT_SCENARIO_AS_OF,
 } from "./mock-procurement-fixtures";
 import type {
-  InboundOrderReference,
-  InboundTransferReference,
   ProcurementActorScope,
   ProcurementDetailResolution,
   ProcurementFilterState,
@@ -27,7 +48,6 @@ import type {
   PurchaseOrderFilterState,
   PurchaseOrderViewRecord,
   SupplierOfferOption,
-  UnconfirmedPipelineReference,
 } from "./types";
 
 export class ProcurementApiError extends Error {
@@ -43,70 +63,23 @@ export class ProcurementApiError extends Error {
   }
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNullableString(value: unknown): string | null {
-  return typeof value === "string" ? value : null;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function asNullableNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-export async function isUnmountedEndpointResponse(
-  response: Response,
-): Promise<boolean> {
-  if (response.status === 405 || response.status === 501) return true;
-  if (response.status !== 404) return false;
-  const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/json")) return true;
-  const cloned = response.clone();
-  const payload = await cloned.json().catch(() => null);
-  const errorObj = asRecord(asRecord(payload).error);
-  return typeof errorObj.code !== "string";
-}
-
 async function parseErrorResponse(
   response: Response,
 ): Promise<ProcurementApiError> {
-  const rawJson: unknown = await response.json().catch(() => null);
-  const errorObj = asRecord(asRecord(rawJson).error);
+  const errorObj = await readApiError(response);
 
   const code =
     asNullableString(errorObj.code) ??
-    (response.status === 401
-      ? "UNAUTHENTICATED"
-      : response.status === 403
-        ? "FORBIDDEN"
-        : response.status === 404
-          ? "NOT_FOUND"
-          : response.status === 409
-            ? "CONFLICT"
-            : response.status === 422
-              ? "VALIDATION_ERROR"
-              : "INTERNAL_ERROR");
-
+    defaultApiErrorCode(response.status, {
+      409: "CONFLICT",
+      422: "VALIDATION_ERROR",
+    });
   const message =
     asNullableString(errorObj.message) ??
-    (response.status === 401
-      ? "Authentication required."
-      : response.status === 403
-        ? "Access restricted for this facility or role."
-        : response.status === 404
-          ? "Requested procurement record was not found."
-          : `Request failed with status ${response.status}.`);
+    defaultApiErrorMessage(response.status, {
+      403: "Access restricted for this facility or role.",
+      404: "Requested procurement record was not found.",
+    });
 
   return new ProcurementApiError(
     response.status,
@@ -118,10 +91,7 @@ async function parseErrorResponse(
 }
 
 export function createProcurementIdempotencyKey(prefix = "po"): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return `${prefix}-${crypto.randomUUID()}`;
-  }
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return createIdempotencyKey(prefix);
 }
 
 // ---------------------------------------------------------------------------
@@ -265,7 +235,10 @@ export function validateOrderQuantityAgainstOffer(
   offer?: Pick<SupplierOfferOption, "minimumOrderQuantity" | "packSize"> | null,
 ): { valid: boolean; error: string | null } {
   if (!Number.isInteger(quantity) || quantity <= 0) {
-    return { valid: false, error: "Order quantity must be a positive whole number." };
+    return {
+      valid: false,
+      error: "Order quantity must be a positive whole number.",
+    };
   }
   if (quantity > 2147483647) {
     return { valid: false, error: "Order quantity exceeds integer bounds." };
@@ -429,10 +402,14 @@ export function normalizeProcurementRecommendation(
   };
 
   const facility =
-    (obj.facility as FacilityDTO | undefined) ??
+    (obj.facility == null
+      ? undefined
+      : facilityResponseSchema.parse(obj.facility)) ??
     findFallbackFacility(recommendation.facilityId, context?.facilities);
   const medicine =
-    (obj.medicine as MedicineDTO | undefined) ??
+    (obj.medicine == null
+      ? undefined
+      : medicineResponseSchema.parse(obj.medicine)) ??
     findFallbackMedicine(recommendation.medicineId, context?.medicines);
 
   const pairKey = `${recommendation.facilityId}:${recommendation.medicineId}`;
@@ -444,7 +421,7 @@ export function normalizeProcurementRecommendation(
   const stockoutItem = context?.stockoutMap?.get(pairKey);
 
   const supplierOptionsFromPayload = Array.isArray(obj.supplierOptions)
-    ? (obj.supplierOptions as SupplierOfferOption[])
+    ? z.array(supplierOptionSchema).parse(obj.supplierOptions)
     : null;
   const supplierOptions =
     supplierOptionsFromPayload && supplierOptionsFromPayload.length > 0
@@ -455,78 +432,21 @@ export function normalizeProcurementRecommendation(
           recommendation.supplierId,
         );
 
-  const activeSupplier = supplierOptions.find(
-    (o) => o.supplierId === recommendation.supplierId,
-  ) ?? supplierOptions[0] ?? null;
+  const activeSupplier =
+    supplierOptions.find((o) => o.supplierId === recommendation.supplierId) ??
+    supplierOptions[0] ??
+    null;
 
-  // Segregate confirmed incoming orders vs approved incoming transfers ONLY
-  // from explicit server enrichment or server-classified StockoutRiskItem.
-  // Never count unapproved transfers or draft/submitted POs as confirmed supply.
-  const rawConfirmedOrders = Array.isArray(obj.confirmedIncomingOrders)
-    ? (obj.confirmedIncomingOrders as InboundOrderReference[])
-    : stockoutItem
-      ? stockoutItem.confirmedInboundSupply
-          .filter((i) => i.sourceType === "PURCHASE_ORDER")
-          .map((i) => ({
-            id: i.id,
-            referenceCode: i.referenceCode,
-            status: (i.status === "ORDERED" ? "ORDERED" : "APPROVED") as
-              | "APPROVED"
-              | "ORDERED",
-            quantityRemaining: i.quantityRemaining,
-            expectedArrivalAt: i.expectedArrivalAt,
-            supplierName: i.originLabel,
-          }))
-      : [];
-
-  const rawApprovedTransfers = Array.isArray(obj.approvedIncomingTransfers)
-    ? (obj.approvedIncomingTransfers as InboundTransferReference[])
-    : stockoutItem
-      ? stockoutItem.confirmedInboundSupply
-          .filter((i) => i.sourceType === "TRANSFER")
-          .map((i) => ({
-            id: i.id,
-            referenceCode: i.referenceCode,
-            status: i.status as InboundTransferReference["status"],
-            quantityRemaining: i.quantityRemaining,
-            expectedArrivalAt: i.expectedArrivalAt,
-            originLabel: i.originLabel,
-          }))
-      : [];
-
-  const rawUnapprovedTransfers: UnconfirmedPipelineReference[] = Array.isArray(
-    obj.unapprovedTransfers,
-  )
-    ? (obj.unapprovedTransfers as UnconfirmedPipelineReference[])
-    : stockoutItem
-      ? stockoutItem.unconfirmedSupply
-          .filter((u) => u.sourceType === "TRANSFER")
-          .map((u) => ({
-            id: u.id,
-            referenceCode: u.referenceCode,
-            sourceType: "TRANSFER" as const,
-            status: u.status as "PROPOSED" | "PENDING_APPROVAL",
-            quantity: u.quantity,
-            note: u.note,
-          }))
-      : [];
-
-  const rawUnapprovedOrders: UnconfirmedPipelineReference[] = Array.isArray(
-    obj.unapprovedOrders,
-  )
-    ? (obj.unapprovedOrders as UnconfirmedPipelineReference[])
-    : stockoutItem
-      ? stockoutItem.unconfirmedSupply
-          .filter((u) => u.sourceType === "PURCHASE_ORDER")
-          .map((u) => ({
-            id: u.id,
-            referenceCode: u.referenceCode,
-            sourceType: "PURCHASE_ORDER" as const,
-            status: u.status as "DRAFT" | "SUBMITTED",
-            quantity: u.quantity,
-            note: u.note,
-          }))
-      : [];
+  const supply = readSupplyReferences(
+    obj,
+    projectProcurementSupply(stockoutItem),
+  );
+  const {
+    confirmedIncomingOrders: rawConfirmedOrders,
+    approvedIncomingTransfers: rawApprovedTransfers,
+    unapprovedTransfers: rawUnapprovedTransfers,
+    unapprovedOrders: rawUnapprovedOrders,
+  } = supply;
 
   const confirmedIncomingOrdersQuantity =
     asNullableNumber(obj.confirmedIncomingOrdersQuantity) ??
@@ -571,7 +491,7 @@ export function normalizeProcurementRecommendation(
       obj.dataQuality === "LIMITED" ||
       obj.dataQuality === "INSUFFICIENT"
         ? obj.dataQuality
-        : stockoutItem?.forecast.dataQuality ?? "INSUFFICIENT",
+        : (stockoutItem?.forecast.dataQuality ?? "INSUFFICIENT"),
     daysOfSupply:
       asNullableNumber(obj.daysOfSupply) ??
       stockoutItem?.forecast.daysOfSupply ??
@@ -621,10 +541,7 @@ export function normalizeProcurementRecommendation(
       ),
       facts:
         Object.keys(asRecord(rawExplanation.facts)).length > 0
-          ? (asRecord(rawExplanation.facts) as Record<
-              string,
-              string | number | boolean | null
-            >)
+          ? scalarFactsSchema.parse(rawExplanation.facts)
           : {
               facilityCode: facility.code,
               medicineCode: medicine.canonicalCode,
@@ -712,17 +629,22 @@ export async function generateProcurementRecommendations(params: {
 }): Promise<ProcurementRecommendationsPayload> {
   const fetchFn = params.fetchImpl ?? fetch;
   const allowFallback = params.allowPreviewFallback ?? true;
-  const response = await fetchFn("/api/v1/procurement/recommendations/generate", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
+  const response = await fetchFn(
+    "/api/v1/procurement/recommendations/generate",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        facilityId: params.facilityId,
+        ...(params.medicineIds?.length
+          ? { medicineIds: params.medicineIds }
+          : {}),
+      }),
     },
-    body: JSON.stringify({
-      facilityId: params.facilityId,
-      ...(params.medicineIds?.length ? { medicineIds: params.medicineIds } : {}),
-    }),
-  });
+  );
 
   if (allowFallback && (await isUnmountedEndpointResponse(response))) {
     const preview = buildScopedProcurementFallback(
@@ -808,7 +730,10 @@ export function toPurchaseOrderView(
         (m) => m.id === line.medicineId,
       ) ??
       null,
-    remainingQuantity: Math.max(0, line.quantityOrdered - line.quantityReceived),
+    remainingQuantity: Math.max(
+      0,
+      line.quantityOrdered - line.quantityReceived,
+    ),
     lineSubtotalMinor: line.quantityOrdered * line.unitCostMinor,
   }));
 
@@ -947,62 +872,29 @@ export async function fetchProcurementDetail(params: {
       ? stockoutMap.get(`${po.facilityId}:${primaryMedId}`)
       : undefined;
 
-    const confirmedOrdersQty = stockItem
-      ? stockItem.confirmedInboundSupply
-          .filter((i) => i.sourceType === "PURCHASE_ORDER")
-          .reduce((s, i) => s + i.quantityRemaining, 0)
-      : 0;
-    const approvedTransfersQty = stockItem
-      ? stockItem.confirmedInboundSupply
-          .filter((i) => i.sourceType === "TRANSFER")
-          .reduce((s, i) => s + i.quantityRemaining, 0)
-      : 0;
-    const unapprovedTransfers = stockItem
-      ? stockItem.unconfirmedSupply
-          .filter((u) => u.sourceType === "TRANSFER")
-          .map((u) => ({
-            id: u.id,
-            referenceCode: u.referenceCode,
-            sourceType: "TRANSFER" as const,
-            status: u.status as "PROPOSED" | "PENDING_APPROVAL",
-            quantity: u.quantity,
-            note: u.note,
-          }))
-      : [];
-    const unapprovedOrders = stockItem
-      ? stockItem.unconfirmedSupply
-          .filter((u) => u.sourceType === "PURCHASE_ORDER")
-          .map((u) => ({
-            id: u.id,
-            referenceCode: u.referenceCode,
-            sourceType: "PURCHASE_ORDER" as const,
-            status: u.status as "DRAFT" | "SUBMITTED",
-            quantity: u.quantity,
-            note: u.note,
-          }))
-      : [];
+    const supply = projectProcurementSupply(stockItem);
 
     return {
       kind: "purchase_order",
       purchaseOrder: view,
       relatedStockContext: stockItem
         ? {
-            usableAvailableQuantity: stockItem.inventory.usableAvailableQuantity,
+            usableAvailableQuantity:
+              stockItem.inventory.usableAvailableQuantity,
             safetyStockQuantity: stockItem.safetyStockQuantity,
             averageDailyUsage: stockItem.averageDailyUsageDisplay,
             dataQuality: stockItem.forecast.dataQuality,
             projectedStockoutAt: stockItem.forecast.projectedStockoutAt,
-            confirmedIncomingOrdersQuantity: confirmedOrdersQty,
-            approvedIncomingTransfersQuantity: approvedTransfersQty,
-            unapprovedTransfersQuantity: unapprovedTransfers.reduce(
-              (s, u) => s + u.quantity,
-              0,
-            ),
-            unapprovedOrdersQuantity: unapprovedOrders.reduce(
-              (s, u) => s + u.quantity,
-              0,
-            ),
-            unapprovedItems: [...unapprovedTransfers, ...unapprovedOrders],
+            confirmedIncomingOrdersQuantity:
+              supply.confirmedIncomingOrdersQuantity,
+            approvedIncomingTransfersQuantity:
+              supply.approvedIncomingTransfersQuantity,
+            unapprovedTransfersQuantity: supply.unapprovedTransfersQuantity,
+            unapprovedOrdersQuantity: supply.unapprovedOrdersQuantity,
+            unapprovedItems: [
+              ...supply.unapprovedTransfers,
+              ...supply.unapprovedOrders,
+            ],
           }
         : null,
       asOf: stockItem?.asOf ?? params.scope.scenarioAsOf,
@@ -1120,7 +1012,8 @@ export async function createPurchaseOrderRequest(params: {
     throw await parseErrorResponse(createResp);
   }
 
-  const created = ((await createResp.json()) as { data: PurchaseOrderDTO }).data;
+  const created = ((await createResp.json()) as { data: PurchaseOrderDTO })
+    .data;
   if (!params.submitImmediately) {
     return {
       purchaseOrder: created,
@@ -1312,7 +1205,9 @@ export function filterProcurementRecommendations(
         rec.medicine.displayName,
         rec.medicine.genericName,
         ...rec.recommendation.reasonCodes,
-        ...rec.supplierOptions.map((s) => `${s.supplierCode} ${s.supplierName}`),
+        ...rec.supplierOptions.map(
+          (s) => `${s.supplierCode} ${s.supplierName}`,
+        ),
       ]
         .join(" ")
         .toLowerCase();
@@ -1337,7 +1232,10 @@ export function filterPurchaseOrders(
     if (filters.stage !== "ALL" && item.stage !== filters.stage) {
       return false;
     }
-    if (filters.rawStatus !== "ALL" && item.order.status !== filters.rawStatus) {
+    if (
+      filters.rawStatus !== "ALL" &&
+      item.order.status !== filters.rawStatus
+    ) {
       return false;
     }
     if (query) {
@@ -1466,3 +1364,5 @@ export function buildProcurementCsv(
   );
   return [headers.join(","), ...rows].join("\n");
 }
+
+export { isUnmountedEndpointResponse } from "@/lib/api-response";

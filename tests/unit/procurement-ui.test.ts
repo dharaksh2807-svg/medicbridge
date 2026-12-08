@@ -146,7 +146,9 @@ describe("Phase 4C Procurement Rules, Inbound Exclusion & RBAC", () => {
     expect(demoGM10.recommendation.confirmedInboundQuantity).toBe(0);
     expect(demoGM10.approvedIncomingTransfersQuantity).toBe(0);
     expect(demoGM10.unapprovedTransfersQuantity).toBe(15);
-    expect(demoGM10.unapprovedTransfers[0].referenceCode).toBe("TRF-PROPOSED-01");
+    expect(demoGM10.unapprovedTransfers[0].referenceCode).toBe(
+      "TRF-PROPOSED-01",
+    );
     expect(demoGM10.unapprovedTransfers[0].status).toBe("PROPOSED");
 
     const demoAM02 = MOCK_PROCUREMENT_RECORDS.find(
@@ -222,7 +224,9 @@ describe("Phase 4C Procurement Rules, Inbound Exclusion & RBAC", () => {
 
     // Approve / Reject (Separation of duties: creator cannot self-approve even if admin)
     expect(canActorApprovePO(procA, facA, "user-proc-a")).toBe(false);
-    expect(canActorApprovePO(ADMIN_SCOPE, facA, ADMIN_SCOPE.userId)).toBe(false);
+    expect(canActorApprovePO(ADMIN_SCOPE, facA, ADMIN_SCOPE.userId)).toBe(
+      false,
+    );
     expect(canActorApprovePO(mgrA, facA, "user-proc-a")).toBe(true);
     expect(canActorRejectPO(mgrA, facA, "user-proc-a")).toBe(true);
     expect(canActorApprovePO(invA, facA, "user-proc-a")).toBe(false);
@@ -322,7 +326,11 @@ describe("Phase 4C API Client Contracts & Fail-Closed Handling", () => {
       async () =>
         new Response(
           JSON.stringify({
-            error: { code: "FORBIDDEN", message: "Facility denied", requestId: "req-1" },
+            error: {
+              code: "FORBIDDEN",
+              message: "Facility denied",
+              requestId: "req-1",
+            },
           }),
           { status: 403, headers: { "Content-Type": "application/json" } },
         ),
@@ -361,7 +369,10 @@ describe("Phase 4C API Client Contracts & Fail-Closed Handling", () => {
   it("calls generate, PO create/submit, approve, reject, and receive endpoints with idempotency", async () => {
     const createdPo = makePo({ status: "DRAFT" });
     const submittedPo = makePo({ status: "SUBMITTED" });
-    const approvedPo = makePo({ status: "APPROVED", approvedById: "user-mgr-a" });
+    const approvedPo = makePo({
+      status: "APPROVED",
+      approvedById: "user-mgr-a",
+    });
     const receivedPo = makePo({
       status: "RECEIVED",
       lines: [
@@ -376,71 +387,73 @@ describe("Phase 4C API Client Contracts & Fail-Closed Handling", () => {
       ],
     });
 
-    const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input);
-      if (url === "/api/v1/procurement/recommendations/generate") {
-        return new Response(
-          JSON.stringify({
-            data: [
-              {
-                facilityId: PROCUREMENT_FACILITY_IDS["DEMO-A"],
-                medicineId: PROCUREMENT_MEDICINE_IDS["SYN-MED-02"],
-                usableAvailableQuantity: 12,
-                projectedDemandDuringLeadTime: 16,
-                confirmedInboundQuantity: 0,
-                safetyStockQuantity: 24,
-                suggestedOrderQuantity: 80,
-                supplierId: PROCUREMENT_SUPPLIER_IDS["SYN-SUP-01"],
-                estimatedCostMinor: 336000,
-                currency: "INR",
-                reasonCodes: ["IMMINENT_STOCKOUT"],
-              },
-            ],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        );
-      }
-      if (url === "/api/v1/purchase-orders" && init?.method === "POST") {
-        return new Response(JSON.stringify({ data: createdPo }), {
+    const mockFetch = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === "/api/v1/procurement/recommendations/generate") {
+          return new Response(
+            JSON.stringify({
+              data: [
+                {
+                  facilityId: PROCUREMENT_FACILITY_IDS["DEMO-A"],
+                  medicineId: PROCUREMENT_MEDICINE_IDS["SYN-MED-02"],
+                  usableAvailableQuantity: 12,
+                  projectedDemandDuringLeadTime: 16,
+                  confirmedInboundQuantity: 0,
+                  safetyStockQuantity: 24,
+                  suggestedOrderQuantity: 80,
+                  supplierId: PROCUREMENT_SUPPLIER_IDS["SYN-SUP-01"],
+                  estimatedCostMinor: 336000,
+                  currency: "INR",
+                  reasonCodes: ["IMMINENT_STOCKOUT"],
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        if (url === "/api/v1/purchase-orders" && init?.method === "POST") {
+          return new Response(JSON.stringify({ data: createdPo }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.endsWith("/submit")) {
+          return new Response(JSON.stringify({ data: submittedPo }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.endsWith("/approve")) {
+          return new Response(JSON.stringify({ data: approvedPo }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.endsWith("/reject")) {
+          return new Response("Not Found", {
+            status: 404,
+            headers: { "Content-Type": "text/html" },
+          });
+        }
+        if (url.endsWith("/receive")) {
+          return new Response(JSON.stringify({ data: receivedPo }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.startsWith(`/api/v1/purchase-orders/${createdPo.id}`)) {
+          return new Response(JSON.stringify({ data: submittedPo }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ data: [] }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });
-      }
-      if (url.endsWith("/submit")) {
-        return new Response(JSON.stringify({ data: submittedPo }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      if (url.endsWith("/approve")) {
-        return new Response(JSON.stringify({ data: approvedPo }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      if (url.endsWith("/reject")) {
-        return new Response("Not Found", {
-          status: 404,
-          headers: { "Content-Type": "text/html" },
-        });
-      }
-      if (url.endsWith("/receive")) {
-        return new Response(JSON.stringify({ data: receivedPo }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      if (url.startsWith(`/api/v1/purchase-orders/${createdPo.id}`)) {
-        return new Response(JSON.stringify({ data: submittedPo }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify({ data: [] }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    });
+      },
+    );
 
     const gen = await generateProcurementRecommendations({
       scope: ADMIN_SCOPE,
@@ -687,4 +700,24 @@ describe("Phase 4C UI Rendering & Required Data Presence", () => {
     expect(recHtml).toContain("15 units (0 counted)");
     expect(recHtml).toContain("Read-Only Role");
   });
+});
+
+describe("procurement response validation", () => {
+  it.each([
+    { facility: { id: "incomplete", storageCapabilities: "COLD_CHAIN" } },
+    { medicine: { id: "incomplete", criticality: "INVENTED" } },
+    { supplierOptions: [{ supplierId: "supplier", packSize: 0 }] },
+    { explanation: { facts: { unsafe: { nested: "unvalidated" } } } },
+  ])(
+    "rejects malformed server enrichment before using it as a DTO",
+    (enrichment) => {
+      expect(() =>
+        normalizeProcurementRecommendation({
+          facilityId: PROCUREMENT_FACILITY_IDS["DEMO-A"],
+          medicineId: PROCUREMENT_MEDICINE_IDS["SYN-MED-02"],
+          ...enrichment,
+        }),
+      ).toThrow();
+    },
+  );
 });

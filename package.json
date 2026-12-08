@@ -10,7 +10,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:validate": "prisma validate",
@@ -18,7 +18,9 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx scripts/seed/run.ts",
     "test:integration": "tsx scripts/test-integration.ts",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "quality:check": "tsx scripts/check-maintainability.ts",
+    "quality:report": "tsx scripts/check-maintainability.ts --json"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
