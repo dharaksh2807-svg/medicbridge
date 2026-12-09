@@ -32,8 +32,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://medibridge_ci:isolated_ci_database@127.0.0.1:5432/medibridge_ci
-      DIRECT_URL: postgresql://medibridge_ci:isolated_ci_database@127.0.0.1:5432/medibridge_ci
+      DATABASE_URL: postgresql://medibridge_ci:isolated_ci_database@127.0.0.1:5432/medibridge_ci_app
+      DIRECT_URL: postgresql://medibridge_ci:isolated_ci_database@127.0.0.1:5432/medibridge_ci_app
       TEST_DATABASE_URL: postgresql://medibridge_ci:isolated_ci_database@127.0.0.1:5432/medibridge_ci
       NEXTAUTH_URL: http://localhost:3187
       APP_ENV: demo
@@ -57,6 +57,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run backtest
       - run: npm run build
+      - name: Install Playwright Chromium for evaluator browser integration test
+        run: npx playwright install --with-deps chromium
       - name: Run the complete isolated PostgreSQL and HTTP suite once
         run: npm run test:integration -- --coverage
       - name: Retain measured coverage
