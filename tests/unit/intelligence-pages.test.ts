@@ -31,6 +31,9 @@ vi.mock("@/components/intelligence/emergency-workspace", () => ({
 
 import ExpiryIntelligencePage from "@/app/(dashboard)/intelligence/expiry/page";
 import EmergencyIntelligencePage from "@/app/(dashboard)/intelligence/emergency/page";
+import StockoutIntelligenceAliasPage from "@/app/(dashboard)/intelligence/stockout/page";
+import StockoutIntelligenceCanonicalPage from "@/app/(dashboard)/intelligence/stockouts/page";
+import { MOCK_EMERGENCY_ALERTS } from "@/components/intelligence/mock-intelligence-fixtures";
 import { buildBreadcrumbs } from "@/components/navigation/breadcrumbs";
 import { NAV_GROUPS } from "@/components/navigation/nav-config";
 
@@ -107,5 +110,20 @@ describe("Phase 2E Intelligence Server Pages & Navigation", () => {
       { label: "Predictive Intelligence", href: undefined },
       { label: "Emergency Intelligence", href: undefined },
     ]);
+    expect(allNavHrefs).toContain("/intelligence/stockouts");
+    expect(StockoutIntelligenceCanonicalPage).toBe(StockoutIntelligenceAliasPage);
+    expect(buildBreadcrumbs("/intelligence/stockouts")).toEqual([
+      { label: "Predictive Intelligence", href: undefined },
+      { label: "Stockout Intelligence", href: undefined },
+    ]);
+    expect(buildBreadcrumbs("/intelligence/stockout")).toEqual([
+      { label: "Predictive Intelligence", href: undefined },
+      { label: "Stockout Intelligence", href: undefined },
+    ]);
+    for (const item of MOCK_EMERGENCY_ALERTS) {
+      if (item.recommendedResponse.secondaryHref) {
+        expect(item.recommendedResponse.secondaryHref).not.toContain("/logistics/transport");
+      }
+    }
   });
 });

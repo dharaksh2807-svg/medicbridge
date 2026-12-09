@@ -125,21 +125,34 @@ export async function fetchFacilityLedgerFromApi(facilityId: string): Promise<{
 export async function fetchLiveFacilitiesDirectoryFromApi(): Promise<{
   facilities: FacilityDTO[];
   live: boolean;
+  error?: string;
 }> {
   try {
     const response = await fetch("/api/v1/facilities?page=1&pageSize=100", {
       cache: "no-store",
     });
     if (!response.ok) {
-      return { facilities: [], live: false };
+      return {
+        facilities: [],
+        live: false,
+        error: `Facilities directory returned HTTP ${response.status}.`,
+      };
     }
     const payload = (await response.json()) as { data?: FacilityDTO[] };
     if (Array.isArray(payload.data)) {
       return { facilities: payload.data, live: true };
     }
-    return { facilities: [], live: false };
+    return {
+      facilities: [],
+      live: false,
+      error: "Facilities directory returned a malformed response.",
+    };
   } catch {
-    return { facilities: [], live: false };
+    return {
+      facilities: [],
+      live: false,
+      error: "Unable to reach the facilities directory service.",
+    };
   }
 }
 
@@ -297,12 +310,14 @@ export async function fetchLiveFacilityDetailPatch(params: {
   facilityCode: string;
   baseSummary: FacilityDirectoryRecord;
   principalScope: PrincipalViewScope;
-}): Promise<Partial<
-  Pick<
-    FacilityOperationalDetail,
-    "summary" | "stockSummary" | "activeShortages" | "expiryAlerts" | "transfers"
-  >
-> | null> {
+}): Promise<
+  (Partial<
+    Pick<
+      FacilityOperationalDetail,
+      "summary" | "stockSummary" | "activeShortages" | "expiryAlerts" | "transfers"
+    >
+  > & { partialWarnings?: string[] }) | null
+> {
   const { facilityId, facilityCode, baseSummary, principalScope } = params;
   const actorScope = {
     userId: "",
@@ -338,18 +353,21 @@ export async function fetchLiveFacilityDetailPatch(params: {
       fetchTransfers({ facilityId, page: 1, pageSize: 50 }),
     ]);
 
+  const partialWarnings: string[] = [];
   const patch: Partial<
     Pick<
       FacilityOperationalDetail,
       "summary" | "stockSummary" | "activeShortages" | "expiryAlerts" | "transfers"
     >
-  > = {};
+  > & { partialWarnings?: string[] } = {};
 
   if (execRes.status === "fulfilled" && execRes.value) {
     const liveRow = execRes.value.byFacilityId[facilityId];
     if (liveRow) {
       patch.summary = applyLiveHealthToRecord(baseSummary, liveRow);
     }
+  } else {
+    partialWarnings.push("executive health");
   }
 
   const medicinesById = new Map<string, MedicineDTO>();
@@ -357,6 +375,8 @@ export async function fetchLiveFacilityDetailPatch(params: {
     for (const m of medRes.value.data.data) {
       medicinesById.set(m.id, m);
     }
+  } else {
+    partialWarnings.push("medicine catalogue");
   }
 
   const stockoutByMedicineId = new Map<string, StockoutRiskItem>();
@@ -377,6 +397,8 @@ export async function fetchLiveFacilityDetailPatch(params: {
           item.conditionStatus === "SAFETY_STOCK_BREACH",
       )
       .map((item) => toShortageAlert(item, facilityCode));
+  } else {
+    partialWarnings.push("stockout intelligence");
   }
 
   const expiryByMedicineId = new Map<string, FacilityExpiryAlert[]>();
@@ -390,6 +412,8 @@ export async function fetchLiveFacilityDetailPatch(params: {
       list.push(alert);
       expiryByMedicineId.set(alert.medicine.id, list);
     }
+  } else {
+    partialWarnings.push("expiry intelligence");
   }
 
   if (invRes.status === "fulfilled" && invRes.value.ok) {
@@ -452,6 +476,8 @@ export async function fetchLiveFacilityDetailPatch(params: {
       });
     }
     patch.stockSummary = stockRows;
+  } else {
+    partialWarnings.push("inventory positions");
   }
 
   if (trfRes.status === "fulfilled") {
@@ -478,7 +504,14 @@ export async function fetchLiveFacilityDetailPatch(params: {
       };
     });
     patch.transfers = trfRows;
+  } else {
+    partialWarnings.push("transfers");
   }
 
-  return Object.keys(patch).length > 0 ? patch : null;
+  const hasData = Object.keys(patch).length > 0;
+  if (!hasData) return null;
+  if (partialWarnings.length > 0) {
+    patch.partialWarnings = partialWarnings;
+  }
+  return patch;
 }

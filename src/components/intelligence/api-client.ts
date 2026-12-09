@@ -2,10 +2,16 @@ import { transferProposalSchema } from "@/contracts/transfers";
 import type { TransferDTO } from "@/contracts/dto";
 import type { UrgencyTier } from "@/components/shared/types";
 import {
-  buildScopedEmergencyFallback,
-  buildScopedExpiryFallback,
-  SEEDED_SCENARIO_AS_OF,
-} from "./mock-intelligence-fixtures";
+  asNullableNumber,
+  asNullableString,
+  asNumber,
+  asRecord,
+  asString,
+  defaultApiErrorCode,
+  defaultApiErrorMessage,
+  isUnmountedEndpointResponse,
+  readApiError,
+} from "@/lib/api-response";
 import type {
   ActorScopeContext,
   EmergencyAlertItem,
@@ -55,23 +61,15 @@ export function sortEmergencyAlertsDeterministically(
 }
 
 async function parseErrorResponse(response: Response): Promise<IntelligenceApiError> {
-  const rawJson: unknown = await response.json().catch(() => null);
-  const errorObj = asRecord(asRecord(rawJson).error);
+  const errorObj = await readApiError(response);
 
   const code =
-    asNullableString(errorObj.code) ??
-    (response.status === 401
-      ? "UNAUTHENTICATED"
-      : response.status === 403
-        ? "FORBIDDEN"
-        : "INTERNAL_ERROR");
+    asNullableString(errorObj.code) ?? defaultApiErrorCode(response.status);
   const message =
     asNullableString(errorObj.message) ??
-    (response.status === 401
-      ? "Authentication required."
-      : response.status === 403
-        ? "Access restricted for this facility or role."
-        : `Request failed with status ${response.status}.`);
+    defaultApiErrorMessage(response.status, {
+      403: "Access restricted for this facility or role.",
+    });
   return new IntelligenceApiError(
     response.status,
     code,
@@ -79,28 +77,6 @@ async function parseErrorResponse(response: Response): Promise<IntelligenceApiEr
     asNullableString(errorObj.requestId) ?? undefined,
     errorObj.details,
   );
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNullableString(value: unknown): string | null {
-  return typeof value === "string" ? value : null;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function asNullableNumber(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function deriveExpiryWindow(
@@ -454,10 +430,11 @@ export async function fetchExpiryIntelligence(params: {
     cache: "no-store",
   });
 
-  if (
-    params.allowMockFallback !== false &&
-    (response.status === 404 || response.status === 405 || response.status === 501)
-  ) {
+  const allowFallback = params.allowMockFallback === true;
+  if (allowFallback && (await isUnmountedEndpointResponse(response))) {
+    const { buildScopedExpiryFallback } = await import(
+      "./mock-intelligence-fixtures"
+    );
     return buildScopedExpiryFallback(params.scope, params.facilityId);
   }
 
@@ -469,8 +446,10 @@ export async function fetchExpiryIntelligence(params: {
   const envelopeData = json.data;
   const dataObj = asRecord(envelopeData);
   if (
-    params.allowMockFallback === false &&
-    (!Array.isArray(dataObj.batches) || dataObj.dataSource !== "api" || typeof dataObj.asOf !== "string")
+    !allowFallback &&
+    (!Array.isArray(dataObj.batches) ||
+      (dataObj.dataSource !== undefined && dataObj.dataSource !== "api") ||
+      typeof dataObj.asOf !== "string")
   ) {
     throw new IntelligenceApiError(
       502,
@@ -493,7 +472,7 @@ export async function fetchExpiryIntelligence(params: {
     : summarizeHorizons(batches, currency);
 
   return {
-    asOf: asString(dataObj.asOf, params.scope.scenarioAsOf || SEEDED_SCENARIO_AS_OF),
+    asOf: asString(dataObj.asOf, params.scope.scenarioAsOf),
     currency,
     batches,
     horizonSummaries,
@@ -526,10 +505,11 @@ export async function fetchEmergencyIntelligence(params: {
     cache: "no-store",
   });
 
-  if (
-    params.allowMockFallback !== false &&
-    (response.status === 404 || response.status === 405 || response.status === 501)
-  ) {
+  const allowFallback = params.allowMockFallback === true;
+  if (allowFallback && (await isUnmountedEndpointResponse(response))) {
+    const { buildScopedEmergencyFallback } = await import(
+      "./mock-intelligence-fixtures"
+    );
     return buildScopedEmergencyFallback(params.scope, params.facilityId);
   }
 
@@ -541,8 +521,10 @@ export async function fetchEmergencyIntelligence(params: {
   const envelopeData = json.data;
   const dataObj = asRecord(envelopeData);
   if (
-    params.allowMockFallback === false &&
-    (!Array.isArray(dataObj.alerts) || dataObj.dataSource !== "api" || typeof dataObj.asOf !== "string")
+    !allowFallback &&
+    (!Array.isArray(dataObj.alerts) ||
+      (dataObj.dataSource !== undefined && dataObj.dataSource !== "api") ||
+      typeof dataObj.asOf !== "string")
   ) {
     throw new IntelligenceApiError(
       502,
@@ -563,7 +545,7 @@ export async function fetchEmergencyIntelligence(params: {
   );
 
   return {
-    asOf: asString(dataObj.asOf, params.scope.scenarioAsOf || SEEDED_SCENARIO_AS_OF),
+    asOf: asString(dataObj.asOf, params.scope.scenarioAsOf),
     currency: asString(dataObj.currency, "INR"),
     alerts,
     routingHealth:

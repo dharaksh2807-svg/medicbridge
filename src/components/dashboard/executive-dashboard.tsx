@@ -51,7 +51,7 @@ import {
   ShortageIndicatorBadge,
   SurplusIndicatorBadge,
 } from "@/components/facilities/facility-badges";
-import { fetchFacilitiesDirectoryFromApi } from "@/components/facilities/mock-facilities-data";
+import { fetchLiveFacilitiesDirectoryFromApi } from "@/components/facilities/live-hydration";
 import {
   ShellSyncBridge,
   type ShellBridgeState,
@@ -140,7 +140,7 @@ export function ExecutiveDashboard({
     if (!globalScope) return;
     let active = true;
     async function load() {
-      const result = await fetchFacilitiesDirectoryFromApi();
+      const result = await fetchLiveFacilitiesDirectoryFromApi();
       if (!active || !result.live) return;
       setDirectoryFacilities(result.facilities);
     }

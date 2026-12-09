@@ -27,14 +27,6 @@ import type {
   RecommendationDTO,
   TransferDTO,
 } from "@/contracts/dto";
-import {
-  buildScopedRedistributionDetailFallback,
-  buildScopedRedistributionFallback,
-  MOCK_FACILITIES_BY_CODE,
-  MOCK_MEDICINES_BY_CODE,
-  MOCK_REDISTRIBUTION_RECORDS,
-  REDISTRIBUTION_SCENARIO_AS_OF,
-} from "./mock-redistribution-fixtures";
 import type {
   CandidateDisplayDetails,
   FeasibilityFilterMode,
@@ -96,10 +88,6 @@ function findFallbackFacility(
 ): FacilityDTO {
   const fromProvided = facilities?.find((f) => f.id === facilityId);
   if (fromProvided) return fromProvided;
-  const fromMock = Object.values(MOCK_FACILITIES_BY_CODE).find(
-    (f) => f.id === facilityId,
-  );
-  if (fromMock) return fromMock;
   return {
     id: facilityId,
     code: "FAC",
@@ -120,10 +108,6 @@ function findFallbackMedicine(
 ): MedicineDTO {
   const fromProvided = medicines?.find((m) => m.id === medicineId);
   if (fromProvided) return fromProvided;
-  const fromMock = Object.values(MOCK_MEDICINES_BY_CODE).find(
-    (m) => m.id === medicineId,
-  );
-  if (fromMock) return fromMock;
   return {
     id: medicineId,
     canonicalCode: "MED",
@@ -264,33 +248,26 @@ export function normalizeApiRecommendation(
   const obj = asRecord(raw);
   const recSource = obj.recommendation ? asRecord(obj.recommendation) : obj;
   const recommendation = readRecommendationField(recommendationDtoSchema, recSource);
-  const matchedFixture = MOCK_REDISTRIBUTION_RECORDS.find(
-    (m) => m.recommendation.id === recommendation.id,
-  );
 
   const recipientFacility =
     (obj.recipientFacility === undefined ? undefined : readRecommendationField(facilityResponseSchema, obj.recipientFacility)) ??
-    matchedFixture?.recipientFacility ??
     findFallbackFacility(
       recommendation.recipientFacilityId,
       context?.facilities,
     );
   const medicine =
     (obj.medicine === undefined ? undefined : readRecommendationField(medicineResponseSchema, obj.medicine)) ??
-    matchedFixture?.medicine ??
     findFallbackMedicine(recommendation.medicineId, context?.medicines);
 
   const rawCandidateDetails = asRecord(obj.candidateDetails);
   const candidateDetails: Record<string, CandidateDisplayDetails> = {};
   for (const candidate of recommendation.candidates ?? []) {
     const donorId = candidate.donorFacility.id;
-    candidateDetails[donorId] =
-      (rawCandidateDetails[donorId] ? undefined : matchedFixture?.candidateDetails[donorId]) ??
-      buildFallbackCandidateDetails(
-        candidate,
-        recommendation,
-        asRecord(rawCandidateDetails[donorId]),
-      );
+    candidateDetails[donorId] = buildFallbackCandidateDetails(
+      candidate,
+      recommendation,
+      asRecord(rawCandidateDetails[donorId]),
+    );
   }
 
   const rawRecipientContext = asRecord(obj.recipientContext);
@@ -307,14 +284,13 @@ export function normalizeApiRecommendation(
     recommendation,
     code: asString(
       obj.code,
-      matchedFixture?.code ??
-        `REC-${recommendation.id.slice(0, 8).toUpperCase()}`,
+      `REC-${recommendation.id.slice(0, 8).toUpperCase()}`,
     ),
     status,
     expiresAt: asNullableString(obj.expiresAt),
     recipientFacility,
     medicine,
-    recipientContext: (Object.keys(rawRecipientContext).length ? undefined : matchedFixture?.recipientContext) ?? {
+    recipientContext: {
       usableAvailableQuantity: asNumber(
         rawRecipientContext.usableAvailableQuantity,
         0,
@@ -371,8 +347,7 @@ export function normalizeApiRecommendation(
           : "DETERMINISTIC_TEMPLATE",
       text: asString(
         rawExplanation.text,
-        matchedFixture?.explanation.text ??
-          "Deterministic backend recommendation returned from /api/v1/redistribution/recommendations.",
+        "Deterministic backend recommendation returned from /api/v1/redistribution/recommendations.",
       ),
       facts: readRecommendationField(scalarFactsSchema, rawExplanation.facts ?? {}),
       generatedAt: asString(
@@ -413,6 +388,9 @@ export async function fetchRedistributionRecommendations(params: {
   });
 
   if (params.previewFixtures && (await isUnmountedEndpointResponse(response))) {
+    const { buildScopedRedistributionFallback } = await import(
+      "./mock-redistribution-fixtures"
+    );
     return buildScopedRedistributionFallback(params.scope, params.facilityId);
   }
 
@@ -445,10 +423,7 @@ export async function fetchRedistributionRecommendations(params: {
   );
 
   return {
-    asOf: asString(
-      dataObj.asOf,
-      params.scope.scenarioAsOf || REDISTRIBUTION_SCENARIO_AS_OF,
-    ),
+    asOf: asString(dataObj.asOf, params.scope.scenarioAsOf),
     currency: asString(dataObj.currency, "INR"),
     routingHealth:
       dataObj.routingHealth === "OSRM_LIVE"
@@ -476,6 +451,9 @@ export async function fetchRedistributionRecommendationDetail(params: {
   );
 
   if (params.previewFixtures && (await isUnmountedEndpointResponse(response))) {
+    const { buildScopedRedistributionDetailFallback } = await import(
+      "./mock-redistribution-fixtures"
+    );
     const fallback = buildScopedRedistributionDetailFallback(
       params.id,
       params.scope,
@@ -527,10 +505,7 @@ export async function fetchRedistributionRecommendationDetail(params: {
   );
 
   return {
-    asOf:
-      record.recommendation.createdAt ||
-      params.scope.scenarioAsOf ||
-      REDISTRIBUTION_SCENARIO_AS_OF,
+    asOf: record.recommendation.createdAt || params.scope.scenarioAsOf,
     currency: record.recommendation.candidates[0]?.cost.currency ?? "INR",
     routingHealth: hasProviderRoute
       ? "OSRM_LIVE"

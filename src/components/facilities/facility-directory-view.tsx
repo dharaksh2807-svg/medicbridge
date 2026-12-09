@@ -25,6 +25,7 @@ import {
   KpiStatCard,
 } from "@/components/shared/card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
+import { ErrorBanner } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/components/shared/utils";
@@ -109,6 +110,7 @@ export function FacilityDirectoryView({
     () => initialFacilities ?? [],
   );
   const [apiLive, setApiLive] = React.useState(Boolean(initialFacilities?.length));
+  const [directoryError, setDirectoryError] = React.useState<string | null>(null);
   const [liveHealthMap, setLiveHealthMap] =
     React.useState<DirectoryLiveMetricsMap | null>(initialLiveHealthMap);
   const [healthFetchState, setHealthFetchState] = React.useState<
@@ -149,7 +151,11 @@ export function FacilityDirectoryView({
       }
       const [result, liveHealth] = await Promise.all([
         initialFacilities && initialFacilities.length > 0
-          ? Promise.resolve({ facilities: initialFacilities, live: true })
+          ? Promise.resolve<{
+              facilities: FacilityDTO[];
+              live: boolean;
+              error?: string;
+            }>({ facilities: initialFacilities, live: true })
           : fetchLiveFacilitiesDirectoryFromApi(),
         initialLiveHealthMap
           ? Promise.resolve(initialLiveHealthMap)
@@ -159,8 +165,12 @@ export function FacilityDirectoryView({
       if (result.live) {
         setLiveFacilities(result.facilities);
         setApiLive(true);
+        setDirectoryError(null);
       } else if (!initialFacilities) {
         setApiLive(false);
+        setDirectoryError(
+          result.error ?? "Failed to load authoritative facility directory.",
+        );
       }
       if (liveHealth) {
         setLiveHealthMap(liveHealth);
@@ -615,18 +625,37 @@ export function FacilityDirectoryView({
         </>
       }
       banner={
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2.5 text-xs text-[#075985]">
-          <span className="font-medium">
-            SYNTHETIC DEMONSTRATION · Network directory metadata is visible to
-            all authenticated roles; raw batch, ledger, and consumption details
-            remain facility-scoped.
-          </span>
-          <span className="mb-mono font-semibold">
-            {principalScope.globalScope
-              ? "Scope: Global Admin"
-              : `Assigned Scope: ${principalScope.facilityIds.length} facilit${principalScope.facilityIds.length === 1 ? "y" : "ies"}`}
-          </span>
-        </div>
+        directoryError || healthFetchState === "error" ? (
+          <div className="space-y-2">
+            {directoryError ? (
+              <ErrorBanner
+                tone="critical"
+                title="Facility directory feed unavailable"
+                message={directoryError}
+              />
+            ) : null}
+            {healthFetchState === "error" ? (
+              <ErrorBanner
+                tone="warning"
+                title="Facility health metrics feed unavailable"
+                message="Authoritative /api/v1/dashboard/executive health metrics did not load. Site metadata remains visible without simulated scores."
+              />
+            ) : null}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2.5 text-xs text-[#075985]">
+            <span className="font-medium">
+              SYNTHETIC DEMONSTRATION · Network directory metadata is visible to
+              all authenticated roles; raw batch, ledger, and consumption details
+              remain facility-scoped.
+            </span>
+            <span className="mb-mono font-semibold">
+              {principalScope.globalScope
+                ? "Scope: Global Admin"
+                : `Assigned Scope: ${principalScope.facilityIds.length} facilit${principalScope.facilityIds.length === 1 ? "y" : "ies"}`}
+            </span>
+          </div>
+        )
       }
     >
       <ShellSyncBridge onSync={handleShellSync} />

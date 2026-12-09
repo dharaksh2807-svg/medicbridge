@@ -38,8 +38,8 @@ import {
   MapEntityInspectorDrawer,
   TransferRecommendationDialog,
 } from "./map-inspector-drawer";
+import { buildProfileVariantForCandidate } from "./helpers";
 import {
-  buildProfileVariantForCandidate,
   buildScopedLogisticsNetworkFallback,
 } from "./mock-logistics-data";
 import { NetworkListView } from "./network-list-view";

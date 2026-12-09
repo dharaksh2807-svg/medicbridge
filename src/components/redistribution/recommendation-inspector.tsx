@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Boxes, CheckCircle2, ExternalLink, RefreshCw, Ro
 import { Button } from "@/components/shared/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/card";
 import { ErrorBanner } from "@/components/shared/error-state";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import { ColdChainBadge, CriticalityBadge, DataQualityBadge, ProvenanceBadge, TransferStatusBadge, UrgencyTierBadge } from "@/components/shared/status-badge";
 import { formatMinorCurrency } from "@/components/shared/utils";
 import { canActorRejectPendingTransfer, canActorRejectRecommendation, canActorSubmitRecommendation, createRedistributionIdempotencyKey, formatUtcTimestamp, getModifiableQuantityBounds, getRecommendedCandidate, RedistributionApiError, refreshRedistributionRecommendation, rejectRecommendationOrTransfer, submitRecommendationForApproval } from "./api-client";
@@ -111,6 +112,15 @@ export function RecommendationInspector({
   );
   const [rejectReason, setRejectReason] = React.useState<string>("");
   const [rejecting, setRejecting] = React.useState(false);
+  const rejectDialogRef = React.useRef<HTMLDivElement>(null);
+  const rejectCloseBtnRef = React.useRef<HTMLButtonElement>(null);
+  useDialogFocus({
+    open: rejectModalOpen,
+    containerRef: rejectDialogRef,
+    initialFocusRef: rejectCloseBtnRef,
+    onClose: () => setRejectModalOpen(false),
+    disabled: rejecting,
+  });
 
   // Sync donor selection bounds cleanly when user switches between feasible donors
   function handleSelectDonor(nextDonorId: string) {
@@ -1045,6 +1055,8 @@ export function RecommendationInspector({
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]"
           />
           <div
+            ref={rejectDialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="reject-recommendation-modal-title"
@@ -1064,6 +1076,7 @@ export function RecommendationInspector({
                 </p>
               </div>
               <button
+                ref={rejectCloseBtnRef}
                 type="button"
                 aria-label="Close rejection dialog"
                 onClick={() => setRejectModalOpen(false)}

@@ -1,3 +1,4 @@
+import "server-only";
 import type { Principal } from "@/contracts/auth";
 import { addDaysIsoDate } from "@/domain/forecasting";
 import { getClock } from "@/server/clock";

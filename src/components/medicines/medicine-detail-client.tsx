@@ -32,7 +32,7 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState, type ErrorStateProps } from "@/components/shared/error-state";
+import { ErrorBanner, ErrorState, type ErrorStateProps } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import {
   KpiRowSkeleton,
@@ -53,15 +53,10 @@ import {
   unwrapBatchListResponse,
 } from "@/components/inventory/api-client";
 import {
-  getPreviewBatchesForFacility,
-  getPreviewInventoryPositionsForFacility,
-  PREVIEW_AS_OF,
-  PREVIEW_MEDICINES,
-} from "@/components/inventory/contract-preview-data";
-import {
   InventoryEventModal,
   type InventoryEventKind,
 } from "@/components/inventory/inventory-event-modal";
+import { buildBatchNumberColumn } from "@/components/inventory/shared-columns";
 import {
   BatchQualityBadge,
   canRecordInventoryEvents,
@@ -82,9 +77,11 @@ type FacilityPositionRow = {
 export function MedicineDetailClient({
   medicineId,
   actorRoles,
+  allowPreviewFallback = false,
 }: {
   medicineId: string;
   actorRoles: CanonicalRoleCode[];
+  allowPreviewFallback?: boolean;
 }) {
   const router = useRouter();
   const {
@@ -113,6 +110,7 @@ export function MedicineDetailClient({
   const [unmountedEndpoints, setUnmountedEndpoints] = React.useState<string[]>(
     [],
   );
+  const [partialError, setPartialError] = React.useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = React.useState(0);
   const [eventModalKind, setEventModalKind] =
     React.useState<InventoryEventKind | null>(null);
@@ -123,7 +121,12 @@ export function MedicineDetailClient({
     async function load() {
       setLoading(true);
       setErrorState(null);
+      setPartialError(null);
       const pendingRoutes: string[] = [];
+      const partialFailures: string[] = [];
+      const previewMod = allowPreviewFallback
+        ? await import("@/components/inventory/contract-preview-data")
+        : null;
 
       const medRes = await fetchMedicineById(medicineId);
       if (cancelled) return;
@@ -131,10 +134,10 @@ export function MedicineDetailClient({
       let loadedMed: MedicineDTO | null = null;
       if (medRes.ok) {
         loadedMed = medRes.data.data;
-      } else if (medRes.unmountedRoute) {
+      } else if (medRes.unmountedRoute && previewMod) {
         pendingRoutes.push(`GET /api/v1/medicines/${medicineId}`);
         loadedMed =
-          PREVIEW_MEDICINES.find((m) => m.id === medicineId) ?? null;
+          previewMod.PREVIEW_MEDICINES.find((m) => m.id === medicineId) ?? null;
         if (!loadedMed) {
           setErrorState({
             kind: "not_found",
@@ -204,14 +207,14 @@ export function MedicineDetailClient({
               expiredQuantity: 0,
               usableAvailableQuantity: 0,
               inTransitInboundQuantity: 0,
-              asOf: PREVIEW_AS_OF,
+              asOf: "",
             };
-        } else if (invRes.unmountedRoute) {
+        } else if (invRes.unmountedRoute && previewMod) {
           pendingRoutes.push(
             `GET /api/v1/facilities/${selectedFacility.code}/inventory`,
           );
           pos =
-            getPreviewInventoryPositionsForFacility(selectedFacility, {
+            previewMod.getPreviewInventoryPositionsForFacility(selectedFacility, {
               medicineId,
             })[0] ?? {
               facilityId: selectedFacility.id,
@@ -222,7 +225,7 @@ export function MedicineDetailClient({
               expiredQuantity: 0,
               usableAvailableQuantity: 0,
               inTransitInboundQuantity: 0,
-              asOf: PREVIEW_AS_OF,
+              asOf: previewMod.PREVIEW_AS_OF,
             };
         } else if (invRes.status === 401) {
           router.replace("/login");
@@ -236,16 +239,26 @@ export function MedicineDetailClient({
           });
           setLoading(false);
           return;
+        } else {
+          partialFailures.push(
+            `Inventory (${invRes.error.code}): ${invRes.error.message}`,
+          );
         }
 
         let batchList: BatchDTO[] = [];
         if (batchRes.ok) {
           batchList = unwrapBatchListResponse(batchRes.data);
-        } else if (batchRes.unmountedRoute) {
+        } else if (batchRes.unmountedRoute && previewMod) {
           pendingRoutes.push(
             `GET /api/v1/facilities/${selectedFacility.code}/medicines/${loadedMed.canonicalCode}/batches`,
           );
-          batchList = getPreviewBatchesForFacility(selectedFacility, medicineId);
+          batchList = previewMod.getPreviewBatchesForFacility(
+            selectedFacility,
+            medicineId,
+          );
+        } else if (batchRes.status === 401) {
+          router.replace("/login");
+          return;
         } else if (batchRes.status === 403) {
           setErrorState({
             kind: "forbidden",
@@ -255,12 +268,32 @@ export function MedicineDetailClient({
           });
           setLoading(false);
           return;
+        } else {
+          partialFailures.push(
+            `Batches (${batchRes.error.code}): ${batchRes.error.message}`,
+          );
         }
 
         let ledgerList: LedgerEntryDTO[] = [];
         if (ledgerRes.ok) {
           ledgerList = ledgerRes.data.data.filter(
             (e) => e.medicineId === medicineId,
+          );
+        } else if (ledgerRes.status === 401) {
+          router.replace("/login");
+          return;
+        } else if (ledgerRes.status === 403) {
+          setErrorState({
+            kind: "forbidden",
+            code: ledgerRes.error.code,
+            message: ledgerRes.error.message,
+            requestId: ledgerRes.error.requestId,
+          });
+          setLoading(false);
+          return;
+        } else {
+          partialFailures.push(
+            `Ledger (${ledgerRes.error.code}): ${ledgerRes.error.message}`,
           );
         }
 
@@ -294,12 +327,19 @@ export function MedicineDetailClient({
               (p) => p.medicineId === medicineId,
             );
             if (match) rows.push({ facility, position: match });
-          } else if (res.unmountedRoute) {
+          } else if (res.unmountedRoute && previewMod) {
             previewUsed = true;
-            const match = getPreviewInventoryPositionsForFacility(facility, {
-              medicineId,
-            })[0];
+            const match = previewMod.getPreviewInventoryPositionsForFacility(
+              facility,
+              {
+                medicineId,
+              },
+            )[0];
             if (match) rows.push({ facility, position: match });
+          } else if (res.status !== 403 && res.status !== 404) {
+            partialFailures.push(
+              `${facility.code} inventory (${res.error.code}): ${res.error.message}`,
+            );
           }
         }
 
@@ -316,6 +356,9 @@ export function MedicineDetailClient({
       }
 
       setUnmountedEndpoints(Array.from(new Set(pendingRoutes)));
+      setPartialError(
+        partialFailures.length > 0 ? partialFailures.join(" · ") : null,
+      );
       setLoading(false);
     }
 
@@ -328,6 +371,7 @@ export function MedicineDetailClient({
     selectedFacility,
     accessibleFacilities,
     reloadNonce,
+    allowPreviewFallback,
     router,
     setCustomBreadcrumbLabel,
     withShellParams,
@@ -344,22 +388,7 @@ export function MedicineDetailClient({
 
   const batchColumns = React.useMemo<DataTableColumn<BatchDTO>[]>(
     () => [
-      {
-        id: "batchNumber",
-        header: "Batch Number",
-        mono: true,
-        sortable: true,
-        sortValue: (b) => b.batchNumber,
-        renderCell: (b) => (
-          <Link
-            href={withShellParams(`/inventory/batches/${b.id}`)}
-            onClick={(e) => e.stopPropagation()}
-            className="mb-mono font-semibold text-[#1E40AF] hover:underline"
-          >
-            {b.batchNumber}
-          </Link>
-        ),
-      },
+      buildBatchNumberColumn<BatchDTO>(withShellParams),
       {
         id: "expiryDate",
         header: "Expiry Date",
@@ -695,8 +724,20 @@ export function MedicineDetailClient({
         </>
       }
       banner={
-        unmountedEndpoints.length > 0 ? (
-          <PreIntegrationBanner endpoints={unmountedEndpoints} />
+        unmountedEndpoints.length > 0 || partialError ? (
+          <div className="space-y-2">
+            {unmountedEndpoints.length > 0 ? (
+              <PreIntegrationBanner endpoints={unmountedEndpoints} />
+            ) : null}
+            {partialError ? (
+              <ErrorBanner
+                tone="critical"
+                title="Live medicine telemetry partially unavailable"
+                message={partialError}
+                onRetry={() => setReloadNonce((n) => n + 1)}
+              />
+            ) : null}
+          </div>
         ) : undefined
       }
     >
@@ -862,7 +903,7 @@ export function MedicineDetailClient({
             batches={batches}
             defaultMedicineId={medicine.id}
             defaultBatchId={batches[0]?.id}
-            defaultConsumedAt={selectedPosition.asOf}
+            defaultConsumedAt={selectedPosition.asOf || undefined}
           />
         </div>
       ) : (

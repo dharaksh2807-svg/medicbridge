@@ -7,10 +7,12 @@ import {
 import {
   fetchStockoutRisks,
   fetchStockoutDetail,
+  StockoutApiError,
 } from "@/components/intelligence/stockout/api-client";
 import {
   fetchExpiryIntelligence,
   fetchEmergencyIntelligence,
+  IntelligenceApiError,
   sortEmergencyAlertsDeterministically,
 } from "@/components/intelligence/api-client";
 import { MOCK_STOCKOUT_RISK_ITEMS } from "@/components/intelligence/stockout/mock-stockout-data";
@@ -221,5 +223,26 @@ describe("Phase 2L production intelligence boundaries", () => {
       status: 403,
     });
     expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("P1 data integrity: defaults allowMockFallback to false across stockout, expiry, and emergency adapters", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(null, { status: 404 })),
+    );
+    await expect(
+      fetchStockoutRisks(filters, MOCK_STOCKOUT_RISK_ITEMS),
+    ).rejects.toBeInstanceOf(StockoutApiError);
+    await expect(
+      fetchStockoutDetail("fac-1", "med-1", null),
+    ).rejects.toBeInstanceOf(StockoutApiError);
+
+    const notFoundFetch = vi.fn().mockResolvedValue(new Response(null, { status: 404 })) as unknown as typeof fetch;
+    await expect(
+      fetchExpiryIntelligence({ scope, fetchImpl: notFoundFetch }),
+    ).rejects.toBeInstanceOf(IntelligenceApiError);
+    await expect(
+      fetchEmergencyIntelligence({ scope, fetchImpl: notFoundFetch }),
+    ).rejects.toBeInstanceOf(IntelligenceApiError);
   });
 });

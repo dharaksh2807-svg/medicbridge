@@ -881,6 +881,8 @@ describe("Inspector Drawer, Route Alternatives, Transport Modes & Transfer Recom
     expect(adminDialogHtml).toContain("Open Redistribution Centre");
     expect(adminDialogHtml).toContain("Draft Transfer Request");
     expect(adminDialogHtml).toContain("/transfers/new");
+    expect(adminDialogHtml).not.toContain("/logistics/transport");
+    expect(adminDialogHtml).not.toContain("Transport Comparison");
 
     const auditorDialogHtml = renderToStaticMarkup(
       React.createElement(TransferRecommendationDialog, {

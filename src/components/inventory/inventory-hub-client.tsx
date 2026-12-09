@@ -51,15 +51,13 @@ import {
   unwrapBatchListResponse,
 } from "./api-client";
 import {
-  getPreviewBatchesForFacility,
-  getPreviewInventoryPositionsForFacility,
-  PREVIEW_AS_OF,
-  PREVIEW_MEDICINES,
-} from "./contract-preview-data";
-import {
   InventoryEventModal,
   type InventoryEventKind,
 } from "./inventory-event-modal";
+import {
+  buildBatchNumberColumn,
+  buildLedgerReferenceColumn,
+} from "./shared-columns";
 import {
   BatchQualityBadge,
   canRecordInventoryEvents,
@@ -86,6 +84,98 @@ type EnrichedLedgerEntry = LedgerEntryDTO & {
   medicine?: MedicineDTO;
   batchNumber?: string;
 };
+
+const INITIAL_BATCH_MEDICINE_LIMIT = 20;
+const BATCH_CHUNK_SIZE = 5;
+
+interface BatchGroupFetchResult {
+  batches: BatchDTO[];
+  unmounted: boolean;
+  unauthorized: boolean;
+  forbiddenError: ErrorStateProps | null;
+  failures: string[];
+  failedMedicineIds: string[];
+}
+
+async function fetchBatchGroup(
+  facilityId: string,
+  facilityCode: string,
+  medicineIds: string[],
+): Promise<BatchGroupFetchResult> {
+  if (medicineIds.length === 0) {
+    return {
+      batches: [],
+      unmounted: false,
+      unauthorized: false,
+      forbiddenError: null,
+      failures: [],
+      failedMedicineIds: [],
+    };
+  }
+
+  const batchResults = await Promise.all(
+    medicineIds.map(async (mId) => ({
+      medicineId: mId,
+      res: await fetchFacilityMedicineBatches(facilityId, mId),
+    })),
+  );
+
+  const batches: BatchDTO[] = [];
+  let unmounted = false;
+  const failures: string[] = [];
+  const failedMedicineIds: string[] = [];
+
+  for (const { medicineId, res } of batchResults) {
+    if (res.ok) {
+      batches.push(...unwrapBatchListResponse(res.data));
+    } else if (res.unmountedRoute) {
+      unmounted = true;
+    } else if (res.status === 401) {
+      return {
+        batches: [],
+        unmounted: false,
+        unauthorized: true,
+        forbiddenError: null,
+        failures: [],
+        failedMedicineIds: [],
+      };
+    } else if (res.status === 403) {
+      return {
+        batches: [],
+        unmounted: false,
+        unauthorized: false,
+        forbiddenError: {
+          kind: "forbidden",
+          code: res.error.code,
+          message: res.error.message,
+          requestId: res.error.requestId,
+        },
+        failures: [],
+        failedMedicineIds: [],
+      };
+    } else {
+      failedMedicineIds.push(medicineId);
+      failures.push(
+        `${res.error.code}: ${res.error.message} (Ref: ${res.error.requestId})`,
+      );
+    }
+  }
+
+  if (unmounted) {
+    failures.push(
+      `ROUTE_NOT_MOUNTED: Batch endpoint unavailable for ${facilityCode}.`,
+    );
+  }
+
+  return {
+    batches,
+    unmounted,
+    unauthorized: false,
+    forbiddenError: null,
+    failures,
+    failedMedicineIds,
+  };
+}
 
 const BATCH_STATUS_FILTERS = [
   "ALL",
@@ -114,8 +204,10 @@ const LEDGER_EVENT_FILTERS = [
 
 export function InventoryHubClient({
   actorRoles,
+  allowPreviewFallback = false,
 }: {
   actorRoles: CanonicalRoleCode[];
+  allowPreviewFallback?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -186,11 +278,18 @@ export function InventoryHubClient({
   const [ledgerEntries, setLedgerEntries] = React.useState<LedgerEntryDTO[]>([]);
   const [ledgerTotal, setLedgerTotal] = React.useState(0);
   const [ledgerError, setLedgerError] = React.useState<string | null>(null);
+  const [batchError, setBatchError] = React.useState<string | null>(null);
+  const [remainingBatchMedicineIds, setRemainingBatchMedicineIds] =
+    React.useState<string[]>([]);
+  const [totalBatchMedicineCount, setTotalBatchMedicineCount] =
+    React.useState(0);
+  const [loadingMoreBatches, setLoadingMoreBatches] = React.useState(false);
 
   const [loading, setLoading] = React.useState(true);
   const [errorState, setErrorState] = React.useState<ErrorStateProps | null>(null);
   const [unmountedEndpoints, setUnmountedEndpoints] = React.useState<string[]>([]);
   const [reloadNonce, setReloadNonce] = React.useState(0);
+  const latestScopeRef = React.useRef("");
 
   const [modalOpen, setModalOpen] = React.useState(false);
   const [modalEventKind, setModalEventKind] =
@@ -212,6 +311,10 @@ export function InventoryHubClient({
   }, [activeFacilityId, accessibleFacilities]);
 
   React.useEffect(() => {
+    latestScopeRef.current = `${effectiveFacility?.id ?? ""}:${selectedMedicineId}:${reloadNonce}`;
+  }, [effectiveFacility?.id, selectedMedicineId, reloadNonce]);
+
+  React.useEffect(() => {
     let cancelled = false;
 
     async function load() {
@@ -223,7 +326,14 @@ export function InventoryHubClient({
       setLoading(true);
       setErrorState(null);
       setLedgerError(null);
+      setBatchError(null);
+      setRemainingBatchMedicineIds([]);
+      setTotalBatchMedicineCount(0);
+      setLoadingMoreBatches(false);
       const pendingRoutes: string[] = [];
+      const previewMod = allowPreviewFallback
+        ? await import("./contract-preview-data")
+        : null;
 
       const [medRes, invRes, ledgerRes] = await Promise.all([
         fetchMedicines({ page: 1, pageSize: 100 }),
@@ -242,9 +352,9 @@ export function InventoryHubClient({
       let medList: MedicineDTO[] = [];
       if (medRes.ok) {
         medList = medRes.data.data;
-      } else if (medRes.unmountedRoute) {
+      } else if (medRes.unmountedRoute && previewMod) {
         pendingRoutes.push("GET /api/v1/medicines");
-        medList = PREVIEW_MEDICINES;
+        medList = previewMod.PREVIEW_MEDICINES;
       } else if (medRes.status === 401) {
         router.replace("/login");
         return;
@@ -263,11 +373,13 @@ export function InventoryHubClient({
       let posList: InventoryPositionDTO[] = [];
       if (invRes.ok) {
         posList = invRes.data.data;
-      } else if (invRes.unmountedRoute) {
+      } else if (invRes.unmountedRoute && previewMod) {
         pendingRoutes.push(
           `GET /api/v1/facilities/${effectiveFacility.code}/inventory`,
         );
-        posList = getPreviewInventoryPositionsForFacility(effectiveFacility);
+        posList = previewMod.getPreviewInventoryPositionsForFacility(
+          effectiveFacility,
+        );
       } else if (invRes.status === 401) {
         router.replace("/login");
         return;
@@ -283,45 +395,49 @@ export function InventoryHubClient({
         return;
       }
 
-      // Fetch batches per medicine from approved endpoint
-      const targetMedicineIds = selectedMedicineId
+      // Fetch batches per medicine from approved endpoint in a bounded initial window
+      const allTargetMedicineIds = selectedMedicineId
         ? [selectedMedicineId]
-        : Array.from(new Set(posList.map((p) => p.medicineId))).slice(0, 20);
+        : Array.from(new Set(posList.map((p) => p.medicineId)));
+      const targetMedicineIds = allTargetMedicineIds.slice(
+        0,
+        INITIAL_BATCH_MEDICINE_LIMIT,
+      );
+      let deferredMedicineIds = allTargetMedicineIds.slice(
+        INITIAL_BATCH_MEDICINE_LIMIT,
+      );
 
       let batchList: BatchDTO[] = [];
       if (targetMedicineIds.length > 0) {
-        const batchResults = await Promise.all(
-          targetMedicineIds.map((mId) =>
-            fetchFacilityMedicineBatches(effectiveFacility.id, mId),
-          ),
+        const outcome = await fetchBatchGroup(
+          effectiveFacility.id,
+          effectiveFacility.code,
+          targetMedicineIds,
         );
         if (cancelled) return;
-
-        let anyUnmountedBatches = false;
-        for (const res of batchResults) {
-          if (res.ok) {
-            batchList.push(...unwrapBatchListResponse(res.data));
-          } else if (res.unmountedRoute) {
-            anyUnmountedBatches = true;
-          } else if (res.status === 403) {
-            setErrorState({
-              kind: "forbidden",
-              code: res.error.code,
-              message: res.error.message,
-              requestId: res.error.requestId,
-            });
-            setLoading(false);
-            return;
-          }
+        if (outcome.unauthorized) {
+          router.replace("/login");
+          return;
         }
-        if (anyUnmountedBatches) {
+        if (outcome.forbiddenError) {
+          setErrorState(outcome.forbiddenError);
+          setLoading(false);
+          return;
+        }
+        if (outcome.unmounted && previewMod) {
           pendingRoutes.push(
             `GET /api/v1/facilities/${effectiveFacility.code}/medicines/:medicineId/batches`,
           );
-          batchList = getPreviewBatchesForFacility(
+          batchList = previewMod.getPreviewBatchesForFacility(
             effectiveFacility,
             selectedMedicineId || undefined,
           );
+          deferredMedicineIds = [];
+        } else {
+          batchList = outcome.batches;
+          if (outcome.failures.length > 0) {
+            setBatchError(outcome.failures[0]);
+          }
         }
       }
 
@@ -353,6 +469,10 @@ export function InventoryHubClient({
       setBatches(
         [...batchList].sort((a, b) => a.expiryDate.localeCompare(b.expiryDate)),
       );
+      setRemainingBatchMedicineIds(deferredMedicineIds);
+      setTotalBatchMedicineCount(
+        deferredMedicineIds.length > 0 ? allTargetMedicineIds.length : 0,
+      );
       setUnmountedEndpoints(Array.from(new Set(pendingRoutes)));
       setLoading(false);
     }
@@ -368,7 +488,94 @@ export function InventoryHubClient({
     ledgerPageSize,
     ledgerEventFilter,
     reloadNonce,
+    allowPreviewFallback,
     router,
+  ]);
+
+  const handleLoadRemainingBatches = React.useCallback(async () => {
+    if (
+      !effectiveFacility ||
+      loadingMoreBatches ||
+      remainingBatchMedicineIds.length === 0
+    ) {
+      return;
+    }
+
+    const expectedScope = `${effectiveFacility.id}:${selectedMedicineId}:${reloadNonce}`;
+    const queue = [...remainingBatchMedicineIds];
+    const unprocessedIds: string[] = [];
+    const loadedBatches: BatchDTO[] = [];
+    const failures: string[] = [];
+
+    setLoadingMoreBatches(true);
+    setBatchError(null);
+
+    try {
+      for (let i = 0; i < queue.length; i += BATCH_CHUNK_SIZE) {
+        if (latestScopeRef.current !== expectedScope) {
+          return;
+        }
+        const chunkIds = queue.slice(i, i + BATCH_CHUNK_SIZE);
+        const outcome = await fetchBatchGroup(
+          effectiveFacility.id,
+          effectiveFacility.code,
+          chunkIds,
+        );
+        if (latestScopeRef.current !== expectedScope) {
+          return;
+        }
+        if (outcome.unauthorized) {
+          router.replace("/login");
+          return;
+        }
+        if (outcome.forbiddenError) {
+          setErrorState(outcome.forbiddenError);
+          return;
+        }
+        if (outcome.unmounted) {
+          failures.push(...outcome.failures);
+          unprocessedIds.push(...queue.slice(i));
+          break;
+        }
+        loadedBatches.push(...outcome.batches);
+        if (outcome.failedMedicineIds.length > 0) {
+          unprocessedIds.push(...outcome.failedMedicineIds);
+        }
+        if (outcome.failures.length > 0) {
+          failures.push(...outcome.failures);
+        }
+      }
+
+      if (latestScopeRef.current !== expectedScope) {
+        return;
+      }
+
+      if (loadedBatches.length > 0) {
+        setBatches((prev) => {
+          const byId = new Map<string, BatchDTO>();
+          for (const b of prev) byId.set(b.id, b);
+          for (const b of loadedBatches) byId.set(b.id, b);
+          return Array.from(byId.values()).sort((a, b) =>
+            a.expiryDate.localeCompare(b.expiryDate),
+          );
+        });
+      }
+      setRemainingBatchMedicineIds(unprocessedIds);
+      if (failures.length > 0) {
+        setBatchError(failures[0]);
+      }
+    } finally {
+      if (latestScopeRef.current === expectedScope) {
+        setLoadingMoreBatches(false);
+      }
+    }
+  }, [
+    effectiveFacility,
+    loadingMoreBatches,
+    reloadNonce,
+    remainingBatchMedicineIds,
+    router,
+    selectedMedicineId,
   ]);
 
   const medicineById = React.useMemo(
@@ -386,7 +593,7 @@ export function InventoryHubClient({
     return ["ALL", ...Array.from(set).sort()];
   }, [medicines]);
 
-  const asOfRefDate = positions[0]?.asOf ?? PREVIEW_AS_OF;
+  const asOfRefDate = positions[0]?.asOf ?? null;
 
   const filteredPositions = React.useMemo<EnrichedPosition[]>(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -412,7 +619,7 @@ export function InventoryHubClient({
 
   const filteredBatches = React.useMemo<EnrichedBatch[]>(() => {
     const q = searchQuery.trim().toLowerCase();
-    const refDay = asOfRefDate.slice(0, 10);
+    const refDay = asOfRefDate ? asOfRefDate.slice(0, 10) : null;
 
     return batches
       .map((b) => ({ ...b, medicine: medicineById.get(b.medicineId) }))
@@ -430,7 +637,7 @@ export function InventoryHubClient({
           const hay = `${b.batchNumber} ${b.medicine?.canonicalCode ?? ""} ${b.medicine?.genericName ?? ""} ${b.medicine?.category ?? ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        const days = diffCalendarDays(b.expiryDate, refDay);
+        const days = refDay ? diffCalendarDays(b.expiryDate, refDay) : null;
         const isExpired =
           b.expiredQuantity > 0 ||
           b.qualityStatus === "EXPIRED" ||
@@ -702,22 +909,7 @@ export function InventoryHubClient({
 
   const batchColumns = React.useMemo<DataTableColumn<EnrichedBatch>[]>(
     () => [
-      {
-        id: "batchNumber",
-        header: "Batch Number",
-        mono: true,
-        sortable: true,
-        sortValue: (b) => b.batchNumber,
-        renderCell: (b) => (
-          <Link
-            href={withShellParams(`/inventory/batches/${b.id}`)}
-            onClick={(e) => e.stopPropagation()}
-            className="mb-mono font-semibold text-[#1E40AF] hover:underline"
-          >
-            {b.batchNumber}
-          </Link>
-        ),
-      },
+      buildBatchNumberColumn<EnrichedBatch>(withShellParams),
       {
         id: "medicine",
         header: "Medicine",
@@ -923,24 +1115,7 @@ export function InventoryHubClient({
           <span className="text-xs text-[#334155]">{e.reason}</span>
         ),
       },
-      {
-        id: "reference",
-        header: "Reference",
-        mono: true,
-        renderCell: (e) =>
-          e.referenceType === "TRANSFER" ? (
-            <Link
-              href={withShellParams(`/transfers/${e.referenceId}`)}
-              className="text-xs text-[#1E40AF] hover:underline"
-            >
-              {e.referenceType} · {e.referenceId.slice(0, 8)}
-            </Link>
-          ) : (
-            <span className="text-xs text-[#64748B]">
-              {e.referenceType} · {e.referenceId.slice(0, 8)}
-            </span>
-          ),
-      },
+      buildLedgerReferenceColumn<EnrichedLedgerEntry>(withShellParams),
     ],
     [withShellParams],
   );
@@ -1020,8 +1195,44 @@ export function InventoryHubClient({
         ) : undefined
       }
       banner={
-        unmountedEndpoints.length > 0 ? (
-          <PreIntegrationBanner endpoints={unmountedEndpoints} />
+        unmountedEndpoints.length > 0 ||
+        batchError ||
+        remainingBatchMedicineIds.length > 0 ? (
+          <div className="space-y-2">
+            {unmountedEndpoints.length > 0 ? (
+              <PreIntegrationBanner endpoints={unmountedEndpoints} />
+            ) : null}
+            {remainingBatchMedicineIds.length > 0 ? (
+              <ErrorBanner
+                tone="caution"
+                title={`Showing batches for ${Math.max(0, totalBatchMedicineCount - remainingBatchMedicineIds.length)} of ${totalBatchMedicineCount} stocked medicines`}
+                message={`Initial FEFO hydration covers ${Math.max(0, totalBatchMedicineCount - remainingBatchMedicineIds.length)} of ${totalBatchMedicineCount} stocked medicines (${remainingBatchMedicineIds.length} remaining) to keep facility load bounded.`}
+                action={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={loadingMoreBatches}
+                    onClick={() => {
+                      void handleLoadRemainingBatches();
+                    }}
+                  >
+                    {loadingMoreBatches
+                      ? "Loading Remaining Batches..."
+                      : `Load Remaining Batches (${remainingBatchMedicineIds.length})`}
+                  </Button>
+                }
+              />
+            ) : null}
+            {batchError ? (
+              <ErrorBanner
+                tone="critical"
+                title="Unable to load complete batch inventory"
+                message={batchError}
+                onRetry={() => setReloadNonce((n) => n + 1)}
+              />
+            ) : null}
+          </div>
         ) : undefined
       }
     >
@@ -1436,7 +1647,7 @@ export function InventoryHubClient({
           batches={batches}
           defaultMedicineId={modalDefaultMedicineId}
           defaultBatchId={modalDefaultBatchId}
-          defaultConsumedAt={asOfRefDate}
+          defaultConsumedAt={asOfRefDate ?? undefined}
         />
       ) : null}
     </PageContainer>

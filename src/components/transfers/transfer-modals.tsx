@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/shared/button";
 import { ErrorBanner } from "@/components/shared/error-state";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import { cn } from "@/components/shared/utils";
 import {
   approveTransfer,
@@ -59,19 +60,20 @@ function ModalShell({
   disabled?: boolean;
   children: React.ReactNode;
 }) {
+  const dialogRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
-    closeRef.current?.focus();
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !disabled) onClose();
-    }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, disabled]);
+  useDialogFocus({
+    containerRef: dialogRef,
+    initialFocusRef: closeRef,
+    onClose,
+    disabled,
+  });
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/60 p-4"
       role="dialog"
       aria-modal="true"

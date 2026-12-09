@@ -315,6 +315,7 @@ describe("Emergency Intelligence API client", () => {
     };
     const fallbackRes = await fetchEmergencyIntelligence({
       scope: scopedManager,
+      allowMockFallback: true,
       fetchImpl: notFoundFetch,
     });
     expect(fallbackRes.dataSource).toBe("simulated_fallback");

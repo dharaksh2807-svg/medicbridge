@@ -192,6 +192,7 @@ describe("Stockout API client behavior", () => {
     const res = await fetchStockoutRisks(
       defaultFilters,
       MOCK_STOCKOUT_RISK_ITEMS,
+      { allowMockFallback: true },
     );
     expect(res.meta.source).toBe("MOCK_PREVIEW");
     expect(res.items.length).toBe(MOCK_STOCKOUT_RISK_ITEMS.length);
@@ -235,6 +236,7 @@ describe("Stockout API client behavior", () => {
     const res = await fetchStockoutRisks(
       defaultFilters,
       MOCK_STOCKOUT_RISK_ITEMS,
+      { allowMockFallback: true },
     );
     expect(res.meta.source).toBe("LIVE_API");
     expect(res.items).toHaveLength(1);
@@ -316,6 +318,7 @@ describe("Stockout Intelligence server page & UI rendering", () => {
         medicinesCatalog: [],
         isPlatformAdmin: true,
         canRecalculate: true,
+        allowMockPreview: true,
       }),
     );
 

@@ -12,6 +12,7 @@ import {
   ShieldPlus,
   X,
 } from "lucide-react";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import { cn } from "@/components/shared/utils";
 import { ROLE_DISPLAY_LABELS } from "@/components/shared/status-badge";
 import {
@@ -167,30 +168,37 @@ function SidebarNavContent({
                           aria-hidden="true"
                         />
 
+                        <span
+                          className={
+                            collapsed ? "sr-only" : "min-w-0 flex-1 truncate"
+                          }
+                        >
+                          {item.label}
+                        </span>
                         {!collapsed ? (
-                          <>
-                            <span className="min-w-0 flex-1 truncate">
-                              {item.label}
+                          showBadge ? (
+                            <span
+                              className={cn(
+                                "mb-tabular inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold",
+                                BADGE_TONE_CLASSES[badgeTone],
+                              )}
+                            >
+                              {badgeCount}
+                              {item.badgeSuffix
+                                ? ` · ${item.badgeSuffix}`
+                                : ""}
                             </span>
-                            {showBadge ? (
-                              <span
-                                className={cn(
-                                  "mb-tabular inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] leading-none font-semibold",
-                                  BADGE_TONE_CLASSES[badgeTone],
-                                )}
-                              >
-                                {badgeCount}
-                                {item.badgeSuffix
-                                  ? ` · ${item.badgeSuffix}`
-                                  : ""}
-                              </span>
-                            ) : null}
-                          </>
+                          ) : null
                         ) : showBadge ? (
-                          <span
-                            aria-label={`${badgeCount} items`}
-                            className="absolute top-1.5 right-1.5 size-2 rounded-full bg-[#3B82F6]"
-                          />
+                          <>
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 size-2 rounded-full bg-[#3B82F6]"
+                            />
+                            <span className="sr-only">
+                              {`, ${badgeCount} items`}
+                            </span>
+                          </>
                         ) : null}
                       </Link>
                     </li>
@@ -287,20 +295,24 @@ function SidebarNavContent({
 export function AppSidebar() {
   const { mobileNavOpen, setMobileNavOpen, sidebarCollapsed } = useShell();
   const [compactOverlayOpen, setCompactOverlayOpen] = React.useState(false);
+  const compactDrawerRef = React.useRef<HTMLDivElement>(null);
+  const compactCloseRef = React.useRef<HTMLButtonElement>(null);
+  const mobileDrawerRef = React.useRef<HTMLDivElement>(null);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
-    if (!mobileNavOpen && !compactOverlayOpen) return;
-    if (mobileNavOpen) closeButtonRef.current?.focus();
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMobileNavOpen(false);
-        setCompactOverlayOpen(false);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [mobileNavOpen, compactOverlayOpen, setMobileNavOpen]);
+  useDialogFocus({
+    open: compactOverlayOpen,
+    containerRef: compactDrawerRef,
+    initialFocusRef: compactCloseRef,
+    onClose: () => setCompactOverlayOpen(false),
+  });
+
+  useDialogFocus({
+    open: mobileNavOpen,
+    containerRef: mobileDrawerRef,
+    initialFocusRef: closeButtonRef,
+    onClose: () => setMobileNavOpen(false),
+  });
 
   return (
     <>
@@ -329,6 +341,8 @@ export function AppSidebar() {
       {/* LG Overlay Drawer (1024px–1279px when expanded) */}
       {compactOverlayOpen ? (
         <div
+          ref={compactDrawerRef}
+          tabIndex={-1}
           className="fixed inset-0 z-50 hidden lg:flex xl:hidden"
           role="dialog"
           aria-modal="true"
@@ -341,6 +355,7 @@ export function AppSidebar() {
           />
           <div className="relative z-10 flex h-full w-64 flex-col bg-[#0F172A] shadow-lg">
             <button
+              ref={compactCloseRef}
               type="button"
               onClick={() => setCompactOverlayOpen(false)}
               aria-label="Collapse expanded navigation"
@@ -360,6 +375,8 @@ export function AppSidebar() {
       {/* Mobile & Tablet Slide-Over Navigation Sheet (< lg) */}
       {mobileNavOpen ? (
         <div
+          ref={mobileDrawerRef}
+          tabIndex={-1}
           className="fixed inset-0 z-50 flex lg:hidden"
           role="dialog"
           aria-modal="true"

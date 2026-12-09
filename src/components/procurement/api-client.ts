@@ -29,15 +29,6 @@ import type {
 } from "@/contracts/dto";
 import type { PurchaseOrderDTO, SupplierDTO } from "@/contracts/core";
 import type { StockoutRiskItem } from "@/contracts/intelligence";
-import {
-  buildScopedProcurementDetailFallback,
-  buildScopedProcurementFallback,
-  MOCK_FACILITIES_BY_CODE,
-  MOCK_MEDICINES_BY_CODE,
-  MOCK_PROCUREMENT_RECORDS,
-  MOCK_SUPPLIERS_BY_CODE,
-  PROCUREMENT_SCENARIO_AS_OF,
-} from "./mock-procurement-fixtures";
 import type {
   ProcurementActorScope,
   ProcurementDetailResolution,
@@ -273,13 +264,24 @@ async function fetchPaginatedAll<T>(
     cache: "no-store",
   });
   if (!response.ok) {
-    if (response.status === 401 || response.status === 403) {
+    if (
+      response.status === 401 ||
+      response.status === 403 ||
+      response.status >= 500
+    ) {
       throw await parseErrorResponse(response);
     }
     return [];
   }
   const json = (await response.json()) as Partial<Paginated<T>>;
-  return Array.isArray(json.data) ? json.data : [];
+  if (!Array.isArray(json.data)) {
+    throw new ProcurementApiError(
+      502,
+      "INVALID_RESPONSE",
+      `Invalid paginated catalogue payload from ${path}.`,
+    );
+  }
+  return json.data;
 }
 
 export async function fetchProcurementCatalogue(
@@ -309,7 +311,11 @@ async function fetchStockoutContextMap(
     cache: "no-store",
   });
   if (!response.ok) {
-    if (response.status === 401 || response.status === 403) {
+    if (
+      response.status === 401 ||
+      response.status === 403 ||
+      response.status >= 500
+    ) {
       throw await parseErrorResponse(response);
     }
     return new Map();
@@ -327,8 +333,7 @@ function findFallbackFacility(
   facilities?: FacilityDTO[],
 ): FacilityDTO {
   return (
-    facilities?.find((f) => f.id === facilityId) ??
-    Object.values(MOCK_FACILITIES_BY_CODE).find((f) => f.id === facilityId) ?? {
+    facilities?.find((f) => f.id === facilityId) ?? {
       id: facilityId,
       code: "FAC",
       name: "Facility",
@@ -348,8 +353,7 @@ function findFallbackMedicine(
   medicines?: MedicineDTO[],
 ): MedicineDTO {
   return (
-    medicines?.find((m) => m.id === medicineId) ??
-    Object.values(MOCK_MEDICINES_BY_CODE).find((m) => m.id === medicineId) ?? {
+    medicines?.find((m) => m.id === medicineId) ?? {
       id: medicineId,
       canonicalCode: "MED",
       genericName: "Medicine",
@@ -413,11 +417,6 @@ export function normalizeProcurementRecommendation(
     findFallbackMedicine(recommendation.medicineId, context?.medicines);
 
   const pairKey = `${recommendation.facilityId}:${recommendation.medicineId}`;
-  const matchedFixture = MOCK_PROCUREMENT_RECORDS.find(
-    (m) =>
-      m.facility.id === recommendation.facilityId &&
-      m.medicine.id === recommendation.medicineId,
-  );
   const stockoutItem = context?.stockoutMap?.get(pairKey);
 
   const supplierOptionsFromPayload = Array.isArray(obj.supplierOptions)
@@ -461,20 +460,14 @@ export function normalizeProcurementRecommendation(
     asNullableNumber(obj.unapprovedOrdersQuantity) ??
     rawUnapprovedOrders.reduce((sum, item) => sum + item.quantity, 0);
 
-  const id =
-    asNullableString(obj.id) ??
-    matchedFixture?.id ??
-    `${recommendation.facilityId}:${recommendation.medicineId}`;
+  const id = asNullableString(obj.id) ?? pairKey;
   const code =
     asNullableString(obj.code) ??
     `PROC-${facility.code.replace("DEMO-", "")}-${medicine.canonicalCode.replace("SYN-MED-", "M").replace("DEMO-", "DX")}`;
 
   const rawExplanation = asRecord(obj.explanation);
   const asOf =
-    asNullableString(obj.asOf) ??
-    context?.asOf ??
-    stockoutItem?.asOf ??
-    PROCUREMENT_SCENARIO_AS_OF;
+    asNullableString(obj.asOf) ?? context?.asOf ?? stockoutItem?.asOf ?? "";
 
   return {
     id,
@@ -566,7 +559,7 @@ export async function fetchProcurementRecommendations(params: {
   fetchImpl?: typeof fetch;
 }): Promise<ProcurementRecommendationsPayload> {
   const fetchFn = params.fetchImpl ?? fetch;
-  const allowFallback = params.allowPreviewFallback ?? true;
+  const allowFallback = params.allowPreviewFallback ?? false;
   const qs = params.facilityId
     ? `?facilityId=${encodeURIComponent(params.facilityId)}`
     : "";
@@ -578,6 +571,9 @@ export async function fetchProcurementRecommendations(params: {
   });
 
   if (allowFallback && (await isUnmountedEndpointResponse(response))) {
+    const { buildScopedProcurementFallback } = await import(
+      "./mock-procurement-fixtures"
+    );
     return buildScopedProcurementFallback(params.scope, params.facilityId);
   }
 
@@ -600,10 +596,7 @@ export async function fetchProcurementRecommendations(params: {
     fetchStockoutContextMap(fetchFn, params.facilityId),
   ]);
 
-  const asOf = asString(
-    envelope.asOf,
-    params.scope.scenarioAsOf || PROCUREMENT_SCENARIO_AS_OF,
-  );
+  const asOf = asString(envelope.asOf, params.scope.scenarioAsOf);
   const recommendations = rawList.map((raw) =>
     normalizeProcurementRecommendation(raw, {
       ...catalogue,
@@ -628,7 +621,7 @@ export async function generateProcurementRecommendations(params: {
   fetchImpl?: typeof fetch;
 }): Promise<ProcurementRecommendationsPayload> {
   const fetchFn = params.fetchImpl ?? fetch;
-  const allowFallback = params.allowPreviewFallback ?? true;
+  const allowFallback = params.allowPreviewFallback ?? false;
   const response = await fetchFn(
     "/api/v1/procurement/recommendations/generate",
     {
@@ -647,6 +640,9 @@ export async function generateProcurementRecommendations(params: {
   );
 
   if (allowFallback && (await isUnmountedEndpointResponse(response))) {
+    const { buildScopedProcurementFallback } = await import(
+      "./mock-procurement-fixtures"
+    );
     const preview = buildScopedProcurementFallback(
       params.scope,
       params.facilityId,
@@ -679,10 +675,7 @@ export async function generateProcurementRecommendations(params: {
     fetchStockoutContextMap(fetchFn, params.facilityId),
   ]);
 
-  const asOf = asString(
-    envelope.asOf,
-    params.scope.scenarioAsOf || PROCUREMENT_SCENARIO_AS_OF,
-  );
+  const asOf = asString(envelope.asOf, params.scope.scenarioAsOf);
   return {
     asOf,
     currency: asString(envelope.currency, "INR"),
@@ -710,26 +703,14 @@ export function toPurchaseOrderView(
   },
 ): PurchaseOrderViewRecord {
   const facility =
-    context?.facilities?.find((f) => f.id === order.facilityId) ??
-    Object.values(MOCK_FACILITIES_BY_CODE).find(
-      (f) => f.id === order.facilityId,
-    ) ??
-    null;
+    context?.facilities?.find((f) => f.id === order.facilityId) ?? null;
   const supplier =
-    context?.suppliers?.find((s) => s.id === order.supplierId) ??
-    Object.values(MOCK_SUPPLIERS_BY_CODE).find(
-      (s) => s.id === order.supplierId,
-    ) ??
-    null;
+    context?.suppliers?.find((s) => s.id === order.supplierId) ?? null;
 
   const lines = order.lines.map((line) => ({
     ...line,
     medicine:
-      context?.medicines?.find((m) => m.id === line.medicineId) ??
-      Object.values(MOCK_MEDICINES_BY_CODE).find(
-        (m) => m.id === line.medicineId,
-      ) ??
-      null,
+      context?.medicines?.find((m) => m.id === line.medicineId) ?? null,
     remainingQuantity: Math.max(
       0,
       line.quantityOrdered - line.quantityReceived,
@@ -792,9 +773,16 @@ export async function fetchPurchaseOrders(params: {
     throw await parseErrorResponse(poRes);
   }
 
-  const json = (await poRes.json()) as Paginated<PurchaseOrderDTO>;
+  const json = (await poRes.json()) as Partial<Paginated<PurchaseOrderDTO>>;
+  if (!Array.isArray(json.data)) {
+    throw new ProcurementApiError(
+      502,
+      "INVALID_RESPONSE",
+      "Invalid purchase orders payload returned by API.",
+    );
+  }
   return {
-    orders: (json.data ?? []).map((po) => toPurchaseOrderView(po, catalogue)),
+    orders: json.data.map((po) => toPurchaseOrderView(po, catalogue)),
     pagination: json.pagination ?? { page: 1, pageSize: 50, total: 0 },
   };
 }
@@ -807,7 +795,7 @@ export async function fetchProcurementDetail(params: {
   fetchImpl?: typeof fetch;
 }): Promise<ProcurementDetailResolution> {
   const fetchFn = params.fetchImpl ?? fetch;
-  const allowFallback = params.allowPreviewFallback ?? true;
+  const allowFallback = params.allowPreviewFallback ?? false;
 
   if (params.preferredKind === "recommendation") {
     const recResDirect = await fetchFn(
@@ -936,6 +924,9 @@ export async function fetchProcurementDetail(params: {
   }
 
   if (allowFallback && (await isUnmountedEndpointResponse(recRes))) {
+    const { buildScopedProcurementDetailFallback } = await import(
+      "./mock-procurement-fixtures"
+    );
     const fallback = buildScopedProcurementDetailFallback(
       params.id,
       params.scope,

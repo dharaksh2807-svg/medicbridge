@@ -31,7 +31,6 @@ export {
 } from "./stockout-badges";
 export {
   StockoutApiError,
-  alignMockDetailsWithScope,
   extractDistinctFacilities,
   extractDistinctMedicines,
   fetchStockoutDetail,
@@ -50,5 +49,6 @@ export {
   MOCK_STOCKOUT_DETAILS,
   MOCK_STOCKOUT_RISK_ITEMS,
   STOCKOUT_MOCK_AS_OF,
+  alignMockDetailsWithScope,
 } from "./mock-stockout-data";
 export type * from "./types";

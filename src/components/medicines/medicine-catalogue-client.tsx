@@ -37,10 +37,6 @@ import {
   fetchMedicines,
 } from "@/components/inventory/api-client";
 import {
-  getPreviewInventoryPositionsForFacility,
-  PREVIEW_MEDICINES,
-} from "@/components/inventory/contract-preview-data";
-import {
   FacilityScopeSelectBar,
   formatCategoryLabel,
   PreIntegrationBanner,
@@ -56,7 +52,11 @@ const CRITICALITY_OPTIONS: Array<"ALL" | MedicineCriticality> = [
 
 const STORAGE_OPTIONS = ["ALL", "COLD_CHAIN", "AMBIENT", "CONTROLLED"] as const;
 
-export function MedicineCatalogueClient() {
+export function MedicineCatalogueClient({
+  allowPreviewFallback = false,
+}: {
+  allowPreviewFallback?: boolean;
+} = {}) {
   const router = useRouter();
   const {
     user,
@@ -144,7 +144,10 @@ export function MedicineCatalogueClient() {
             loadedMedicines.push(...extraRes.data.data);
           }
         }
-      } else if (medRes.unmountedRoute) {
+      } else if (medRes.unmountedRoute && allowPreviewFallback) {
+        const { PREVIEW_MEDICINES } = await import(
+          "@/components/inventory/contract-preview-data"
+        );
         pendingRoutes.push("GET /api/v1/medicines");
         const q = debouncedSearch.toLowerCase();
         const filtered = PREVIEW_MEDICINES.filter((m) => {
@@ -198,7 +201,10 @@ export function MedicineCatalogueClient() {
           for (const pos of invRes.data.data) {
             nextPositions[pos.medicineId] = pos;
           }
-        } else if (invRes.unmountedRoute) {
+        } else if (invRes.unmountedRoute && allowPreviewFallback) {
+          const { getPreviewInventoryPositionsForFacility } = await import(
+            "@/components/inventory/contract-preview-data"
+          );
           pendingRoutes.push(
             `GET /api/v1/facilities/${selectedFacility.code}/inventory`,
           );
@@ -210,12 +216,13 @@ export function MedicineCatalogueClient() {
         } else if (invRes.status === 401) {
           router.replace("/login");
           return;
-        } else if (invRes.status === 403) {
+        } else {
           setErrorState({
-            kind: "forbidden",
+            kind: invRes.status === 403 ? "forbidden" : "error",
             code: invRes.error.code,
             message: invRes.error.message,
             requestId: invRes.error.requestId,
+            onRetry: () => setReloadNonce((n) => n + 1),
           });
           setLoading(false);
           return;
@@ -242,11 +249,12 @@ export function MedicineCatalogueClient() {
     needsClientFiltering,
     selectedFacility,
     reloadNonce,
+    allowPreviewFallback,
     router,
   ]);
 
   const categories = React.useMemo(() => {
-    const set = new Set<string>(PREVIEW_MEDICINES.map((m) => m.category));
+    const set = new Set<string>();
     for (const m of medicines) set.add(m.category);
     return ["ALL", ...Array.from(set).sort()];
   }, [medicines]);

@@ -204,8 +204,11 @@ export function SimulatorClient({
           body?.error?.message ?? `Failed to load simulations (${res.status}).`,
         );
       }
-      const json = (await res.json()) as { data?: SimulationRunSummary[] };
-      const list = Array.isArray(json.data) ? json.data : [];
+      const json = (await res.json()) as { data?: unknown };
+      if (!Array.isArray(json.data)) {
+        throw new Error("Invalid simulation runs payload received from API.");
+      }
+      const list = json.data as SimulationRunSummary[];
       setRuns(list);
       setSelectedRunId((prev) => prev ?? list[0]?.id ?? null);
     } catch (err) {
@@ -231,9 +234,12 @@ export function SimulatorClient({
         }
         return (await res.json()) as { data?: SimulationRunSummary[] };
       })
-      .then((json) => {
+      .then((json: { data?: unknown }) => {
         if (cancelled) return;
-        const list = Array.isArray(json.data) ? json.data : [];
+        if (!Array.isArray(json.data)) {
+          throw new Error("Invalid simulation runs payload received from API.");
+        }
+        const list = json.data as SimulationRunSummary[];
         setRuns(list);
         setSelectedRunId((prev) => prev ?? list[0]?.id ?? null);
         setLoading(false);

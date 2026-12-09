@@ -361,6 +361,7 @@ describe("Redistribution proposal dialog & API integration", () => {
     };
     const fallbackResult = await fetchExpiryIntelligence({
       scope: scopedOfficer,
+      allowMockFallback: true,
       fetchImpl: notFoundFetch,
     });
     expect(fallbackResult.dataSource).toBe("simulated_fallback");

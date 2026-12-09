@@ -356,6 +356,7 @@ describe("Phase 4C API Client Contracts & Fail-Closed Handling", () => {
         isAdmin: false,
         facilityIds: [PROCUREMENT_FACILITY_IDS["DEMO-G"]],
       },
+      allowPreviewFallback: true,
       fetchImpl: unmountedFetch as unknown as typeof fetch,
     });
     expect(preview.dataSource).toBe("mock_preview");
@@ -535,6 +536,7 @@ describe("Phase 4C API Client Contracts & Fail-Closed Handling", () => {
           isAdmin: false,
           facilityIds: [PROCUREMENT_FACILITY_IDS["DEMO-A"]],
         },
+        allowPreviewFallback: true,
         fetchImpl: unmounted as unknown as typeof fetch,
       }),
     ).rejects.toBeInstanceOf(ProcurementApiError);
@@ -720,4 +722,40 @@ describe("procurement response validation", () => {
       ).toThrow();
     },
   );
+
+  it("P1 data integrity: excludes mock fixtures from live normalizers and defaults allowPreviewFallback to false", async () => {
+    const normalized = normalizeProcurementRecommendation({
+      facilityId: PROCUREMENT_FACILITY_IDS["DEMO-A"],
+      medicineId: PROCUREMENT_MEDICINE_IDS["SYN-MED-02"],
+      usableAvailableQuantity: 5,
+      projectedDemandDuringLeadTime: 10,
+      confirmedInboundQuantity: 0,
+      safetyStockQuantity: 20,
+      suggestedOrderQuantity: 40,
+      supplierId: PROCUREMENT_SUPPLIER_IDS["SYN-SUP-01"],
+      estimatedCostMinor: 10000,
+      currency: "INR",
+      reasonCodes: [],
+    });
+    expect(normalized.id).toBe(
+      `${PROCUREMENT_FACILITY_IDS["DEMO-A"]}:${PROCUREMENT_MEDICINE_IDS["SYN-MED-02"]}`,
+    );
+    expect(normalized.asOf).toBe("");
+    expect(normalized.facility.name).toBe("Facility");
+
+    const unmounted = vi.fn(
+      async () =>
+        new Response("<!DOCTYPE html><html>404</html>", {
+          status: 404,
+          headers: { "Content-Type": "text/html" },
+        }),
+    ) as unknown as typeof fetch;
+
+    await expect(
+      fetchProcurementRecommendations({
+        scope: ADMIN_SCOPE,
+        fetchImpl: unmounted,
+      }),
+    ).rejects.toBeInstanceOf(ProcurementApiError);
+  });
 });

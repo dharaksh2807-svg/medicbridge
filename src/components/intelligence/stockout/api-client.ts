@@ -1,9 +1,12 @@
-import type { ApiError, ApiSuccess, Paginated } from "@/contracts/common";
+import type { ApiSuccess, Paginated } from "@/contracts/common";
 import type { FacilityDTO, ForecastDTO, MedicineDTO } from "@/contracts/dto";
 import {
-  MOCK_STOCKOUT_DETAILS,
-  STOCKOUT_MOCK_AS_OF,
-} from "./mock-stockout-data";
+  asNullableString,
+  defaultApiErrorCode,
+  defaultApiErrorMessage,
+  isUnmountedEndpointResponse,
+  readApiError,
+} from "@/lib/api-response";
 import type {
   StockoutConditionStatus,
   StockoutDetailPayload,
@@ -170,56 +173,6 @@ export function extractDistinctMedicines(items: StockoutRiskItem[]): MedicineDTO
   );
 }
 
-/**
- * Aligns deterministic mock fixtures to server-verified PostgreSQL facility/medicine IDs
- * and strictly enforces facility scope (fail-closed for non-admins).
- */
-export function alignMockDetailsWithScope(params: {
-  isPlatformAdmin: boolean;
-  accessibleFacilities: FacilityDTO[];
-  medicines?: MedicineDTO[];
-}): StockoutDetailPayload[] {
-  const facilityByCode = new Map(
-    params.accessibleFacilities.map((f) => [f.code, f]),
-  );
-  const medicineByCode = new Map(
-    (params.medicines ?? []).map((m) => [m.canonicalCode, m]),
-  );
-
-  // Fail closed when non-admin has zero active facility memberships.
-  if (!params.isPlatformAdmin && params.accessibleFacilities.length === 0) {
-    return [];
-  }
-
-  const aligned: StockoutDetailPayload[] = [];
-  for (const detail of MOCK_STOCKOUT_DETAILS) {
-    const dbFacility = facilityByCode.get(detail.facility.code);
-    if (!params.isPlatformAdmin && !dbFacility) {
-      continue;
-    }
-    const facility = dbFacility ?? detail.facility;
-    const medicine = medicineByCode.get(detail.medicine.canonicalCode) ?? detail.medicine;
-    aligned.push({
-      ...detail,
-      id: `${facility.id}:${medicine.id}`,
-      facility,
-      medicine,
-      inventory: {
-        ...detail.inventory,
-        facilityId: facility.id,
-        medicineId: medicine.id,
-      },
-      forecast: {
-        ...detail.forecast,
-        facilityId: facility.id,
-        medicineId: medicine.id,
-      },
-    });
-  }
-
-  return sortStockoutRiskItems(aligned);
-}
-
 export function formatUtcDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const parsed = new Date(iso);
@@ -275,27 +228,12 @@ export function formatRelativeDaysFromAsOf(
 }
 
 async function parseApiError(response: Response): Promise<StockoutApiError> {
-  try {
-    const body = (await response.json()) as Partial<ApiError>;
-    if (body?.error?.message) {
-      return new StockoutApiError(
-        response.status,
-        body.error.code ?? "API_ERROR",
-        body.error.message,
-        body.error.requestId,
-      );
-    }
-  } catch {
-    // Ignore non-JSON error payload
-  }
+  const err = await readApiError(response);
   return new StockoutApiError(
     response.status,
-    response.status === 401
-      ? "UNAUTHENTICATED"
-      : response.status === 403
-        ? "FORBIDDEN"
-        : "INTERNAL_ERROR",
-    `Request failed with HTTP ${response.status}.`,
+    asNullableString(err.code) ?? defaultApiErrorCode(response.status),
+    asNullableString(err.message) ?? defaultApiErrorMessage(response.status),
+    asNullableString(err.requestId) ?? undefined,
   );
 }
 
@@ -367,6 +305,8 @@ export async function fetchStockoutRisks(
   params.set("horizonDays", String(filters.horizon));
   const qs = params.toString();
 
+  const allowFallback = options.allowMockFallback === true;
+
   try {
     const response = await fetch(
       `/api/v1/intelligence/stockout${qs ? `?${qs}` : ""}`,
@@ -374,9 +314,10 @@ export async function fetchStockoutRisks(
     );
 
     if (
-      options.allowMockFallback !== false &&
-      (response.status === 404 || response.status === 501)
+      allowFallback &&
+      (await isUnmountedEndpointResponse(response))
     ) {
+      const { STOCKOUT_MOCK_AS_OF } = await import("./mock-stockout-data");
       const filtered = filterStockoutRisks(scopedFixtures, filters);
       return {
         items: filtered,
@@ -397,10 +338,7 @@ export async function fetchStockoutRisks(
     const body = (await response.json()) as
       | ApiSuccess<unknown>
       | Paginated<unknown>;
-    if (
-      options.allowMockFallback === false &&
-      (!Array.isArray(body.data) || !body.data.every(isLiveStockoutItemShape))
-    ) {
+    if (!Array.isArray(body?.data) || !body.data.every(isLiveStockoutItemShape)) {
       throw new StockoutApiError(
         502,
         "INVALID_INTELLIGENCE_RESPONSE",
@@ -411,11 +349,8 @@ export async function fetchStockoutRisks(
       asOf?: string;
       unavailable?: unknown[];
     };
-    const fallbackById = new Map(
-      (options.allowMockFallback === false ? [] : scopedFixtures).map((i) => [i.id, i]),
-    );
     const items = filterStockoutRisks(
-      normalizeForecastListResponse(body, fallbackById),
+      normalizeForecastListResponse(body, new Map()),
       filters,
     );
 
@@ -431,10 +366,10 @@ export async function fetchStockoutRisks(
       },
     };
   } catch (error) {
-    if (options.allowMockFallback === false) throw error;
-    if (error instanceof StockoutApiError) {
+    if (!allowFallback || error instanceof StockoutApiError) {
       throw error;
     }
+    const { STOCKOUT_MOCK_AS_OF } = await import("./mock-stockout-data");
     const filtered = filterStockoutRisks(scopedFixtures, filters);
     return {
       items: filtered,
@@ -458,6 +393,7 @@ export async function fetchStockoutDetail(
   detail: StockoutDetailPayload | null;
   source: "LIVE_API" | "MOCK_PREVIEW";
 }> {
+  const allowFallback = options.allowMockFallback === true;
   try {
     const response = await fetch(
       `/api/v1/intelligence/stockout/${encodeURIComponent(facilityId)}/${encodeURIComponent(medicineId)}${options.horizonDays ? `?horizonDays=${options.horizonDays}` : ""}`,
@@ -465,8 +401,8 @@ export async function fetchStockoutDetail(
     );
 
     if (
-      options.allowMockFallback !== false &&
-      (response.status === 404 || response.status === 501)
+      allowFallback &&
+      (await isUnmountedEndpointResponse(response))
     ) {
       return { detail: fallbackDetail, source: "MOCK_PREVIEW" };
     }
@@ -479,7 +415,7 @@ export async function fetchStockoutDetail(
     if (body?.data && "historicalConsumption" in body.data) {
       return { detail: { ...body.data, isMockFixture: false }, source: "LIVE_API" };
     }
-    if (options.allowMockFallback === false) {
+    if (!allowFallback) {
       throw new StockoutApiError(
         502,
         "INVALID_INTELLIGENCE_RESPONSE",
@@ -488,8 +424,7 @@ export async function fetchStockoutDetail(
     }
     return { detail: fallbackDetail, source: "MOCK_PREVIEW" };
   } catch (error) {
-    if (options.allowMockFallback === false) throw error;
-    if (error instanceof StockoutApiError) throw error;
+    if (!allowFallback || error instanceof StockoutApiError) throw error;
     return { detail: fallbackDetail, source: "MOCK_PREVIEW" };
   }
 }

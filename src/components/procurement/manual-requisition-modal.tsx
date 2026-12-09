@@ -5,6 +5,7 @@ import { Package, Send, ShieldAlert, X } from "lucide-react";
 import { Button } from "@/components/shared/button";
 import { ErrorBanner } from "@/components/shared/error-state";
 import { ProvenanceBadge } from "@/components/shared/status-badge";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import { formatMinorCurrency } from "@/components/shared/utils";
 import {
   buildSupplierOptionsForMedicine,
@@ -89,6 +90,12 @@ function ManualRequisitionForm({
   const [busyMode, setBusyMode] = React.useState<"draft" | "submit" | null>(
     null,
   );
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    containerRef: dialogRef,
+    onClose,
+    disabled: busyMode !== null,
+  });
   const [errorState, setErrorState] = React.useState<{
     code: string;
     message: string;
@@ -165,6 +172,8 @@ function ManualRequisitionForm({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="manual-po-title"

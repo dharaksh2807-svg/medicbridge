@@ -45,15 +45,19 @@ const BATCH_COUNTS_BY_FACILITY: Record<string, number> = {
   "DEMO-J": 18,
 };
 
+function requireDashboardFallbackFacility(code: string): FacilityDTO {
+  const match = FALLBACK_FACILITIES.find((f) => f.code === code);
+  if (!match) throw new Error(`Missing dashboard mock facility ${code}`);
+  return match;
+}
+
 function buildProcurementAlerts(
   facilitiesByCode: Map<string, FacilityDTO>,
 ): ProcurementAlertItem[] {
   const idOf = (code: string) =>
-    facilitiesByCode.get(code)?.id ??
-    FALLBACK_FACILITIES.find((f) => f.code === code)!.id;
+    facilitiesByCode.get(code)?.id ?? requireDashboardFallbackFacility(code).id;
   const nameOf = (code: string) =>
-    facilitiesByCode.get(code)?.name ??
-    FALLBACK_FACILITIES.find((f) => f.code === code)!.name;
+    facilitiesByCode.get(code)?.name ?? requireDashboardFallbackFacility(code).name;
 
   return [
     {
@@ -174,8 +178,7 @@ function buildRecentActivity(
   facilitiesByCode: Map<string, FacilityDTO>,
 ): DashboardActivityItem[] {
   const idOf = (code: string) =>
-    facilitiesByCode.get(code)?.id ??
-    FALLBACK_FACILITIES.find((f) => f.code === code)!.id;
+    facilitiesByCode.get(code)?.id ?? requireDashboardFallbackFacility(code).id;
 
   return [
     {
@@ -647,8 +650,8 @@ export function buildDashboardSnapshot(
   );
 
   const topCriticalHighlights: DashboardDatasetSnapshot["topCriticalHighlights"] = [];
-  if (scopedCodes.has("DEMO-A")) {
-    const facA = facilitiesByCode.get("DEMO-A")!;
+  const facA = scopedCodes.has("DEMO-A") ? facilitiesByCode.get("DEMO-A") : undefined;
+  if (facA) {
     topCriticalHighlights.push(
       {
         facilityId: facA.id,
@@ -673,8 +676,8 @@ export function buildDashboardSnapshot(
       },
     );
   }
-  if (scopedCodes.has("DEMO-F")) {
-    const facF = facilitiesByCode.get("DEMO-F")!;
+  const facF = scopedCodes.has("DEMO-F") ? facilitiesByCode.get("DEMO-F") : undefined;
+  if (facF) {
     topCriticalHighlights.push({
       facilityId: facF.id,
       facilityCode: "DEMO-F",

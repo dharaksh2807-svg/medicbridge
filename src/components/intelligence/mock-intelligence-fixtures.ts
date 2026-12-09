@@ -1044,7 +1044,7 @@ export const MOCK_EMERGENCY_ALERTS: EmergencyAlertItem[] = [
         "Distant donor DEMO-I breaches the 21:00Z hard deadline by 90 minutes and is rejected; DEMO-B arrives with +1,161 min margin.",
       primaryHref: `/transfers/new?priority=CRITICAL_IMMINENT&recipientFacilityId=${SEEDED_FACILITY_IDS["DEMO-A"]}&donorFacilityId=${SEEDED_FACILITY_IDS["DEMO-B"]}&medicineId=${SEEDED_MEDICINE_IDS["SYN-MED-05"]}&proposedQuantity=64`,
       primaryLabel: "Fast-Track from DEMO-B",
-      secondaryHref: `/logistics/transport?recipientFacilityId=${SEEDED_FACILITY_IDS["DEMO-A"]}&medicineId=${SEEDED_MEDICINE_IDS["SYN-MED-05"]}`,
+      secondaryHref: `/logistics/map?facilityId=${SEEDED_FACILITY_IDS["DEMO-A"]}&medicineId=${SEEDED_MEDICINE_IDS["SYN-MED-05"]}`,
       secondaryLabel: "Compare Routes",
     },
     donorCandidates: [
@@ -1327,7 +1327,7 @@ export const MOCK_EMERGENCY_ALERTS: EmergencyAlertItem[] = [
         "DEMO-C and DEMO-H are blocked by donor safety-stock floor; only cold-chain-equipped DEMO-D has safe surplus (89 units).",
       primaryHref: `/transfers/new?priority=CRITICAL_IMMINENT&recipientFacilityId=${SEEDED_FACILITY_IDS["DEMO-A"]}&donorFacilityId=${SEEDED_FACILITY_IDS["DEMO-D"]}&medicineId=${SEEDED_MEDICINE_IDS["SYN-MED-04"]}&proposedQuantity=40`,
       primaryLabel: "Fast-Track Cold-Chain",
-      secondaryHref: `/logistics/transport?recipientFacilityId=${SEEDED_FACILITY_IDS["DEMO-A"]}&medicineId=${SEEDED_MEDICINE_IDS["SYN-MED-04"]}`,
+      secondaryHref: `/logistics/map?facilityId=${SEEDED_FACILITY_IDS["DEMO-A"]}&medicineId=${SEEDED_MEDICINE_IDS["SYN-MED-04"]}`,
       secondaryLabel: "Verify Cold-Chain ETA",
     },
     donorCandidates: [
