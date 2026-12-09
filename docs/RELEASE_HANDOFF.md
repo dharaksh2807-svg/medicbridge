@@ -1,37 +1,25 @@
 # Release handoff
 
-## Submission identity
+## Current production
 
-Task `FINAL-SUBMISSION`. Export source branch `codex/final-optimization` at accepted SHA `a389585f1abc1e336af43ed8dae09cf1b0dd6f42` into `/Users/dharaksh/Projects/MediBridge-Submission`. The submission repository uses `main` with clean packaging history. Its initial commit includes documentation and the focused Gemini explanation fixes.
+The [public submission repository](https://github.com/dharaksh2807-svg/medicbridge) has one remote branch, `main`, at `c033ee395ab9b7531fabb3dc5276b686eeaea2c8`. Its [GitHub CI run](https://github.com/dharaksh2807-svg/medicbridge/actions/runs/48224875160) passed.
 
-Repository destination is [dharaksh2807-svg/medicbridge](https://github.com/dharaksh2807-svg/medicbridge). Stable production URL is [MediBridge](https://medibridge-theta-eight.vercel.app).
+Native Git integration deployed the exact SHA to existing Vercel project `medibridge`, ID `prj_GGffOw4t1ATbijQnxo4BS2WfVoYy`, team `team_N4tysAjB1MoLaZ8r3UdlknCJ`. Production deployment `dpl_7EtvTzkK3o99WLssvQfwJMy4Ytgc` serves the [stable URL](https://medibridge-theta-eight.vercel.app). Its immutable URL is `https://medibridge-fjie9vx0w-dharaksh2807-svgs-projects.vercel.app`.
 
-## Observed production baseline
+Hosted health/readiness, authentication, operational APIs and all five capability screens passed. Hosted Gemini observed a timeout and an invalid citation, with deterministic fallback. Production inventory, ledger counts/latest entries, transfers and purchase orders matched before/after acceptance. Existing pricing, authentication, scenario and provider configuration were preserved.
 
-Read-only Vercel inspection on December 9, 2026 confirmed project `medibridge`, ID `prj_GGffOw4t1ATbijQnxo4BS2WfVoYy`, under team `team_N4tysAjB1MoLaZ8r3UdlknCJ`. Node is 22.x. The project has no native Git repository link.
+## Local candidate awaiting approval
 
-The current READY production deployment and rollback target is **`dpl_3natotTat5U6wjJLwFydY2RGBZRv`**, with immutable URL `https://medibridge-j8cwp730x-dharaksh2807-svgs-projects.vercel.app`. The deployment was created through the CLI and has no native Git source. Its reported source/release commit is `9a0389ed1e47958b49e00211c3c2343e110324f3` from the original repository's `codex/phase-6a-release` branch. These metadata identify the existing release and remain distinct from the submission commit.
+Branch `codex/final-excellence` starts at the published foundation. Its exact local commit, changed-file manifest, consolidated verification, multiple fresh Gemini results and limitations are reported in [Final excellence](FINAL_EXCELLENCE.md).
 
-Production environment key inventory contains `DATABASE_URL`, `AUTH_SECRET`, `NEXTAUTH_URL`, `APP_ENV` and `SCENARIO_AS_OF`, all targeted to production. Database/auth values are sensitive. Gemini variables are absent. Existing `/api/health` and `/api/health/ready` returned HTTP 200 during read-only inspection.
+After owner approval of the exact diff, publish through a non-force fast-forward to `main`, monitor the single existing CI workflow and verify the native Git deployment source SHA. Preserve the stable domain and existing production database/authentication/scenario settings. No production reset, migration or seed is required for this candidate because schema and migrations are unchanged.
 
-## Owner approval required
+Targeted hosted acceptance must verify health/readiness, protected sessions, private evaluator access, the five capabilities and several fresh uncached Gemini generations across distinct recommendations or authorized visibility scopes. Recommendations have deterministic identities, so repeating generation for the same facility/medicine can reuse its explanation cache. Failed model results have a short recovery cooldown in the local candidate.
 
-The owner explicitly requires approval before changing production integration or deploying. The prepared release requires authorization for these concrete steps.
+## Rollback and private evaluator access
 
-1. Connect the existing Vercel project to `dharaksh2807-svg/medicbridge` using native Git integration and set production branch `main`.
-2. Configure server-only Gemini values securely using the authorized private key, enabled flag, verified `gemini-3.1-flash-lite` model and 15,000 ms timeout. Retain the existing production database, auth secret, canonical origin and scenario clock.
-3. Deploy the exact published submission commit from the GitHub repository to the existing project and stable URL.
-4. Verify Vercel source repository/ref/SHA and GitHub deployment association. Check liveness/readiness, login/session protection, the five core capabilities, desktop/mobile states and a fresh authorized Gemini explanation.
-5. Authorize a safe evaluator-access arrangement. A dedicated read-only account supports inspection. An owner-supervised session or separately scoped authorized account is needed for generation and lifecycle demonstrations. Share access through the private event channel.
+The published foundation remains local branch `rollback/published-c033ee3`. Preserve production deployment `dpl_7EtvTzkK3o99WLssvQfwJMy4Ytgc` as the candidate rollout rollback target. The preceding production deployment `dpl_3natotTat5U6wjJLwFydY2RGBZRv` and first-submission commit `b03bd893c33d7c2cdcbb45aeabe9c3829db777c9` remain historical rollback identities. Application rollback does not undo database history.
 
-Native integration may require the owner to grant the Vercel GitHub App access to the new repository. The exact authorization state must be checked during the approved connection step. The current project environment exposes production configuration only, so automatic previews need a separate isolated database/auth configuration before use.
+The existing auditor account supports inspection and scoped advisory explanations. The owner must supply access through a private event channel or an owner-supervised session. The shared privileged password remains private. Simulation execution and inventory-changing lifecycle demonstrations require their proper authorization and should use isolated synthetic data.
 
-## Rollback and data preservation
-
-Keep the recorded READY deployment as the rollback target. If acceptance fails, restore that deployment through the existing project's rollback controls and verify the stable URL again. A deployment rollback restores application code. Database history persists separately.
-
-The submission's schema and migrations match the accepted source. Local checks used fresh isolated PostgreSQL. Production inventory, seeding and operational records remain outside this release procedure. No production reset or seed is part of the approval request.
-
-## Acceptance status
-
-Local packaging and verification evidence is in the submission report. New production deployment ID, source commit association, live Gemini and evaluator credential delivery remain pending owner approval. The current verdict is **CONDITIONAL** until the approved hosted acceptance and private access handoff finish.
+The final Hack2Skill attempt has not been used. Current production retains its observed Gemini limitation until an approved candidate release passes hosted acceptance.

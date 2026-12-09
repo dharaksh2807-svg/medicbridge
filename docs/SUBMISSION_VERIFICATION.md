@@ -1,5 +1,7 @@
 # Submission verification
 
+Historical first-submission packaging evidence. Current deployment and local candidate status are in [Final excellence](FINAL_EXCELLENCE.md).
+
 ## Identity and scope
 
 Task `FINAL-SUBMISSION`, December 9, 2026, Asia/Kolkata.

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useDismissiblePopover } from "@/components/shared/use-dismissible-popover";
 import Link from "next/link";
 import { ArrowRight, Bell, CheckCheck } from "lucide-react";
 import { cn } from "../shared/utils";
@@ -19,8 +20,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
   const [open, setOpen] = React.useState(false);
   const [filterMode, setFilterMode] = React.useState<"ALL" | "UNREAD">("ALL");
 
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const { containerRef, triggerRef } = useDismissiblePopover(open, setOpen);
 
   const hasCriticalUnread = React.useMemo(
     () => notifications.some((n) => !n.read && n.severity === "critical"),
@@ -34,29 +34,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
     return notifications;
   }, [notifications, filterMode]);
 
-  React.useEffect(() => {
-    if (!open) return;
-    function handleOutsideClick(event: MouseEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+
 
   return (
     <div ref={containerRef} className={cn("relative", className)}>

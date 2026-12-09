@@ -22,3 +22,5 @@ export type ApiError = {
 };
 export const reasonSchema = z.string().trim().min(1).max(1000);
 export const idempotencyKeySchema = z.string().min(8).max(128);
+
+export const scalarFactsSchema = z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]));

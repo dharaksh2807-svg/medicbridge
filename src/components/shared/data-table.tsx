@@ -143,10 +143,11 @@ export function DataTable<T>({
     if (!activeSort || onSortChange) return data;
     const col = columns.find((c) => c.id === activeSort.columnId);
     if (!col?.sortValue) return data;
+    const sortValue = col.sortValue;
     const copy = [...data];
     copy.sort((a, b) => {
-      const av = col.sortValue!(a);
-      const bv = col.sortValue!(b);
+      const av = sortValue(a);
+      const bv = sortValue(b);
       if (av == null && bv == null) return 0;
       if (av == null) return 1;
       if (bv == null) return -1;

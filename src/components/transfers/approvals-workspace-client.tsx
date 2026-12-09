@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFacilityLink } from "@/components/shared/use-facility-link";
 import Link from "next/link";
 import {
   ArrowLeftRight,
@@ -133,17 +134,7 @@ export function ApprovalsWorkspaceClient({
     record: TransferRecordView;
   } | null>(null);
 
-  const withShellParams = React.useCallback(
-    (href: string): string => {
-      if (!shellFacilityId) return href;
-      const [base, query] = href.split("?");
-      const sp = new URLSearchParams(query ?? "");
-      if (!sp.has("facilityId")) sp.set("facilityId", shellFacilityId);
-      const qs = sp.toString();
-      return qs ? `${base}?${qs}` : base;
-    },
-    [shellFacilityId],
-  );
+  const withShellParams = useFacilityLink(shellFacilityId);
 
   const handleShellSync = React.useCallback((state: ShellBridgeState) => {
     setShellFacilityId((prev) =>

@@ -1,5 +1,7 @@
 # Code quality hardening
 
+Historical primary-hardening evidence for commit `6574e7b`. That work was subsequently integrated and published as `c033ee3`. Current candidate evidence is in [Final excellence](FINAL_EXCELLENCE.md).
+
 ## Scope and execution plan
 
 Task `FINAL-CODE-QUALITY-HARDENING` starts from first-submission commit `b03bd893c33d7c2cdcbb45aeabe9c3829db777c9`. Remote main and the clean local tree matched before work. Local rollback branch `rollback/first-submission-b03bd89` preserves that identity. Implementation stays on local `codex/code-quality-hardening` in the submission workspace. Final diff approval is required before publishing or deployment.

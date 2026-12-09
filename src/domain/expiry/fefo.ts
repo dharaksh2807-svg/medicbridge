@@ -20,19 +20,18 @@ function compareOptionalTimestampAsc(
   return 0;
 }
 
+export function compareBatchesFEFO(
+  a: { id: string; expiryDate: string; receivedAt?: string | null },
+  b: { id: string; expiryDate: string; receivedAt?: string | null },
+): number {
+  const expiryDiff = a.expiryDate.localeCompare(b.expiryDate);
+  if (expiryDiff !== 0) return expiryDiff;
+  const receivedDiff = compareOptionalTimestampAsc(a.receivedAt, b.receivedAt);
+  return receivedDiff || a.id.localeCompare(b.id);
+}
+
 export function sortEligibleBatchesFEFO(
   eligibleResults: readonly BatchEligibilityResult[],
 ): readonly BatchEligibilityResult[] {
-  return [...eligibleResults].sort((a, b) => {
-    const expiryDiff = a.batch.expiryDate.localeCompare(b.batch.expiryDate);
-    if (expiryDiff !== 0) return expiryDiff;
-
-    const receivedDiff = compareOptionalTimestampAsc(
-      a.batch.receivedAt,
-      b.batch.receivedAt,
-    );
-    if (receivedDiff !== 0) return receivedDiff;
-
-    return a.batch.id.localeCompare(b.batch.id);
-  });
+  return [...eligibleResults].sort((a, b) => compareBatchesFEFO(a.batch, b.batch));
 }

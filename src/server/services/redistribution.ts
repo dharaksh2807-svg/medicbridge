@@ -160,7 +160,8 @@ export async function loadRedistribution(ctx: ServiceContext, rawQuery: unknown 
       const id = persisted.find(r => r.facilityId === calculation.facility.id && r.medicineId === calculation.medicine.id)?.id ?? recommendationIdentity(calculation.facility.id, calculation.medicine.id);
       const allEvaluations = [...result.eligibleDonors, ...result.rejectedDonors];
       const evaluations = selection?.maxCandidates ? allEvaluations.slice(0, selection.maxCandidates) : allEvaluations;
-      const candidates = evaluations.map(d => candidateDTO(d, donorCalculations.find(c => c.facility.id === d.donorFacilityId)!, inScope(d.donorFacilityId)));
+      const donorById = new Map(donorCalculations.map(donor => [donor.facility.id, donor]));
+      const candidates = evaluations.map(d => candidateDTO(d, exists(donorById.get(d.donorFacilityId) ?? null), inScope(d.donorFacilityId)));
       const recommendation: RecommendationDTO = {
         id, recipientFacilityId: calculation.facility.id, medicineId: calculation.medicine.id,
         requiredQuantity: Math.max(result.baselineRecipientNeedQuantity, ...evaluations.map(d => d.recipientNeed?.recipientNeedQuantity ?? 0)),
@@ -208,7 +209,7 @@ export async function loadRedistribution(ctx: ServiceContext, rawQuery: unknown 
           minRemainingShelfLifeDays: recipient.minRemainingShelfLifeDays, alreadyStockedOut: result.alreadyStockedOut,
           recipientTargetCoverDays: calculation.policy.reviewPeriodDays,
         },
-        candidateDetails: Object.fromEntries(evaluations.map(d => [d.donorFacilityId, displayDetails(d, donorCalculations.find(c => c.facility.id === d.donorFacilityId)!, calculation, profile, inScope(d.donorFacilityId))])),
+        candidateDetails: Object.fromEntries(evaluations.map(d => [d.donorFacilityId, displayDetails(d, exists(donorById.get(d.donorFacilityId) ?? null), calculation, profile, inScope(d.donorFacilityId))])),
         explanation: { provider: "DETERMINISTIC_TEMPLATE", generatedAt: snapshot.asOf, facts,
           text: `${facts.recipient} requires ${facts.requiredQuantity} units of ${facts.medicine}. ${facts.eligibleDonors} eligible donor options. Best transfer ${facts.bestTransferQuantity} units. ${result.explanations.map(e => e.message).join(" ")} Estimates use persisted synthetic inventory, inclusive local expiry, configured safety policies and simulated transport pricing.` },
         dataSource: "api",

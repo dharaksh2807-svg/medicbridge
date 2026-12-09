@@ -150,8 +150,8 @@ export async function getIntelligenceSnapshot(
     for (const [key, pair] of [...pairs].sort(([a], [b]) =>
       a.localeCompare(b),
     )) {
-      const facility = facilityById.get(pair.facilityId)!;
-      const medicine = medicineById.get(pair.medicineId)!;
+      const facility = exists(facilityById.get(pair.facilityId) ?? null);
+      const medicine = exists(medicineById.get(pair.medicineId) ?? null);
       const policy = policyByPair.get(key);
       const configurationErrors = [
         ...(!policy ? ["STOCK_POLICY_MISSING"] : []),

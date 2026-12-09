@@ -44,6 +44,25 @@ export function buildRouteCacheKey(params: RouteCacheKeyParams): string {
   ].join("|");
 }
 
+function cloneEntry(entry: CachedRouteEntry): CachedRouteEntry {
+  return {
+    ...entry,
+    routes: entry.routes.map((route) => ({
+      ...route,
+      geometry: route.geometry
+        ? {
+            ...route.geometry,
+            coordinates: route.geometry.coordinates.map(
+              ([lon, lat]) => [lon, lat] as const,
+            ),
+          }
+        : route.geometry,
+      roadClasses: route.roadClasses ? [...route.roadClasses] : undefined,
+      warnings: route.warnings ? [...route.warnings] : undefined,
+    })),
+  };
+}
+
 /**
  * In-memory deterministic RouteCacheStore using injected timestamps for expiration checks.
  */
@@ -70,41 +89,11 @@ export class InMemoryRouteCache implements RouteCacheStore {
       return null;
     }
 
-    return {
-      ...entry,
-      routes: entry.routes.map((route) => ({
-        ...route,
-        geometry: route.geometry
-          ? {
-              ...route.geometry,
-              coordinates: route.geometry.coordinates.map(
-                ([lon, lat]) => [lon, lat] as const,
-              ),
-            }
-          : route.geometry,
-        roadClasses: route.roadClasses ? [...route.roadClasses] : undefined,
-        warnings: route.warnings ? [...route.warnings] : undefined,
-      })),
-    };
+    return cloneEntry(entry);
   }
 
   set(cacheKey: string, entry: CachedRouteEntry): void {
-    this.entries.set(cacheKey, {
-      ...entry,
-      routes: entry.routes.map((route) => ({
-        ...route,
-        geometry: route.geometry
-          ? {
-              ...route.geometry,
-              coordinates: route.geometry.coordinates.map(
-                ([lon, lat]) => [lon, lat] as const,
-              ),
-            }
-          : route.geometry,
-        roadClasses: route.roadClasses ? [...route.roadClasses] : undefined,
-        warnings: route.warnings ? [...route.warnings] : undefined,
-      })),
-    });
+    this.entries.set(cacheKey, cloneEntry(entry));
   }
 
   delete(cacheKey: string): void {

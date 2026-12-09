@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHasMounted } from "@/components/shared/use-has-mounted";
 import {
   Area,
   Bar,
@@ -36,15 +37,7 @@ import type {
   StockoutDetailPayload,
 } from "./types";
 
-const emptySubscribe = () => () => {};
 
-function useHasMounted(): boolean {
-  return React.useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
 
 function ChartViewToggle({
   viewAsTable,

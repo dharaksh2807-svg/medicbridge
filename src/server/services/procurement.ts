@@ -350,9 +350,10 @@ export async function generateProcurementRecommendationsService(
   const result = await listProcurementRecommendations(ctx, {
     facilityId: body.facilityId,
   });
-  const filtered = body.medicineIds?.length
+  const medicineIds = body.medicineIds;
+  const filtered = medicineIds?.length
     ? result.recommendations.filter((r) =>
-        body.medicineIds!.includes(r.recommendation.medicineId),
+        medicineIds.includes(r.recommendation.medicineId),
       )
     : result.recommendations;
   return {

@@ -2,6 +2,7 @@
 import { buildScopedRedistributionDetailFallback } from "./mock-redistribution-fixtures";
 
 import * as React from "react";
+import { useFacilityLink } from "@/components/shared/use-facility-link";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ShellSyncBridge, type ShellBridgeState } from "@/components/facilities/shell-sync-bridge";
@@ -67,16 +68,7 @@ export function RedistributionDetailClient({
     setShellFacilityId(shell.activeFacilityId);
   }, []);
 
-  const withShellParams = React.useCallback(
-    (href: string) => {
-      if (!shellFacilityId) return href;
-      const [path, query] = href.split("?");
-      const qs = new URLSearchParams(query ?? "");
-      if (!qs.has("facilityId")) qs.set("facilityId", shellFacilityId);
-      return `${path}?${qs.toString()}`;
-    },
-    [shellFacilityId],
-  );
+  const withShellParams = useFacilityLink(shellFacilityId);
 
   React.useEffect(() => {
     if (initialPayload) return;

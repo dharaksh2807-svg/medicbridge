@@ -405,12 +405,12 @@ export async function fetchLiveFacilityDetailPatch(params: {
         .reduce((sum, a) => sum + a.batch.usableAvailableQuantity, 0);
 
       const hasShortage =
-        Boolean(risk) &&
-        (risk!.riskLevel === "CRITICAL" ||
-          risk!.riskLevel === "HIGH" ||
-          risk!.conditionStatus === "ACTUAL_STOCKOUT" ||
-          risk!.conditionStatus === "PREDICTED_STOCKOUT" ||
-          risk!.conditionStatus === "SAFETY_STOCK_BREACH");
+        risk !== undefined &&
+        (risk.riskLevel === "CRITICAL" ||
+          risk.riskLevel === "HIGH" ||
+          risk.conditionStatus === "ACTUAL_STOCKOUT" ||
+          risk.conditionStatus === "PREDICTED_STOCKOUT" ||
+          risk.conditionStatus === "SAFETY_STOCK_BREACH");
       const safetyFloor = risk?.safetyStockQuantity ?? 0;
       const stockStatus: FacilityMedicineStockRow["stockStatus"] = hasShortage
         ? "SHORTAGE"

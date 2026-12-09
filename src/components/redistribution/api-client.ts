@@ -1,3 +1,7 @@
+import { z } from "zod";
+import { facilityResponseSchema, medicineResponseSchema } from "@/contracts/catalogue-responses";
+import { explanationOutputSchema } from "@/contracts/explanations";
+import { scalarFactsSchema } from "@/contracts/common";
 import {
   asRecord,
   asString,
@@ -11,6 +15,7 @@ import {
   defaultApiErrorMessage,
 } from "@/lib/api-response";
 import {
+  recommendationDtoSchema,
   recommendationRecordSchema,
   redistributionResponseSchema,
 } from "@/contracts/phase-three-responses";
@@ -246,26 +251,32 @@ function buildFallbackCandidateDetails(
  * API wrapper) into `RedistributionRecommendationRecord` while preserving exact
  * backend candidate ordering and never recalculating rankScore client-side.
  */
+function readRecommendationField<T>(schema: z.ZodType<T>, value: unknown): T {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) throw new RedistributionApiError(502, "INVALID_RESPONSE", "The server returned an invalid recommendation.");
+  return parsed.data;
+}
+
 export function normalizeApiRecommendation(
   raw: unknown,
   context?: { facilities?: FacilityDTO[]; medicines?: MedicineDTO[] },
 ): RedistributionRecommendationRecord {
   const obj = asRecord(raw);
   const recSource = obj.recommendation ? asRecord(obj.recommendation) : obj;
-  const recommendation = recSource as unknown as RecommendationDTO;
+  const recommendation = readRecommendationField(recommendationDtoSchema, recSource);
   const matchedFixture = MOCK_REDISTRIBUTION_RECORDS.find(
     (m) => m.recommendation.id === recommendation.id,
   );
 
   const recipientFacility =
-    (obj.recipientFacility as FacilityDTO | undefined) ??
+    (obj.recipientFacility === undefined ? undefined : readRecommendationField(facilityResponseSchema, obj.recipientFacility)) ??
     matchedFixture?.recipientFacility ??
     findFallbackFacility(
       recommendation.recipientFacilityId,
       context?.facilities,
     );
   const medicine =
-    (obj.medicine as MedicineDTO | undefined) ??
+    (obj.medicine === undefined ? undefined : readRecommendationField(medicineResponseSchema, obj.medicine)) ??
     matchedFixture?.medicine ??
     findFallbackMedicine(recommendation.medicineId, context?.medicines);
 
@@ -274,7 +285,7 @@ export function normalizeApiRecommendation(
   for (const candidate of recommendation.candidates ?? []) {
     const donorId = candidate.donorFacility.id;
     candidateDetails[donorId] =
-      matchedFixture?.candidateDetails[donorId] ??
+      (rawCandidateDetails[donorId] ? undefined : matchedFixture?.candidateDetails[donorId]) ??
       buildFallbackCandidateDetails(
         candidate,
         recommendation,
@@ -303,7 +314,7 @@ export function normalizeApiRecommendation(
     expiresAt: asNullableString(obj.expiresAt),
     recipientFacility,
     medicine,
-    recipientContext: matchedFixture?.recipientContext ?? {
+    recipientContext: (Object.keys(rawRecipientContext).length ? undefined : matchedFixture?.recipientContext) ?? {
       usableAvailableQuantity: asNumber(
         rawRecipientContext.usableAvailableQuantity,
         0,
@@ -363,10 +374,7 @@ export function normalizeApiRecommendation(
         matchedFixture?.explanation.text ??
           "Deterministic backend recommendation returned from /api/v1/redistribution/recommendations.",
       ),
-      facts: asRecord(rawExplanation.facts) as Record<
-        string,
-        string | number | boolean | null
-      >,
+      facts: readRecommendationField(scalarFactsSchema, rawExplanation.facts ?? {}),
       generatedAt: asString(
         rawExplanation.generatedAt,
         recommendation.createdAt,
@@ -572,13 +580,13 @@ export async function refreshRedistributionRecommendation(params: {
   const json = (await response.json()) as { data?: unknown };
   return {
     status: "refreshed",
-    record: recommendationRecordSchema.parse(
-      json.data,
-    ) as unknown as RedistributionRecommendationRecord,
+    record: normalizeApiRecommendation(readRecommendationField(recommendationRecordSchema, json.data)),
     message:
       "Recommendation refreshed against live backend stock and route state.",
   };
 }
+
+const providerExplanationSchema = explanationOutputSchema.loose();
 
 export async function requestRecommendationExplanation(params: {
   previewFixtures?: boolean;
@@ -630,23 +638,42 @@ export async function requestRecommendationExplanation(params: {
           "Explanation payload omitted narrative text; displaying deterministic template rationale.",
       };
     }
+    if (dataObj.provider === "GEMINI_API") {
+      const parsed = providerExplanationSchema.safeParse(dataObj);
+      if (
+        !parsed.success ||
+        parsed.data.fallbackUsed ||
+        !parsed.data.modelId ||
+        parsed.data.recommendationId !== params.recommendationId
+      ) {
+        return {
+          ...params.currentRecord.explanation,
+          provider: "UNAVAILABLE",
+          errorMessage:
+            "Explanation success metadata was invalid; displaying the grounded deterministic summary.",
+        };
+      }
+    }
+    const facts = asRecord(dataObj.facts);
     return {
       provider:
-        dataObj.provider === "AI_GROUNDED"
+        dataObj.provider === "AI_GROUNDED" || dataObj.provider === "GEMINI_API"
           ? "AI_GROUNDED"
           : "DETERMINISTIC_TEMPLATE",
       text: dataObj.text,
       facts:
-        Object.keys(asRecord(dataObj.facts)).length > 0
-          ? (asRecord(dataObj.facts) as Record<
-              string,
-              string | number | boolean | null
-            >)
+        Object.keys(facts).length > 0
+          ? facts
           : params.currentRecord.explanation.facts,
       generatedAt: asString(
         dataObj.generatedAt ?? dataObj.createdAt,
         params.currentRecord.explanation.generatedAt,
       ),
+      ...(dataObj.fallbackUsed === true
+        ? {
+            errorMessage: `Grounded deterministic explanation used. ${asString(dataObj.fallbackReason, "Provider unavailable.")}`,
+          }
+        : {}),
     };
   } catch (error) {
     if (error instanceof RedistributionApiError) throw error;

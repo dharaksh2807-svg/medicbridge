@@ -28,6 +28,7 @@ import type {
   UrgencyTier,
 } from "@/components/shared/types";
 import type { RedistributionRecommendationRecord } from "@/components/redistribution/types";
+import { normalizeApiRecommendation } from "@/components/redistribution/api-client";
 import { recommendationRecordSchema } from "@/contracts/phase-three-responses";
 import type {
   ApprovalQueueTab,
@@ -726,7 +727,7 @@ export async function fetchTransferDetail(params: {
         const parsed = recommendationRecordSchema.safeParse(recJson?.data);
         if (parsed.success) {
           recommendationDetail =
-            parsed.data as unknown as RedistributionRecommendationRecord;
+            normalizeApiRecommendation(parsed.data);
           const matchingCand =
             recommendationDetail.recommendation.candidates.find(
               (c) => c.donorFacility.id === transfer.transfer.donorFacilityId,

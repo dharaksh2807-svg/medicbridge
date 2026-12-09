@@ -94,7 +94,7 @@ export interface CandidateDisplayDetails {
 export interface RecommendationExplanationView {
   provider: "DETERMINISTIC_TEMPLATE" | "AI_GROUNDED" | "UNAVAILABLE";
   text: string;
-  facts: Record<string, string | number | boolean | null>;
+  facts: Record<string, unknown>;
   generatedAt: string;
   errorMessage?: string;
 }

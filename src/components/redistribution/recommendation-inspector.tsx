@@ -2,77 +2,19 @@
 
 import * as React from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Boxes,
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  MapPin,
-  PackageCheck,
-  RefreshCw,
-  RotateCcw,
-  Send,
-  ShieldAlert,
-  Sparkles,
-  Truck,
-  X,
-  XCircle,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Boxes, CheckCircle2, ExternalLink, RefreshCw, RotateCcw, Send, ShieldAlert, X, XCircle } from "lucide-react";
 import { Button } from "@/components/shared/button";
-import {
-  AiAdvisoryCard,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/shared/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/card";
 import { ErrorBanner } from "@/components/shared/error-state";
-import {
-  ColdChainBadge,
-  CriticalityBadge,
-  DataQualityBadge,
-  ProvenanceBadge,
-  RouteSourceBadge,
-  StatusBadge,
-  TransferStatusBadge,
-  UrgencyTierBadge,
-} from "@/components/shared/status-badge";
-import { cn, formatMinorCurrency } from "@/components/shared/utils";
-import {
-  canActorRejectPendingTransfer,
-  canActorRejectRecommendation,
-  canActorSubmitRecommendation,
-  createRedistributionIdempotencyKey,
-  formatDeadlineMargin,
-  formatMinutesDuration,
-  formatUtcTimestamp,
-  getModifiableQuantityBounds,
-  getRecommendedCandidate,
-  RedistributionApiError,
-  refreshRedistributionRecommendation,
-  rejectRecommendationOrTransfer,
-  requestRecommendationExplanation,
-  submitRecommendationForApproval,
-} from "./api-client";
+import { ColdChainBadge, CriticalityBadge, DataQualityBadge, ProvenanceBadge, TransferStatusBadge, UrgencyTierBadge } from "@/components/shared/status-badge";
+import { formatMinorCurrency } from "@/components/shared/utils";
+import { canActorRejectPendingTransfer, canActorRejectRecommendation, canActorSubmitRecommendation, createRedistributionIdempotencyKey, formatUtcTimestamp, getModifiableQuantityBounds, getRecommendedCandidate, RedistributionApiError, refreshRedistributionRecommendation, rejectRecommendationOrTransfer, submitRecommendationForApproval } from "./api-client";
+import { RecommendationExplanationPanel } from "./recommendation-explanation-panel";
+import { SelectedDonorCard } from "./selected-donor-card";
 import { CandidateComparisonTable } from "./candidate-comparison-table";
-import {
-  FeasibilityStatusBadge,
-  ReasonCodeTag,
-  RecommendationStatusBadge,
-  ShelfLifeEligibilityBadge,
-} from "./redistribution-badges";
+import { ReasonCodeTag, RecommendationStatusBadge } from "./redistribution-badges";
 import { RedistributionImpactCharts } from "./redistribution-charts";
-import type {
-  RecommendationExplanationView,
-  RedistributionActorScope,
-  RedistributionRecommendationRecord,
-  RejectedRecommendationRecord,
-  SubmittedTransferRecord,
-} from "./types";
+import type { RedistributionActorScope, RedistributionRecommendationRecord, RejectedRecommendationRecord, SubmittedTransferRecord } from "./types";
 
 const REJECTION_CATEGORIES = [
   "External Procurement Preferred",
@@ -153,15 +95,7 @@ export function RecommendationInspector({
 
   const [refreshing, setRefreshing] = React.useState(false);
   const [refreshNotice, setRefreshNotice] = React.useState<string | null>(null);
-  const [explanationLoading, setExplanationLoading] = React.useState(false);
-  const [explanationOverride, setExplanationOverride] = React.useState<{
-    base: RecommendationExplanationView;
-    value: RecommendationExplanationView;
-  } | null>(null);
-  const explanation =
-    explanationOverride && explanationOverride.base === record.explanation
-      ? explanationOverride.value
-      : record.explanation;
+
 
   const [submitting, setSubmitting] = React.useState(false);
   const [actionError, setActionError] = React.useState<{
@@ -289,28 +223,7 @@ export function RecommendationInspector({
     }
   }
 
-  async function handleRefreshExplanation() {
-    setExplanationLoading(true);
-    try {
-      const next = await requestRecommendationExplanation({
-        previewFixtures: record.dataSource === "mock_preview",
-        recommendationId: recommendation.id,
-        currentRecord: record,
-      });
-      setExplanationOverride({ base: record.explanation, value: next });
-      onRecordUpdated({ ...record, explanation: next });
-    } catch (error) {
-      if (error instanceof RedistributionApiError) {
-        setActionError({
-          code: error.code,
-          message: error.message,
-          requestId: error.requestId,
-        });
-      }
-    } finally {
-      setExplanationLoading(false);
-    }
-  }
+
 
   async function handleSubmitForApproval(event: React.FormEvent) {
     event.preventDefault();
@@ -490,7 +403,8 @@ export function RecommendationInspector({
             </div>
 
             <CardTitle className="text-[18px] leading-[26px]">
-              {medicine.displayName} → {recipientFacility.code} ({recipientFacility.name})
+              {medicine.displayName} → {recipientFacility.code} (
+              {recipientFacility.name})
             </CardTitle>
             <CardDescription>
               <span className="mb-mono">{medicine.canonicalCode}</span> ·{" "}
@@ -596,7 +510,10 @@ export function RecommendationInspector({
               <CardTitle>Recipient Requirement &amp; Stock Position</CardTitle>
             </div>
             <CardAction>
-              <DataQualityBadge quality={recipientContext.dataQuality} compact />
+              <DataQualityBadge
+                quality={recipientContext.dataQuality}
+                compact
+              />
             </CardAction>
           </CardHeader>
           <CardContent className="space-y-3 p-4 text-xs">
@@ -611,7 +528,9 @@ export function RecommendationInspector({
                 </p>
               </div>
               <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                <p className="text-[11px] text-[#64748B]">Usable / Safety Floor</p>
+                <p className="text-[11px] text-[#64748B]">
+                  Usable / Safety Floor
+                </p>
                 <p className="mt-0.5 text-base font-bold text-[#991B1B]">
                   {recipientContext.usableAvailableQuantity}{" "}
                   <span className="text-[11px] font-normal text-[#475569]">
@@ -620,7 +539,9 @@ export function RecommendationInspector({
                 </p>
               </div>
               <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                <p className="text-[11px] text-[#64748B]">Days of Supply / ADU</p>
+                <p className="text-[11px] text-[#64748B]">
+                  Days of Supply / ADU
+                </p>
                 <p className="mt-0.5 text-base font-bold text-[#0F172A]">
                   {recipientContext.daysOfSupply !== null
                     ? `${recipientContext.daysOfSupply.toFixed(1)}d`
@@ -651,11 +572,14 @@ export function RecommendationInspector({
               <div>
                 <p className="text-[11px] text-[#64748B]">Confirmed Inbound</p>
                 <p className="mb-tabular mt-0.5 font-semibold text-[#0F172A]">
-                  {recipientContext.confirmedInboundQuantity} {medicine.unitOfMeasure}
+                  {recipientContext.confirmedInboundQuantity}{" "}
+                  {medicine.unitOfMeasure}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-[#64748B]">Min Shelf Life Policy</p>
+                <p className="text-[11px] text-[#64748B]">
+                  Min Shelf Life Policy
+                </p>
                 <p className="mb-tabular mt-0.5 font-semibold text-[#0F172A]">
                   {recipientContext.minRemainingShelfLifeDays !== null
                     ? `${recipientContext.minRemainingShelfLifeDays} days at arrival`
@@ -667,295 +591,15 @@ export function RecommendationInspector({
         </Card>
 
         {/* Recommended / Selected Donor Summary Card */}
-        <Card className="border-[#BAE6FD]">
-          <CardHeader className="flex-wrap gap-2 py-3.5">
-            <div className="flex items-center gap-2">
-              <Truck className="size-4 text-[#075985]" aria-hidden="true" />
-              <div>
-                <CardTitle>
-                  {selectedCandidate
-                    ? selectedCandidate.donorFacility.id ===
-                      recommendedCandidate?.donorFacility.id
-                      ? `Recommended Donor: ${selectedCandidate.donorFacility.code}`
-                      : `Inspected Alternative: ${selectedCandidate.donorFacility.code}`
-                    : "No Feasible Network Donor"}
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  {selectedCandidate
-                    ? `${selectedCandidate.donorFacility.name} · ${
-                        selectedDetails?.transportProfileName ??
-                        "Configured profile"
-                      }`
-                    : "All evaluated donor candidates violated hard constraints."}
-                </CardDescription>
-              </div>
-            </div>
-            <CardAction>
-              {selectedCandidate &&
-              recommendedCandidate &&
-              selectedCandidate.donorFacility.id !==
-                recommendedCandidate.donorFacility.id ? (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() =>
-                    handleSelectDonor(recommendedCandidate.donorFacility.id)
-                  }
-                >
-                  Switch to #1 Recommended ({recommendedCandidate.donorFacility.code})
-                </Button>
-              ) : selectedCandidate ? (
-                <StatusBadge
-                  tone="healthy"
-                  label={
-                    selectedCandidate.rankScore !== null
-                      ? `Rank #1 · ${selectedCandidate.rankScore.toFixed(2)}`
-                      : "Rank #1"
-                  }
-                  icon={Sparkles}
-                  compact
-                />
-              ) : (
-                <StatusBadge tone="critical" label="0 Feasible" compact />
-              )}
-            </CardAction>
-          </CardHeader>
-
-          <CardContent className="space-y-3 p-4 text-xs">
-            {!selectedCandidate ? (
-              <div className="space-y-3">
-                <ErrorBanner
-                  tone="critical"
-                  title="No eligible donor satisfies safety stock, shelf-life, cold-chain, and deadline constraints"
-                  message="Escalate this requirement to external Procurement or review rejected donor constraints below."
-                />
-                <Button variant="default" size="sm" asChild>
-                  <Link href={procurementHref} prefetch={false}>
-                    Escalate to Procurement Centre
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <>
-                {/* Four-Dimension Quick Summary */}
-                <div className="mb-tabular grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                    <p className="text-[11px] text-[#64748B]">Transferable Qty</p>
-                    <p className="mt-0.5 font-bold text-[#0F172A]">
-                      {selectedCandidate.transferableQuantity}{" "}
-                      {medicine.unitOfMeasure}
-                    </p>
-                    <p className="text-[10px] text-[#475569]">
-                      Post-transfer: {selectedDetails?.donorPostTransferUsable ?? "—"}
-                    </p>
-                  </div>
-
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                    <p className="text-[11px] text-[#64748B]">Road vs. Straight</p>
-                    <p className="mt-0.5 font-bold text-[#0F172A]">
-                      {selectedCandidate.route.roadDistanceKm ?? "—"} km road
-                    </p>
-                    <p className="text-[10px] text-[#475569]">
-                      {selectedCandidate.route.straightLineDistanceKm ?? "—"} km straight
-                    </p>
-                  </div>
-
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                    <p className="text-[11px] text-[#64748B]">ETA / Margin</p>
-                    <p className="mt-0.5 font-bold text-[#0F172A]">
-                      {formatMinutesDuration(
-                        selectedCandidate.transport.totalEtaMinutes,
-                      )}
-                    </p>
-                    <p
-                      className={cn(
-                        "text-[10px] font-semibold",
-                        selectedCandidate.transport.feasibility === "LATE"
-                          ? "text-[#991B1B]"
-                          : "text-[#166534]",
-                      )}
-                    >
-                      {formatDeadlineMargin(
-                        selectedCandidate.transport.deadlineMarginMinutes,
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
-                    <p className="text-[11px] text-[#64748B]">Simulated Cost</p>
-                    <p className="mt-0.5 font-bold text-[#0F172A]">
-                      {formatMinorCurrency(
-                        selectedCandidate.cost.totalCostMinor,
-                        selectedCandidate.cost.currency,
-                      )}
-                    </p>
-                    <p className="text-[10px] text-[#475569]">
-                      {selectedCandidate.cost.costPerUnitMinor !== null
-                        ? `${formatMinorCurrency(selectedCandidate.cost.costPerUnitMinor, selectedCandidate.cost.currency)}/unit`
-                        : "Per-unit N/A"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Detailed Breakdowns: Batch / Distance + ETA / Cost */}
-                <div className="space-y-3">
-                  {/* FEFO Batch & Expiry */}
-                  <div className="min-w-0 rounded-md border border-[#E2E8F0] bg-white p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
-                        <PackageCheck
-                          className="size-3.5 text-[#1E40AF]"
-                          aria-hidden="true"
-                        />
-                        FEFO Batch Allocation
-                      </span>
-                      <ShelfLifeEligibilityBadge
-                        eligible={selectedDetails?.shelfLifeEligible ?? null}
-                        remainingDays={
-                          selectedDetails?.remainingShelfLifeDaysAtArrival ?? null
-                        }
-                        minDays={recipientContext.minRemainingShelfLifeDays}
-                        evaluated={
-                          selectedCandidate.batchAllocations.length > 0 ||
-                          selectedCandidate.rejectionCodes.some((c) =>
-                            c.includes("SHELF_LIFE"),
-                          )
-                        }
-                        compact
-                      />
-                    </div>
-                    <div className="mt-2 space-y-1.5">
-                      {(selectedDetails?.batchDetails ?? []).map((b) => (
-                        <div
-                          key={b.batchId}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#F8FAFC] px-2 py-1.5 text-[11px]"
-                        >
-                          <div>
-                            <span className="mb-mono font-semibold text-[#1E40AF]">
-                              {b.batchNumber}
-                            </span>
-                            <span className="ml-2 text-[#475569]">
-                              Exp {b.expiryDate} ({b.remainingShelfLifeDaysAtArrival ?? "?"}d)
-                            </span>
-                          </div>
-                          <span className="mb-tabular font-semibold text-[#0F172A]">
-                            {b.quantity} {medicine.unitOfMeasure}
-                          </span>
-                        </div>
-                      ))}
-                      {selectedDetails?.donorPostTransferUsable !== undefined ? (
-                        <p className="text-[11px] text-[#64748B]">
-                          Donor usable {selectedDetails.donorUsableQuantity} → post-transfer{" "}
-                          {selectedDetails.donorPostTransferUsable} (safety floor{" "}
-                          {selectedDetails.donorSafetyStockQuantity} + 7d demand{" "}
-                          {selectedDetails.donorSevenDayDemand ?? "?"})
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {/* Route, ETA & Cost Itemization */}
-                  <div className="min-w-0 rounded-md border border-[#E2E8F0] bg-white p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
-                        <Clock className="size-3.5 text-[#075985]" aria-hidden="true" />
-                        Arrival &amp; Cost Breakdown
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <FeasibilityStatusBadge
-                          feasibility={selectedCandidate.transport.feasibility}
-                          compact
-                        />
-                        <RouteSourceBadge
-                          source={selectedCandidate.route.source}
-                          compact
-                        />
-                      </div>
-                    </div>
-                    <div className="mb-tabular mt-2 space-y-1 text-[11px] text-[#334155]">
-                      <div className="flex justify-between">
-                        <span>Expected Arrival</span>
-                        <span className="font-semibold text-[#0F172A]">
-                          {formatUtcTimestamp(
-                            selectedCandidate.transport.expectedArrivalAt,
-                          )}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Prep + Handle + Travel + Recv</span>
-                        <span>
-                          {selectedCandidate.transport.preparationMinutes}m +{" "}
-                          {selectedCandidate.transport.handlingMinutes}m +{" "}
-                          {selectedCandidate.transport.travelMinutes}m +{" "}
-                          {selectedCandidate.transport.receivingMinutes}m
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Fixed + Distance + Handling</span>
-                        <span>
-                          {formatMinorCurrency(
-                            selectedCandidate.cost.fixedVehicleMinor,
-                            selectedCandidate.cost.currency,
-                          )}{" "}
-                          +{" "}
-                          {formatMinorCurrency(
-                            selectedCandidate.cost.distanceCostMinor,
-                            selectedCandidate.cost.currency,
-                          )}{" "}
-                          +{" "}
-                          {formatMinorCurrency(
-                            selectedCandidate.cost.handlingCostMinor,
-                            selectedCandidate.cost.currency,
-                          )}
-                        </span>
-                      </div>
-                      {selectedCandidate.cost.coldChainCostMinor > 0 ||
-                      selectedCandidate.cost.specialHandlingMinor > 0 ? (
-                        <div className="flex justify-between text-[#075985]">
-                          <span>Cold-Chain &amp; Special Handling</span>
-                          <span>
-                            {formatMinorCurrency(
-                              selectedCandidate.cost.coldChainCostMinor +
-                                selectedCandidate.cost.specialHandlingMinor,
-                              selectedCandidate.cost.currency,
-                            )}
-                          </span>
-                        </div>
-                      ) : null}
-                      {selectedDetails?.routeNotes ? (
-                        <p className="pt-1 text-[10px] text-[#64748B]">
-                          <MapPin className="mr-1 inline size-3" aria-hidden="true" />
-                          {selectedDetails.routeNotes}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Backend Rank Factors */}
-                {selectedDetails?.rankFactorLabels.length ? (
-                  <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className="font-semibold uppercase tracking-[0.04em] text-[#475569]">
-                        Backend Ranking Factors:
-                      </span>
-                      {selectedDetails.rankFactorLabels.map((factor) => (
-                        <span
-                          key={factor.key}
-                          className="mb-tabular rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[#0F172A]"
-                        >
-                          {factor.label}: <strong>{factor.valueDisplay}</strong>
-                          {factor.weightDisplay ? ` (${factor.weightDisplay})` : ""}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <SelectedDonorCard
+          onSelectDonor={handleSelectDonor}
+          selectedCandidate={selectedCandidate}
+          recommendedCandidate={recommendedCandidate}
+          selectedDetails={selectedDetails}
+          procurementHref={procurementHref}
+          medicine={medicine}
+          recipientContext={recipientContext}
+        />
       </div>
 
       {/* Candidate Comparison Table + Rejected Donors Analysis */}
@@ -982,83 +626,26 @@ export function RecommendationInspector({
       />
 
       {/* Recommendation Explanation (AI / Template Advisory Boundary) */}
-      <AiAdvisoryCard
-        title="Recommendation Explanation & Evidence Summary"
-        subtitle={
-          explanation.provider === "AI_GROUNDED"
-            ? "Grounded AI explanation backed by deterministic logistics outputs"
-            : "Deterministic template explanation grounded in backend metrics"
-        }
-      >
-        <div className="space-y-3" data-testid="recommendation-explanation-card">
-          {explanation.errorMessage ? (
-            <ErrorBanner
-              tone="ai"
-              title="AI Explanation Provider Fallback"
-              message={explanation.errorMessage}
-            />
-          ) : null}
-
-          <p className="text-sm leading-6 text-[#0F172A]">{explanation.text}</p>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="flex flex-wrap gap-1.5">
-              {Object.entries(explanation.facts).map(([k, v]) => {
-                const rawVal: unknown = v;
-                const formatted =
-                  rawVal === null || rawVal === undefined
-                    ? "none"
-                    : typeof rawVal === "object"
-                      ? Array.isArray(rawVal)
-                        ? rawVal.length === 0
-                          ? "none"
-                          : rawVal
-                              .map((entry) =>
-                                entry && typeof entry === "object"
-                                  ? JSON.stringify(entry)
-                                  : String(entry),
-                              )
-                              .join(", ")
-                        : Object.entries(rawVal as Record<string, unknown>)
-                            .map(([sk, sv]) =>
-                              `${sk}=${sv === null ? "none" : typeof sv === "object" ? JSON.stringify(sv) : String(sv)}`,
-                            )
-                            .join(", ")
-                      : String(rawVal);
-                return (
-                  <span
-                    key={k}
-                    className="mb-mono max-w-full break-all rounded border border-[#C7D2FE] bg-white/80 px-2 py-0.5 text-[11px] text-[#3730A3]"
-                  >
-                    {k}: {formatted}
-                  </span>
-                );
-              })}
-            </div>
-            <Button
-              variant="outline"
-              size="xs"
-              loading={explanationLoading}
-              loadingText="Refreshing..."
-              onClick={handleRefreshExplanation}
-            >
-              <Sparkles className="size-3" aria-hidden="true" />
-              Refresh Explanation
-            </Button>
-          </div>
-        </div>
-      </AiAdvisoryCard>
+      <RecommendationExplanationPanel
+        record={record}
+        onRecordUpdated={onRecordUpdated}
+        onError={setActionError}
+      />
 
       {/* Authorised Operator Decision Panel */}
       <Card data-testid="operator-decision-panel">
         <CardHeader className="flex-wrap gap-3">
           <div className="flex min-w-0 items-start gap-2">
-            <Send className="mt-0.5 size-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+            <Send
+              className="mt-0.5 size-4 shrink-0 text-[#2563EB]"
+              aria-hidden="true"
+            />
             <div className="min-w-0">
               <CardTitle>Operator Review &amp; Transfer Submission</CardTitle>
               <CardDescription>
-                Modify proposed quantity within backend safe limits, submit for human approval
-                (creates transfer in PENDING_APPROVAL), or reject this recommendation.
+                Modify proposed quantity within backend safe limits, submit for
+                human approval (creates transfer in PENDING_APPROVAL), or reject
+                this recommendation.
               </CardDescription>
             </div>
           </div>
@@ -1087,22 +674,30 @@ export function RecommendationInspector({
 
           {/* Post-Submission State */}
           {record.operationsAvailable === false && hasActorScopeAuthority ? (
-            <p role="status" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+            <p
+              role="status"
+              className="rounded-md bg-amber-50 p-3 text-sm text-amber-900"
+            >
               {record.safety?.requiresHumanReview
                 ? "Human review is required for missing safety, shelf-life, or transport evidence before transfer submission. Recommendations remain advisory."
                 : "No eligible donor stock currently satisfies safety stock, shelf-life, and delivery feasibility constraints for transfer submission."}
             </p>
           ) : null}
-          {record.status === "SUBMITTED_FOR_APPROVAL" && record.submittedTransfer ? (
+          {record.status === "SUBMITTED_FOR_APPROVAL" &&
+          record.submittedTransfer ? (
             <div
               className="space-y-3 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-4 text-xs text-[#166534]"
               data-testid="submitted-transfer-confirmation"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                  <CheckCircle2
+                    className="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span className="text-sm font-semibold">
-                    Submitted for Approval — {record.submittedTransfer.transfer.code}
+                    Submitted for Approval —{" "}
+                    {record.submittedTransfer.transfer.code}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1142,7 +737,9 @@ export function RecommendationInspector({
                 </div>
                 <div>
                   <span className="text-[#64748B]">Next Gate</span>
-                  <p className="font-semibold">Donor Facility Manager Approval</p>
+                  <p className="font-semibold">
+                    Donor Facility Manager Approval
+                  </p>
                 </div>
               </div>
 
@@ -1267,7 +864,10 @@ export function RecommendationInspector({
                         disabled={!canSubmit}
                         onClick={() =>
                           setProposedQuantity(
-                            Math.min(recommendation.requiredQuantity, bounds.max),
+                            Math.min(
+                              recommendation.requiredQuantity,
+                              bounds.max,
+                            ),
                           )
                         }
                       >
@@ -1309,7 +909,8 @@ export function RecommendationInspector({
                         className="text-xs font-medium text-[#991B1B]"
                         data-testid="quantity-validation-error"
                       >
-                        Enter a whole quantity between {bounds.min} and {bounds.max}.
+                        Enter a whole quantity between {bounds.min} and{" "}
+                        {bounds.max}.
                       </p>
                     ) : (
                       <div className="mb-tabular rounded border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-[11px] text-[#334155]">
@@ -1322,13 +923,19 @@ export function RecommendationInspector({
                             )}
                             /unit
                           </strong>{" "}
-                          <span className="text-[#64748B]">(recalculated server-side)</span>
+                          <span className="text-[#64748B]">
+                            (recalculated server-side)
+                          </span>
                         </p>
                         {uncoveredRemainder > 0 ? (
                           <p className="mt-1 font-medium text-[#9A3412]">
                             Remaining uncovered gap: {uncoveredRemainder}{" "}
                             {medicine.unitOfMeasure} →{" "}
-                            <Link href={procurementHref} prefetch={false} className="underline">
+                            <Link
+                              href={procurementHref}
+                              prefetch={false}
+                              className="underline"
+                            >
                               Review Procurement
                             </Link>
                           </p>
@@ -1371,7 +978,10 @@ export function RecommendationInspector({
                         onClick={() => setRejectModalOpen(true)}
                         data-testid="reject-recommendation-btn"
                       >
-                        <XCircle className="size-3.5 text-[#991B1B]" aria-hidden="true" />
+                        <XCircle
+                          className="size-3.5 text-[#991B1B]"
+                          aria-hidden="true"
+                        />
                         Reject Recommendation
                       </Button>
 
@@ -1385,7 +995,8 @@ export function RecommendationInspector({
                         data-testid="submit-for-approval-btn"
                       >
                         <Send className="size-3.5" aria-hidden="true" />
-                        Submit for Approval ({proposedQuantity} {medicine.unitOfMeasure})
+                        Submit for Approval ({proposedQuantity}{" "}
+                        {medicine.unitOfMeasure})
                       </Button>
                     </div>
                   </div>
@@ -1393,8 +1004,9 @@ export function RecommendationInspector({
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                   <p className="text-xs text-[#475569]">
-                    No feasible donor candidate is available to submit a transfer. You may
-                    reject this recommendation or escalate directly to Procurement.
+                    No feasible donor candidate is available to submit a
+                    transfer. You may reject this recommendation or escalate
+                    directly to Procurement.
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
@@ -1405,7 +1017,10 @@ export function RecommendationInspector({
                       onClick={() => setRejectModalOpen(true)}
                       data-testid="reject-recommendation-btn"
                     >
-                      <XCircle className="size-3.5 text-[#991B1B]" aria-hidden="true" />
+                      <XCircle
+                        className="size-3.5 text-[#991B1B]"
+                        aria-hidden="true"
+                      />
                       Reject Recommendation
                     </Button>
                     <Button variant="default" size="sm" asChild>
@@ -1444,7 +1059,8 @@ export function RecommendationInspector({
                   Reject Redistribution Recommendation ({record.code})
                 </h2>
                 <p className="mt-0.5 text-xs text-[#475569]">
-                  Mandatory operational reason is recorded for audit traceability.
+                  Mandatory operational reason is recorded for audit
+                  traceability.
                 </p>
               </div>
               <button

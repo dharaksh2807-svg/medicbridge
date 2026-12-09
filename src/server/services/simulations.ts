@@ -14,6 +14,7 @@ import {
   requireSimulationWrite,
 } from "@/server/permissions/policy";
 import { ApiFailure } from "@/server/api/errors";
+import { toJsonObject } from "@/server/db/json";
 import { batchDTO, facilityDTO, medicineDTO } from "./dto";
 import {
   dateOnly,
@@ -124,7 +125,7 @@ export const createSimulationSchema = z
 
 function assertScenarioFacilityScope(
   ctx: ServiceContext,
-  scenarios: SimulationScenarioInput[],
+  scenarios: z.infer<typeof scenarioSchema>[],
 ) {
   for (const s of scenarios) {
     if ("facilityIds" in s && s.facilityIds) {
@@ -211,11 +212,51 @@ export async function getSimulationById(ctx: ServiceContext, id: string) {
   };
 }
 
+/** Adapt the existing selector-based HTTP contract to one domain scenario per transfer. */
+export function resolveSimulationScenarios(
+  scenarios: z.infer<typeof scenarioSchema>[],
+  inboundSupplies: SimulationWorldSnapshot["inboundSupplies"],
+): SimulationScenarioInput[] {
+  return scenarios.flatMap((scenario): SimulationScenarioInput[] => {
+    if (scenario.type !== "TRANSFER_PARTIAL_RECEIPT") return [scenario];
+    const requested = scenario.referenceIds
+      ? new Set(scenario.referenceIds)
+      : null;
+    const selected = inboundSupplies.filter(
+      (supply) =>
+        supply.sourceType === "TRANSFER" &&
+        supply.isConfirmed &&
+        (!requested || requested.has(supply.referenceId)) &&
+        (!scenario.facilityIds ||
+          scenario.facilityIds.includes(supply.facilityId)) &&
+        (!scenario.medicineIds ||
+          scenario.medicineIds.includes(supply.medicineId)),
+    );
+    const available = new Set(selected.map((supply) => supply.referenceId));
+    if (
+      !selected.length ||
+      (requested && [...requested].some((id) => !available.has(id)))
+    ) {
+      throw new ApiFailure(
+        422,
+        "VALIDATION_ERROR",
+        "No authorized transfer matches the partial-receipt selection.",
+      );
+    }
+    return selected.map((supply) => ({
+      type: "TRANSFER_PARTIAL_RECEIPT",
+      transferReferenceId: supply.referenceId,
+      receivedRatio: scenario.receivedRatio,
+      label: scenario.label,
+    }));
+  });
+}
+
 export async function executeSimulation(ctx: ServiceContext, rawBody: unknown) {
   requireSimulationWrite(ctx.actor);
   const body = createSimulationSchema.parse(rawBody ?? {});
   if (body.facilityId) requireScope(ctx.actor, body.facilityId);
-  const scenarios = body.scenarios as unknown as SimulationScenarioInput[];
+  const scenarios = body.scenarios;
   assertScenarioFacilityScope(ctx, scenarios);
 
   // Build isolated read-only world snapshot strictly from authorized DB rows
@@ -423,13 +464,13 @@ export async function executeSimulation(ctx: ServiceContext, rawBody: unknown) {
     {
       name: body.name,
       baselineSnapshot: snapshot,
-      scenarios,
+      scenarios: resolveSimulationScenarios(scenarios, snapshot.inboundSupplies),
       createdById: ctx.actor.id,
     },
     memStore,
   );
 
-  const inputRecord = memStore.getInput(result.runId)!;
+  const inputRecord = exists(memStore.getInput(result.runId) ?? null);
   const payload = toSimulationRunPersistencePayload(inputRecord, result);
 
   // Persist ONLY the isolated SimulationRun record (never touches batches/ledger/transfers/POs)
@@ -437,8 +478,8 @@ export async function executeSimulation(ctx: ServiceContext, rawBody: unknown) {
     data: {
       name: payload.name,
       scenarioType: payload.scenarioType,
-      inputSnapshot: payload.inputSnapshot as unknown as object,
-      outputSnapshot: payload.outputSnapshot as unknown as object,
+      inputSnapshot: toJsonObject(payload.inputSnapshot),
+      outputSnapshot: toJsonObject(payload.outputSnapshot),
       status: payload.status,
       createdById: ctx.actor.id,
     },

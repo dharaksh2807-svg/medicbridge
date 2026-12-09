@@ -10,7 +10,7 @@ import { listProcurementRecommendations } from "./procurement";
 import { listTransfers } from "./transfers";
 import { dashboard } from "./queries";
 import { facilityDTO, medicineDTO } from "./dto";
-import type { ServiceContext } from "./context";
+import { exists, type ServiceContext } from "./context";
 
 const querySchema = z
   .object({
@@ -287,33 +287,44 @@ export async function executiveDashboard(
       summary: r.recommendation.reasonCodes.join(" · "),
       provenance: "ESTIMATED",
     })),
-    activeTransfers: active.map((t) => ({
-      transfer: t,
-      direction: "INCOMING",
-      donorFacilityCode: facilityById.get(t.donorFacilityId)!.code,
-      donorFacilityName: facilityById.get(t.donorFacilityId)!.name,
-      recipientFacilityCode: facilityById.get(t.recipientFacilityId)!.code,
-      recipientFacilityName: facilityById.get(t.recipientFacilityId)!.name,
-      medicineCode: medicineById.get(t.medicineId)!.canonicalCode,
-      medicineName: medicineById.get(t.medicineId)!.displayName,
-      unitOfMeasure: medicineById.get(t.medicineId)!.unitOfMeasure,
-      priority: priorityById.get(t.id)!,
-      reservationExpiresAt: t.reservationExpiresAt,
-      roadDistanceKm: null,
-      estimatedCostMinor: null,
-      currency: "INR",
-      routeSource: "UNAVAILABLE",
-      provenance: "SIMULATED",
-    })),
+    activeTransfers: active.map((t) => {
+      const donor = exists(facilityById.get(t.donorFacilityId) ?? null);
+      const recipient = exists(facilityById.get(t.recipientFacilityId) ?? null);
+      const medicine = exists(medicineById.get(t.medicineId) ?? null);
+      const priority = exists(priorityById.get(t.id) ?? null);
+      return {
+        transfer: t,
+        direction: "INCOMING",
+        donorFacilityCode: donor.code,
+        donorFacilityName: donor.name,
+        recipientFacilityCode: recipient.code,
+        recipientFacilityName: recipient.name,
+        medicineCode: medicine.canonicalCode,
+        medicineName: medicine.displayName,
+        unitOfMeasure: medicine.unitOfMeasure,
+        priority: priority,
+        reservationExpiresAt: t.reservationExpiresAt,
+        roadDistanceKm: null,
+        estimatedCostMinor: null,
+        currency: "INR",
+        routeSource: "UNAVAILABLE",
+        provenance: "SIMULATED",
+      };
+    }),
     recentActivity: [],
-    topCriticalHighlights: critical
-      .filter((c) => c.forecast.forecast.daysOfSupply !== null)
-      .map((c) => ({
-        facilityId: c.facility.id,
-        facilityCode: c.facility.code,
-        medicineCode: c.medicine.canonicalCode,
-        medicineName: c.medicine.displayName,
-        daysOfSupply: c.forecast.forecast.daysOfSupply!,
-      })),
+    topCriticalHighlights: critical.flatMap((c) => {
+      const daysOfSupply = c.forecast.forecast.daysOfSupply;
+      return daysOfSupply === null
+        ? []
+        : [
+            {
+              facilityId: c.facility.id,
+              facilityCode: c.facility.code,
+              medicineCode: c.medicine.canonicalCode,
+              medicineName: c.medicine.displayName,
+              daysOfSupply,
+            },
+          ];
+    }),
   };
 }

@@ -144,6 +144,134 @@ export function resolveColdChainRequirement(input: TransportCostInput): {
  * Perform full deterministic validation and hard eligibility evaluation
  * across all cost inputs, rates, quantities, vehicle constraints, and currency rules.
  */
+function validateCurrency(
+  input: TransportCostInput,
+  issues: TransportCostValidationIssue[],
+  missingFields: string[],
+): CurrencyCode | null {
+  const profile = input.pricingProfile ?? null;
+  // 3. Currency presence, format, and cross-field consistency
+  let resolvedCurrency: CurrencyCode | null = null;
+  const inputCurrency = input.currency ?? null;
+  const profileCurrency = profile?.currency ?? null;
+
+  if (!inputCurrency && !profileCurrency) {
+    missingFields.push("currency");
+    pushIssue(
+      issues,
+      "MISSING_CURRENCY",
+      "ERROR",
+      "currency",
+      "Currency code is required.",
+    );
+  } else {
+    if (inputCurrency !== null && !isValidCurrencyCode(inputCurrency)) {
+      pushIssue(
+        issues,
+        "INVALID_CURRENCY_FORMAT",
+        "ERROR",
+        "currency",
+        `Invalid currency format "${String(inputCurrency)}": expected 3-letter uppercase ISO-4217 code.`,
+      );
+    }
+    if (profileCurrency !== null && !isValidCurrencyCode(profileCurrency)) {
+      pushIssue(
+        issues,
+        "INVALID_CURRENCY_FORMAT",
+        "ERROR",
+        "pricingProfile.currency",
+        `Invalid profile currency format "${String(profileCurrency)}": expected 3-letter uppercase ISO-4217 code.`,
+      );
+    }
+
+    if (
+      inputCurrency &&
+      profileCurrency &&
+      isValidCurrencyCode(inputCurrency) &&
+      isValidCurrencyCode(profileCurrency)
+    ) {
+      if (inputCurrency !== profileCurrency) {
+        pushIssue(
+          issues,
+          "CURRENCY_MISMATCH",
+          "ERROR",
+          "currency",
+          `Currency mismatch between request ("${inputCurrency}") and pricing profile ("${profileCurrency}").`,
+        );
+      } else {
+        resolvedCurrency = inputCurrency;
+      }
+    } else if (
+      inputCurrency &&
+      isValidCurrencyCode(inputCurrency) &&
+      !profile
+    ) {
+      resolvedCurrency = inputCurrency;
+    } else if (
+      !inputCurrency &&
+      profileCurrency &&
+      isValidCurrencyCode(profileCurrency)
+    ) {
+      missingFields.push("currency");
+      pushIssue(
+        issues,
+        "MISSING_CURRENCY",
+        "ERROR",
+        "currency",
+        "Request currency is missing; cannot confirm consistency with pricing profile.",
+      );
+    }
+  }
+
+  return resolvedCurrency;
+}
+
+const RATE_FIELDS = [
+  ["fixedVehicleMinor", "MISSING_FIXED_VEHICLE_RATE"],
+  ["ratePerKmMinor", "MISSING_RATE_PER_KM"],
+  ["handlingCostMinor", "MISSING_HANDLING_RATE"],
+  ["specialHandlingMinor", "MISSING_SPECIAL_HANDLING_RATE"],
+  ["coldChainCostMinor", "MISSING_COLD_CHAIN_RATE"],
+] as const;
+
+function validateRates(
+  input: TransportCostInput,
+  requiresColdChain: boolean,
+  requiresSpecialHandling: boolean,
+  issues: TransportCostValidationIssue[],
+  missingFields: string[],
+): ResolvedTransportRates {
+  const rates: ResolvedTransportRates = {
+    fixedVehicleMinor: null,
+    ratePerKmMinor: null,
+    handlingCostMinor: null,
+    specialHandlingMinor: null,
+    coldChainCostMinor: null,
+  };
+  const profile = input.pricingProfile;
+  if (!profile) return rates;
+  const required = {
+    fixedVehicleMinor: true,
+    ratePerKmMinor: true,
+    handlingCostMinor: true,
+    specialHandlingMinor: requiresSpecialHandling,
+    coldChainCostMinor: requiresColdChain && profile.supportsColdChain,
+  };
+  for (const [field, missingCode] of RATE_FIELDS) {
+    const override = input.rateOverrides?.[field];
+    const value = override !== undefined ? override : profile[field];
+    rates[field] = validateMinorUnitField(
+      value,
+      field,
+      missingCode,
+      required[field],
+      issues,
+      missingFields,
+    );
+  }
+  return rates;
+}
+
 export function validateTransportCostInput(
   input: TransportCostInput,
   config: TransportCostConfig,
@@ -153,7 +281,6 @@ export function validateTransportCostInput(
   const missingFields: string[] = [];
 
   const profile = input.pricingProfile ?? null;
-  const overrides = input.rateOverrides;
   const requiresSpecialHandling = Boolean(input.requiresSpecialHandling);
   const { requiresColdChain, derivedFromStorage } =
     resolveColdChainRequirement(input);
@@ -239,78 +366,7 @@ export function validateTransportCostInput(
     );
   }
 
-  // 3. Currency presence, format, and cross-field consistency
-  let resolvedCurrency: CurrencyCode | null = null;
-  const inputCurrency = input.currency ?? null;
-  const profileCurrency = profile?.currency ?? null;
-
-  if (!inputCurrency && !profileCurrency) {
-    missingFields.push("currency");
-    pushIssue(
-      issues,
-      "MISSING_CURRENCY",
-      "ERROR",
-      "currency",
-      "Currency code is required.",
-    );
-  } else {
-    if (inputCurrency !== null && !isValidCurrencyCode(inputCurrency)) {
-      pushIssue(
-        issues,
-        "INVALID_CURRENCY_FORMAT",
-        "ERROR",
-        "currency",
-        `Invalid currency format "${String(inputCurrency)}": expected 3-letter uppercase ISO-4217 code.`,
-      );
-    }
-    if (profileCurrency !== null && !isValidCurrencyCode(profileCurrency)) {
-      pushIssue(
-        issues,
-        "INVALID_CURRENCY_FORMAT",
-        "ERROR",
-        "pricingProfile.currency",
-        `Invalid profile currency format "${String(profileCurrency)}": expected 3-letter uppercase ISO-4217 code.`,
-      );
-    }
-
-    if (
-      inputCurrency &&
-      profileCurrency &&
-      isValidCurrencyCode(inputCurrency) &&
-      isValidCurrencyCode(profileCurrency)
-    ) {
-      if (inputCurrency !== profileCurrency) {
-        pushIssue(
-          issues,
-          "CURRENCY_MISMATCH",
-          "ERROR",
-          "currency",
-          `Currency mismatch between request ("${inputCurrency}") and pricing profile ("${profileCurrency}").`,
-        );
-      } else {
-        resolvedCurrency = inputCurrency;
-      }
-    } else if (
-      inputCurrency &&
-      isValidCurrencyCode(inputCurrency) &&
-      !profile
-    ) {
-      resolvedCurrency = inputCurrency;
-    } else if (
-      !inputCurrency &&
-      profileCurrency &&
-      isValidCurrencyCode(profileCurrency)
-    ) {
-      missingFields.push("currency");
-      pushIssue(
-        issues,
-        "MISSING_CURRENCY",
-        "ERROR",
-        "currency",
-        "Request currency is missing; cannot confirm consistency with pricing profile.",
-      );
-    }
-  }
+  const resolvedCurrency = validateCurrency(input, issues, missingFields);
 
   // 4. Road distance validation
   if (input.roadDistanceKm === null || input.roadDistanceKm === undefined) {
@@ -515,86 +571,16 @@ export function validateTransportCostInput(
     }
   }
 
-  // 7. Rate validation (missing rates, negative rates, non-integer minor units)
-  const rawFixed =
-    overrides?.fixedVehicleMinor !== undefined
-      ? overrides.fixedVehicleMinor
-      : profile?.fixedVehicleMinor;
-  const rawRatePerKm =
-    overrides?.ratePerKmMinor !== undefined
-      ? overrides.ratePerKmMinor
-      : profile?.ratePerKmMinor;
-  const rawHandling =
-    overrides?.handlingCostMinor !== undefined
-      ? overrides.handlingCostMinor
-      : profile?.handlingCostMinor;
-  const rawSpecialHandling =
-    overrides?.specialHandlingMinor !== undefined
-      ? overrides.specialHandlingMinor
-      : profile?.specialHandlingMinor;
-  const rawColdChain =
-    overrides?.coldChainCostMinor !== undefined
-      ? overrides.coldChainCostMinor
-      : profile?.coldChainCostMinor;
-
-  const fixedVehicleMinor = profile
-    ? validateMinorUnitField(
-        rawFixed,
-        "fixedVehicleMinor",
-        "MISSING_FIXED_VEHICLE_RATE",
-        true,
-        issues,
-        missingFields,
-      )
-    : null;
-
-  const ratePerKmMinor = profile
-    ? validateMinorUnitField(
-        rawRatePerKm,
-        "ratePerKmMinor",
-        "MISSING_RATE_PER_KM",
-        true,
-        issues,
-        missingFields,
-      )
-    : null;
-
-  const handlingCostMinor = profile
-    ? validateMinorUnitField(
-        rawHandling,
-        "handlingCostMinor",
-        "MISSING_HANDLING_RATE",
-        true,
-        issues,
-        missingFields,
-      )
-    : null;
-
-  const specialHandlingMinor = profile
-    ? validateMinorUnitField(
-        rawSpecialHandling,
-        "specialHandlingMinor",
-        "MISSING_SPECIAL_HANDLING_RATE",
-        requiresSpecialHandling,
-        issues,
-        missingFields,
-      )
-    : null;
-
-  const coldChainCostMinor = profile
-    ? validateMinorUnitField(
-        rawColdChain,
-        "coldChainCostMinor",
-        "MISSING_COLD_CHAIN_RATE",
-        requiresColdChain && profile.supportsColdChain,
-        issues,
-        missingFields,
-      )
-    : null;
+  const resolvedRates = validateRates(
+    input,
+    requiresColdChain,
+    requiresSpecialHandling,
+    issues,
+    missingFields,
+  );
 
   // 8. Additional charges validation (negatives, non-integers, currency consistency)
-  for (let i = 0; i < (input.additionalCharges?.length ?? 0); i += 1) {
-    const charge = input.additionalCharges![i];
+  for (const [i, charge] of (input.additionalCharges ?? []).entries()) {
     const baseField = `additionalCharges[${i}]`;
 
     if (!isValidCurrencyCode(charge.currency)) {
@@ -655,13 +641,7 @@ export function validateTransportCostInput(
     requiresColdChain,
     coldChainDerivedFromStorage: derivedFromStorage,
     requiresSpecialHandling,
-    resolvedRates: {
-      fixedVehicleMinor,
-      ratePerKmMinor,
-      handlingCostMinor,
-      specialHandlingMinor,
-      coldChainCostMinor,
-    },
+    resolvedRates,
     missingFields: Array.from(new Set(missingFields)),
     issues,
     reasonCodes,

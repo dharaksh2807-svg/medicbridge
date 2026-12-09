@@ -13,7 +13,7 @@
 | `procurement_officer@demo.medibridge.invalid` | Facility A | Procurement proposals |
 | `platform_admin@demo.medibridge.invalid` | Global | Owner-supervised demonstration |
 
-The current production shared password is privileged and stays private. Dedicated evaluator access remains an owner decision. A read-only auditor session covers inspection. Explanation generation, simulation and workflow actions require appropriate write permissions. For a fresh local demonstration, the seed uses the private password you supply.
+The current production shared password is privileged and stays private. Dedicated evaluator access remains an owner decision. A read-only auditor session covers inspection. Scoped advisory explanations are available to authorized auditors. Simulation execution and operational workflow actions require their respective write permissions. For a fresh local demonstration, the seed uses the private password you supply.
 
 ## Five-minute inspection
 
@@ -57,4 +57,4 @@ Use a fresh isolated local dataset for inventory-changing demonstrations. The sh
 
 Generate an explanation using an authorized recommendation. A successful configured Gemini result identifies `provider: GEMINI_API`, `modelId: gemini-3.1-flash-lite`, `fallbackUsed: false` and `fallbackReason: null`. Inspect numbers against the structured recommendation. Monetary `*Minor` fields contain paise. The narration must preserve units, synthetic/estimated provenance and human-approval requirements.
 
-Unconfigured, failed or rejected providers use deterministic templates with metadata. Local credentialed verification passed. Hosted Gemini awaits owner-approved configuration and release. [Evidence and limitations](SUBMISSION_VERIFICATION.md)
+Unconfigured, failed or rejected providers use deterministic templates with metadata. The published release has Gemini configured. Hosted verification observed a timeout and a rejected citation, with deterministic fallback. The local excellence candidate passed three fresh uncached generations and awaits owner-approved publication. [Evidence and limitations](SUBMISSION_VERIFICATION.md)

@@ -15,6 +15,7 @@
  * - Vehicle capacity caps transfer quantity with CAPPED_BY_VEHICLE_CAPACITY (does not reject).
  */
 
+import { compareBatchesFEFO } from "../expiry/fefo";
 import type { Quantity, UUID } from "@/contracts/dto";
 import {
   extractFacilityDateFromTimestamp,
@@ -141,26 +142,6 @@ export function computeAuthoritativeUsableQuantity(
     batch.quarantinedQuantity -
     batch.expiredQuantity
   );
-}
-
-function compareOptionalTimestampAsc(
-  a?: string | null,
-  b?: string | null,
-): number {
-  if (a && b) {
-    const tsA = Date.parse(a);
-    const tsB = Date.parse(b);
-    if (!Number.isNaN(tsA) && !Number.isNaN(tsB) && tsA !== tsB) {
-      return tsA - tsB;
-    }
-    const lex = a.localeCompare(b);
-    if (lex !== 0) return lex;
-  } else if (a && !b) {
-    return -1;
-  } else if (!a && b) {
-    return 1;
-  }
-  return 0;
 }
 
 export interface EligibleBatchCandidate {
@@ -327,16 +308,7 @@ export function evaluateDonorInventoryAndSurplus(
   }
 
   // Sort eligible batches strictly FEFO: expiry ASC, receivedAt ASC, id ASC.
-  rawEligible.sort((a, b) => {
-    const expiryDiff = a.batch.expiryDate.localeCompare(b.batch.expiryDate);
-    if (expiryDiff !== 0) return expiryDiff;
-    const receivedDiff = compareOptionalTimestampAsc(
-      a.batch.receivedAt,
-      b.batch.receivedAt,
-    );
-    if (receivedDiff !== 0) return receivedDiff;
-    return a.batch.id.localeCompare(b.batch.id);
-  });
+  rawEligible.sort((a, b) => compareBatchesFEFO(a.batch, b.batch));
 
   // Responsibility 8: Account for existing external reservations (non-expired committed reservations).
   const activeExternalReservations = (donor.existingReservations ?? []).filter(

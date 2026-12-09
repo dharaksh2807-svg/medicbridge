@@ -255,15 +255,19 @@ export function assessStorageAndHandlingCompatibility(
     }
   }
 
+  const supportedStorage = transportProfile?.supportedStorageCapabilities;
+  const supportedHandling = transportProfile?.supportedHandlingCapabilities;
+  const recipientHandling = recipientFacility.handlingCapabilities;
+
   // 2. Transport-level explicit storage capability checks (when configured on profile).
   if (
-    transportProfile?.supportedStorageCapabilities &&
+    supportedStorage &&
     activeStorageReqs.length > 0
   ) {
     const missingTransportStorage = activeStorageReqs.filter(
       (req) =>
         !capabilitiesSatisfyRequirement(
-          transportProfile.supportedStorageCapabilities!,
+          supportedStorage,
           req,
         ),
     );
@@ -319,20 +323,20 @@ export function assessStorageAndHandlingCompatibility(
 
   if (activeHandlingRestrictions.length > 0) {
     const missingTransportHandling =
-      transportProfile?.supportedHandlingCapabilities
+      supportedHandling
         ? activeHandlingRestrictions.filter(
             (r) =>
               !capabilitiesSatisfyRequirement(
-                transportProfile.supportedHandlingCapabilities!,
+                supportedHandling,
                 r,
               ),
           )
         : [];
-    const missingRecipientHandling = recipientFacility.handlingCapabilities
+    const missingRecipientHandling = recipientHandling
       ? activeHandlingRestrictions.filter(
           (r) =>
             !capabilitiesSatisfyRequirement(
-              recipientFacility.handlingCapabilities!,
+              recipientHandling,
               r,
             ),
         )

@@ -1,7 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-const globalDb = globalThis as unknown as { medibridgeDb?: PrismaClient };
+const globalDb: typeof globalThis & { medibridgeDb?: PrismaClient } = globalThis;
 export function getDb(): PrismaClient {
   if (globalDb.medibridgeDb) return globalDb.medibridgeDb;
   const connectionString = process.env.DATABASE_URL;

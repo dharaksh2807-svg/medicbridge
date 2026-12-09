@@ -1,5 +1,7 @@
 # MediBridge
 
+[![Verify MediBridge](https://github.com/dharaksh2807-svg/medicbridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dharaksh2807-svg/medicbridge/actions/workflows/ci.yml)
+
 ### Essential-medicine supply intelligence
 
 **The Last-Mile Healthcare Crisis: Preventing Essential Medicine Stockouts Before They Happen**
@@ -20,7 +22,7 @@ MediBridge helps healthcare supply teams see a shortage before shelves empty, id
 4. Generate an **AI explanation** from the recommendation. Inspect provider/model metadata and safety disclosures.
 5. Review **Expiry Intelligence** and **Procurement**, then run an isolated demand-surge scenario in **Simulator**.
 
-The live URL currently serves the prior accepted release. Deployment of this submission requires owner approval. Live Gemini is pending that release. Local credentialed Gemini verification passed. [Release handoff](docs/RELEASE_HANDOFF.md)
+The live URL serves published commit `c033ee395ab9b7531fabb3dc5276b686eeaea2c8` through native Git integration. Its CI passed and hosted capability screens passed. Hosted Gemini encountered a timeout and a rejected citation, with safe deterministic fallback. The local excellence candidate adds constrained citations, validated cache recovery and provenance fixes. Publication of this candidate awaits owner approval. [Current release and candidate evidence](docs/FINAL_EXCELLENCE.md)
 
 ## Five core capabilities
 
@@ -199,11 +201,11 @@ The integration runner creates a unique `medibridge_test_*` schema, applies all 
 | **Code Quality** | Modular services and pure engines, strict TypeScript, shared Zod contracts, three retained migrations. Lint, typecheck, schema validation and production build passed |
 | **Security** | Real Auth.js/RBAC/scope, separation-of-duties, idempotency and concurrent-stock integration tests. Transactional ledger/audit. Redacted scan results and limitations are documented |
 | **Efficiency** | Accepted-source local medians improved emergency intelligence from 314.1 to 102.5 ms and executive dashboard from 339.1 to 165.3 ms. Five sequential warm samples per endpoint. Small local sample |
-| **Testing** | Integrated acceptance passed 746 tests across 80 files with zero failures/skips. Behavioral coverage includes API adapters, authorization/error boundaries, reservation integrity, UI interactions and Gemini output validation |
+| **Testing** | Local excellence acceptance passed 824 tests across 92 files with zero failures/skips. Retains all 746 protected tests and adds cache recovery/scope checks, atomic audit rollback, malformed API/provider validation and operator failure recovery |
 | **Accessibility** | Integrated Playwright/axe acceptance passed all 42 checks across 21 routes at 390 and 1440 px, including keyboard/focus, interactive overlays and overflow checks |
 | **Problem Statement Alignment** | All five requested capabilities connect shortage detection to safe replenishment, expiry rescue and transparent decision support |
 
-The integrated candidate measured **81.38% statements, 72.29% branches, 74.89% functions and 82.98% lines**. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. The complete isolated PostgreSQL run passed on its first attempt with server-exit diagnostics enabled. Authenticated local Gemini generation used `gemini-3.1-flash-lite` with no fallback and retained safety disclosures. Hosted performance evidence is historical. [Selective integration evidence](docs/SECOND_SUBMISSION_INTEGRATION.md) · [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [Prior submission verification](docs/SUBMISSION_VERIFICATION.md)
+The local excellence candidate measured **82.16% statements, 73.19% branches, 75.78% functions and 83.72% lines**. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. The complete isolated PostgreSQL run passed on its first attempt with server-exit diagnostics enabled. Three fresh local application generations used `gemini-3.1-flash-lite`, each with `cached=false`, no fallback and zero safety violations. An intervening provider timeout returned the safe fallback and later recovered. The local evidence report distinguishes current measurements from the deployed baseline. [Final excellence evidence](docs/FINAL_EXCELLENCE.md) · [Selective integration evidence](docs/SECOND_SUBMISSION_INTEGRATION.md) · [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [Prior submission verification](docs/SUBMISSION_VERIFICATION.md)
 
 `npm run backtest` reproduces chronological forecast holdouts over 84 synthetic series. Rolling-average 7-day horizon WMAPE measured 2.27% on this synthetic dataset. Real-world forecast accuracy remains unvalidated. `npm run test:a11y` checks a running, locally seeded application with privately supplied demo credentials. [Forecast backtesting](docs/FORECAST_BACKTESTING.md)
 
@@ -215,7 +217,7 @@ The integrated candidate measured **81.38% statements, 72.29% branches, 74.89% f
 - AI verification checks schema, grounded numbers, currency units, cited keys and selected safety patterns. It provides bounded safeguards with human review.
 - Throttles are per process. Multi-instance Vercel deployments and worker restarts have separate windows. Distributed abuse controls remain follow-up infrastructure work.
 - Accessibility evidence covers representative automated and keyboard checks. Comprehensive screen-reader and WCAG conformance testing remains outstanding.
-- Hosted release acceptance and evaluator credentials require the owner actions in the release handoff. Local integration acceptance includes fresh live Gemini generation. Owner approval is required before publishing this candidate or deploying.
+- Published baseline health, authentication and five capability screens passed hosted acceptance. Hosted Gemini remains on safe fallback for the observed timeout/citation failures. Local candidate verification includes fresh Gemini generation. Owner approval is required before publishing or deploying the candidate. Evaluator credentials remain owner-managed through a private channel.
 
 ## Submission provenance and documentation
 

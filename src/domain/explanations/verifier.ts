@@ -39,6 +39,7 @@ function collectAuthorizedNumbers(obj: unknown, allowed: Set<string>): void {
     if (/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(obj)) {
       for (const part of obj.match(/\d+(?:\.\d+)?/g) ?? []) {
         allowed.add(part);
+        allowed.add(String(Number(part)));
       }
     }
     for (const match of obj.matchAll(/\b\d+(?:\.\d+)?\b/g)) {
@@ -60,7 +61,7 @@ function hasPath(obj: unknown, path: string): boolean {
   const parts = path.split(".");
   let current: unknown = obj;
   for (const part of parts) {
-    if (current === null || typeof current !== "object" || !(part in current)) {
+    if (current === null || typeof current !== "object" || !Object.hasOwn(current, part)) {
       return false;
     }
     current = (current as Record<string, unknown>)[part];

@@ -17,6 +17,8 @@ import { requireScope } from "@/server/permissions/policy";
 import { ApiFailure } from "@/server/api/errors";
 import { redistributionDetail } from "./redistribution";
 import { batchDTO } from "./dto";
+import { readCachedExplanation } from "./explanation-cache";
+import { toJsonObject } from "@/server/db/json";
 import { getIntelligenceCalculation } from "./intelligence";
 import {
   dateOnly,
@@ -132,7 +134,7 @@ async function buildAuthoritativeRecommendationBundle(
       ? await tx.medicineBatch.findMany({
           where: {
             id: { in: allocations.map((b) => b.batchId) },
-            facilityId: primaryCandidate!.donorFacility.id,
+            facilityId: donorFacility?.id,
           },
           include: { facility: { select: { timezone: true } } },
         })
@@ -583,7 +585,10 @@ export async function generateDecisionExplanation(
 
   const authoritativeBundle = input.recommendationId
     ? await buildAuthoritativeRecommendationBundle(ctx, input.recommendationId)
-    : await buildAuthoritativeTransferBundle(ctx, input.transferId!);
+    : await buildAuthoritativeTransferBundle(
+        ctx,
+        uuidSchema.parse(input.transferId),
+      );
 
   // Double-check recipient scope for recommendations; transfers already verified donor|recipient above
   if (input.recommendationId) {
@@ -620,26 +625,23 @@ export async function generateDecisionExplanation(
     orderBy: { createdAt: "desc" },
   });
 
-  const existingFacts = existing?.facts as
-    | {
-        factBundleHash?: string;
-        visibilityScope?: string;
-        output?: ExplanationOutput;
-      }
-    | undefined;
-  if (
-    existing &&
-    existingFacts?.factBundleHash === expectedHash &&
-    existingFacts?.visibilityScope === scopeTag &&
-    existingFacts.output
-  ) {
+  const existingFacts = existing
+    ? readCachedExplanation(existing.facts, {
+        bundle: redactedBundle,
+        expectedHash,
+        scopeTag,
+        createdAt: existing.createdAt,
+        nowMs: Date.now(),
+      })
+    : null;
+  if (existing && existingFacts) {
     return {
       ...existingFacts.output,
       id: existing.id,
       explanationId: existing.id,
       cached: true,
       text: existing.text,
-      facts: (existing.facts as Record<string, unknown>) ?? {},
+      facts: existingFacts,
       createdAt: existing.createdAt.toISOString(),
     };
   }
@@ -669,36 +671,40 @@ export async function generateDecisionExplanation(
       )?.id ?? null)
     : null;
 
-  const saved = await ctx.db.decisionExplanation.create({
-    data: {
-      provider: result.explanation.modelId
-        ? `${result.explanation.provider}:${result.explanation.modelId}`
-        : result.explanation.provider,
-      text: `${result.explanation.headline}\n\n${result.explanation.summary}`,
-      facts: factsPayload as unknown as object,
-      recommendationId: persistedRecommendationId,
-      transferId: redactedBundle.transferId,
-    },
-  });
-
-  if (result.safetyFallbackTriggered) {
-    await ctx.db.auditEvent.create({
+  const saved = await ctx.db.$transaction(async (tx) => {
+    const saved = await tx.decisionExplanation.create({
       data: {
-        action: "EXPLANATION_SAFETY_FALLBACK",
-        entityType: "DecisionExplanation",
-        entityId: saved.id,
-        reason: `LLM explanation rejected by safety verifier: ${result.safetyViolations.join(", ")}`,
-        metadata: {
-          factBundleHash: expectedHash,
-          violations: [...result.safetyViolations],
-          explanationType: redactedBundle.explanationType,
-        },
-        requestId: ctx.requestId,
-        actorUserId: ctx.actor.id,
-        facilityId: redactedBundle.recipientFacility.id,
+        provider: result.explanation.modelId
+          ? `${result.explanation.provider}:${result.explanation.modelId}`
+          : result.explanation.provider,
+        text: `${result.explanation.headline}\n\n${result.explanation.summary}`,
+        facts: toJsonObject(factsPayload),
+        recommendationId: persistedRecommendationId,
+        transferId: redactedBundle.transferId,
       },
     });
-  }
+
+    if (result.safetyFallbackTriggered) {
+      await tx.auditEvent.create({
+        data: {
+          action: "EXPLANATION_SAFETY_FALLBACK",
+          entityType: "DecisionExplanation",
+          entityId: saved.id,
+          reason: `LLM explanation rejected by safety verifier: ${result.safetyViolations.join(", ")}`,
+          metadata: {
+            factBundleHash: expectedHash,
+            violations: [...result.safetyViolations],
+            explanationType: redactedBundle.explanationType,
+          },
+          requestId: ctx.requestId,
+          actorUserId: ctx.actor.id,
+          facilityId: redactedBundle.recipientFacility.id,
+        },
+      });
+    }
+
+    return saved;
+  });
 
   return {
     ...result.explanation,

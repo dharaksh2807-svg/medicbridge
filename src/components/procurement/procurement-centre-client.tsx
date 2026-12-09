@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFacilityLink } from "@/components/shared/use-facility-link";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -213,16 +214,7 @@ export function ProcurementCentreClient({
     [shellFacilityId],
   );
 
-  const withShellParams = React.useCallback(
-    (href: string) => {
-      if (!shellFacilityId) return href;
-      const [path, query] = href.split("?");
-      const qs = new URLSearchParams(query ?? "");
-      if (!qs.has("facilityId")) qs.set("facilityId", shellFacilityId);
-      return `${path}?${qs.toString()}`;
-    },
-    [shellFacilityId],
-  );
+  const withShellParams = useFacilityLink(shellFacilityId);
 
   React.useEffect(() => {
     if (initialRecommendationsPayload && initialPurchaseOrders) return;

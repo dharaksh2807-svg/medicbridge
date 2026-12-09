@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useDismissiblePopover } from "@/components/shared/use-dismissible-popover";
 import Link from "next/link";
 import {
   Building2,
@@ -43,8 +44,7 @@ export function UserProfileMenu({
   const { user, switchDemoRole, facilities } = useShell();
   const [open, setOpen] = React.useState(false);
 
-  const containerRef = React.useRef<HTMLDivElement>(null);
-  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const { containerRef, triggerRef } = useDismissiblePopover(open, setOpen);
 
   const primaryRole = user.roles[0] ?? "AUDITOR";
 
@@ -58,29 +58,7 @@ export function UserProfileMenu({
     return codes.length > 0 ? codes : ["Unassigned"];
   }, [user, facilities]);
 
-  React.useEffect(() => {
-    if (!open) return;
-    function handleOutsideClick(event: MouseEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
+
 
   return (
     <div ref={containerRef} className={cn("relative", className)}>

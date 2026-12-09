@@ -1,5 +1,7 @@
 # Second submission selective integration
 
+This integration was published as `c033ee395ab9b7531fabb3dc5276b686eeaea2c8` and deployed through native Git integration after owner approval. The remaining sections retain its pre-publication evidence. Current local candidate status is in [Final excellence](FINAL_EXCELLENCE.md).
+
 Task `FINAL-SELECTIVE-INTEGRATION` was completed locally on 9 December 2026 in `/Users/dharaksh/Projects/MediBridge-Submission`, branch `codex/final-selective-integration`. Publication, deployment and the second Hack2Skill attempt await owner approval. The resulting commit is available through the branch tip and Git history.
 
 ## Verified foundations and selection

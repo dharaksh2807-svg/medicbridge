@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHasMounted } from "@/components/shared/use-has-mounted";
 import {
   Bar,
   BarChart,
@@ -12,8 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { BarChart3, Table2 } from "lucide-react";
-import { Button } from "@/components/shared/button";
+import { ChartViewToggle } from "@/components/shared/chart-view-toggle";
 import {
   Card,
   CardAction,
@@ -30,49 +30,8 @@ import type {
   RecipientOperationalContext,
 } from "./types";
 
-const emptySubscribe = () => () => {};
 
-function useHasMounted(): boolean {
-  return React.useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
 
-function ChartViewToggle({
-  viewAsTable,
-  onToggle,
-  title,
-}: {
-  viewAsTable: boolean;
-  onToggle: () => void;
-  title: string;
-}) {
-  return (
-    <Button
-      variant="outline"
-      size="xs"
-      onClick={onToggle}
-      aria-pressed={viewAsTable}
-      aria-label={
-        viewAsTable ? `Show ${title} chart` : `View ${title} as data table`
-      }
-    >
-      {viewAsTable ? (
-        <>
-          <BarChart3 className="size-3.5" aria-hidden="true" />
-          <span>Chart</span>
-        </>
-      ) : (
-        <>
-          <Table2 className="size-3.5" aria-hidden="true" />
-          <span>Data Table</span>
-        </>
-      )}
-    </Button>
-  );
-}
 
 export interface RedistributionImpactChartsProps {
   recipientCode: string;
