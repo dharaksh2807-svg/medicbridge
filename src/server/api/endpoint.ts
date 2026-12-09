@@ -21,6 +21,7 @@ export function endpoint(
     facilityScoped?: boolean;
     allowQuery?: boolean;
     rateLimit?: boolean;
+    evaluatorReadOnlyPost?: boolean;
   } = {},
 ) {
   const {
@@ -35,6 +36,16 @@ export function endpoint(
     const requestId = randomUUID();
     try {
       const actor = await requirePrincipal();
+      if (
+        actor.isEvaluator &&
+        !["GET", "HEAD"].includes(request.method) &&
+        !(request.method === "POST" && options.evaluatorReadOnlyPost)
+      )
+        throw new ApiFailure(
+          403,
+          "FORBIDDEN",
+          "Evaluator demonstration is read-only.",
+        );
       const params: Record<string, string> = {};
       for (const [key, value] of Object.entries((await context?.params) ?? {}))
         params[key] = uuidSchema.parse(value);

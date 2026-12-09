@@ -170,23 +170,24 @@ export const explanationFactBundleSchema = z
       .strict(),
 
     // 6. Stockout prediction
+    // Null operational fields mean redacted for a donor-only transfer viewer.
     stockoutPrediction: z
       .object({
-        usableAvailableQuantity: z.number().int().nonnegative(),
-        confirmedInboundQuantity: z.number().int().nonnegative(),
-        openProposedQuantity: z.number().int().nonnegative().default(0),
+        usableAvailableQuantity: z.number().int().nonnegative().nullable(),
+        confirmedInboundQuantity: z.number().int().nonnegative().nullable(),
+        openProposedQuantity: z.number().int().nonnegative().nullable().default(0),
         averageDailyUsage: z.number().nonnegative().nullable(),
         forecastMethod: z
           .enum(["ROLLING_AVERAGE", "EXPONENTIAL_SMOOTHING"])
           .nullable(),
         daysOfSupply: z.number().nonnegative().nullable(),
-        isCurrentlyStockedOut: z.boolean(),
-        willStockoutWithinHorizon: z.boolean(),
+        isCurrentlyStockedOut: z.boolean().nullable(),
+        willStockoutWithinHorizon: z.boolean().nullable(),
         projectedStockoutAt: z.iso.datetime().nullable(),
         daysUntilStockout: z.number().nonnegative().nullable(),
         safetyStockQuantity: z.number().int().nonnegative().nullable(),
         safetyStockBreachAt: z.iso.datetime().nullable(),
-        horizonDays: z.number().int().positive(),
+        horizonDays: z.number().int().positive().nullable(),
         dataQuality: z.enum(["SUFFICIENT", "LIMITED", "INSUFFICIENT"]),
         uncertaintyLevel: z.enum(["LOW", "MEDIUM", "HIGH", "INSUFFICIENT_DATA"]),
         clinicalValidationStatus: z.literal("UNVALIDATED_PROTOTYPE_BASELINE"),
@@ -240,7 +241,7 @@ export const explanationFactBundleSchema = z
         daysUntilExpiry: z.number().int().nullable(),
         remainingShelfLifeAtArrivalDays: z.number().int().nullable(),
         minRemainingShelfLifePolicyDays: z.number().int().nonnegative().nullable(),
-        shelfLifePolicyMissing: z.boolean(),
+        shelfLifePolicyMissing: z.boolean().nullable(),
         potentiallyUnusedQuantity: z.number().nonnegative().nullable(),
         expiryExposureValueMinor: z.number().int().nonnegative().nullable(),
         expiryRiskLevel: z

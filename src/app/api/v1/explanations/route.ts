@@ -5,5 +5,5 @@ export const runtime = "nodejs";
 
 export const POST = endpoint(
   (ctx, { body }) => generateDecisionExplanation(ctx, body),
-  { rateLimit: true },
+  { rateLimit: true, evaluatorReadOnlyPost: true },
 );

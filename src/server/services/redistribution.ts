@@ -104,7 +104,7 @@ function displayDetails(result: DonorEvaluationResult, donor: IntelligenceCalcul
     maxUnitsPerTrip: profile?.maxUnitsPerTrip ?? 0, cappedByVehicleCapacity: result.cappedByVehicleCapacity,
     detourRatio: result.route.straightLineDistanceKm && result.route.roadDistanceKm ? result.route.roadDistanceKm / result.route.straightLineDistanceKm : null,
     routeNotes: `${result.route.source}. ETA estimated. Costs simulated or incomplete.`,
-    rejectionExplanations: result.rejections.map(r => r.message),
+    rejectionExplanations: result.rejections.map(r => scoped ? r.message : `Donor eligibility constraint: ${r.code}.`),
     rankFactorLabels: result.rankingFactors.map(f => ({ key: f.factor, label: f.factor, valueDisplay: f.rawValue === null ? "Unavailable" : `${f.rawValue} ${f.unit}`, weightDisplay: String(f.effectiveWeight) })),
     expiryRescueUnits,
   };
