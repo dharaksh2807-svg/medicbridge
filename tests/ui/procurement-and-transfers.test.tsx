@@ -857,6 +857,50 @@ describe("Procurement, Transfers, Redistribution, and Navigation UI interactions
     expect(
       screen.getByRole("button", { name: /Submit for Approval/i }),
     ).toBeTruthy();
+
+    cleanup();
+
+    const evaluatorRedactedRecord: RedistributionRecommendationRecord = {
+      ...recRecord,
+      operationsAvailable: false,
+      recommendation: {
+        ...recRecord.recommendation,
+        candidates: [
+          {
+            ...recRecord.recommendation.candidates[0],
+            batchAllocations: [],
+          },
+        ],
+      },
+      candidateDetails: {
+        [FAC_1.id]: {
+          ...recRecord.candidateDetails[FAC_1.id],
+          batchDetails: [],
+        },
+      },
+    };
+    render(
+      <RecommendationInspector
+        record={evaluatorRedactedRecord}
+        scope={{
+          userId: "eval-1",
+          roles: ["AUDITOR"],
+          facilityIds: [FAC_0.id],
+          isAdmin: false,
+          isEvaluator: true,
+          scenarioAsOf: AS_OF,
+        }}
+        variant="full"
+        withShellParams={WITH_SHELL_PARAMS}
+        onRecordUpdated={NOOP}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: /^Refresh$/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Open in Transfer Form/i })).toBeNull();
+    expect(screen.getAllByText(/Cross-facility batch IDs redacted/i).length).toBeGreaterThanOrEqual(1);
+    expect(
+      (screen.getByTestId("submit-for-approval-btn") as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it("renders navigation controls (AppSidebar, FacilitySelector, NotificationIndicator, UserProfileMenu) and triggers interactions", () => {

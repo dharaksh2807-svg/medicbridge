@@ -432,6 +432,11 @@ describe("Medicines Catalogue/Detail, Global Search, and What-If Simulator UI in
       expect(screen.getAllByText(/Amoxicillin/i).length).toBeGreaterThan(0);
     });
     expect(screen.queryByRole("button", { name: /^DEMO$/i })).toBeNull();
+    expect(
+      screen.getByRole("link", {
+        name: /Open facility batch inventory for Amoxicillin/i,
+      }),
+    ).toBeTruthy();
     cleanup();
 
     // Unmounted 404 must NOT silently show PREVIEW_MEDICINES by default

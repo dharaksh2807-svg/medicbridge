@@ -604,7 +604,7 @@ export function RedistributionCentreClient({
           {/* Left Column: Critical Recipient Queue */}
           <section
             aria-label="Critical recipient queue"
-            className="space-y-3 xl:col-span-5"
+            className="min-w-0 space-y-3 xl:col-span-5"
             data-testid="critical-recipient-queue"
           >
             <Card>
@@ -772,7 +772,7 @@ export function RedistributionCentreClient({
           {/* Right Column: Active Recommendation Inspector */}
           <section
             aria-label="Active recommendation inspector"
-            className="xl:col-span-7"
+            className="min-w-0 xl:col-span-7"
           >
             {activeRecord ? (
               <RecommendationInspector

@@ -127,7 +127,7 @@ export function CandidateComparisonTable({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <Card>
         <CardHeader className="flex-wrap">
           <div>

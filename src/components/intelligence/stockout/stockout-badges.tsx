@@ -135,6 +135,7 @@ export function DaysOfCoverMeter({
           Unknown
         </span>
         <div
+          role="img"
           className="h-1.5 w-20 overflow-hidden rounded-full border border-dashed border-[#CBD5E1] bg-[#F8FAFC]"
           aria-label="Days of stock remaining unknown due to insufficient data"
         />

@@ -411,7 +411,7 @@ function emergencyItem(c: IntelligenceCalculation): EmergencyAlertItem {
       headline: "Review calculated operational risk",
       detail:
         "Verify inventory and demand before action. Donor eligibility, arrival need and transport feasibility are unavailable in this intelligence response.",
-      primaryHref: `/intelligence/stockout?facilityId=${c.facility.id}&medicineId=${c.medicine.id}`,
+      primaryHref: `/intelligence/stockouts?facilityId=${c.facility.id}&medicineId=${c.medicine.id}`,
       primaryLabel: "Review forecast",
     },
     donorCandidates: [],

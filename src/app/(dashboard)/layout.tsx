@@ -124,22 +124,24 @@ export default async function DashboardLayout({
         initialNotifications={[]}
         initialBadges={{}}
         initialSearchItems={initialSearchItems}
+        topBanner={
+          actor.isEvaluator ? (
+            <aside
+              aria-label="Evaluator access"
+              className="border-b bg-blue-50 px-6 py-3 text-sm text-blue-900"
+            >
+              Read-only synthetic evaluator mode.{" "}
+              <Link className="underline" href="/evaluator">
+                Five-capability walkthrough
+              </Link>
+              {" · "}
+              <Link className="underline" href="/evaluator/simulator">
+                Stateless simulator example
+              </Link>
+            </aside>
+          ) : undefined
+        }
       >
-        {actor.isEvaluator && (
-          <aside
-            aria-label="Evaluator access"
-            className="border-b bg-blue-50 px-6 py-3 text-sm text-blue-900"
-          >
-            Read-only synthetic evaluator mode.{" "}
-            <Link className="underline" href="/evaluator">
-              Five-capability walkthrough
-            </Link>
-            {" · "}
-            <Link className="underline" href="/evaluator/simulator">
-              Stateless simulator example
-            </Link>
-          </aside>
-        )}
         {children}
       </AuthenticatedDashboardShell>
     </React.Suspense>

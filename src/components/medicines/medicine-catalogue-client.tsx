@@ -509,6 +509,7 @@ export function MedicineCatalogueClient({
           <Button variant="ghost" size="xs" asChild>
             <Link
               href={withShellParams(`/inventory?medicineId=${row.id}`)}
+              aria-label={`Open facility batch inventory for ${row.displayName}`}
               title="Open facility batch inventory for this medicine"
             >
               <Boxes className="size-3.5" aria-hidden="true" />

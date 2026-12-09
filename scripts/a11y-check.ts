@@ -402,10 +402,97 @@ async function main() {
           impact: v.impact,
           help: v.help,
           count: v.nodes.length,
+          nodes: v.nodes.slice(0, 5).map((n) => ({
+            target: n.target,
+            failureSummary: n.failureSummary,
+            html: n.html.slice(0, 150),
+          })),
         })),
       });
     }
     await page.keyboard.press("Escape");
+  }
+
+  // Desktop 1440px collapsed sidebar & operational modal dialog focus check
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE_URL}/inventory`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
+  const collapseBtn = page.getByRole("button", { name: /collapse sidebar/i }).first();
+  if (await collapseBtn.count()) {
+    await collapseBtn.click();
+    await page.waitForTimeout(150);
+    const expandAfterCollapse = page.getByRole("button", { name: /expand sidebar/i }).first();
+    if (!(await expandAfterCollapse.isVisible())) {
+      interactiveIssues.push({
+        state: "desktop-collapsed-sidebar",
+        error: "Sidebar did not switch to collapsed state at 1440px",
+      });
+    }
+    const axeCollapsed = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    if (axeCollapsed.violations.length) {
+      interactiveIssues.push({
+        state: "desktop-collapsed-sidebar",
+        violations: axeCollapsed.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          help: v.help,
+          count: v.nodes.length,
+          nodes: v.nodes.slice(0, 5).map((n) => ({
+            target: n.target,
+            failureSummary: n.failureSummary,
+            html: n.html.slice(0, 150),
+          })),
+        })),
+      });
+    }
+    if (await expandAfterCollapse.isVisible()) {
+      await expandAfterCollapse.click();
+      await page.waitForTimeout(150);
+    }
+  }
+
+  const receiptBtn = page.getByRole("button", { name: /record receipt/i }).first();
+  if (await receiptBtn.count()) {
+    await receiptBtn.focus();
+    await receiptBtn.click();
+    await page.waitForTimeout(200);
+    const dialogState = await page.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      return {
+        open: Boolean(dialog),
+        focusInside: Boolean(dialog && dialog.contains(document.activeElement)),
+      };
+    });
+    if (!dialogState.open || !dialogState.focusInside) {
+      interactiveIssues.push({
+        state: "inventory-modal-focus",
+        error: `Expected focus inside dialog, got ${JSON.stringify(dialogState)}`,
+      });
+    }
+    const axeModal = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    if (axeModal.violations.length) {
+      interactiveIssues.push({
+        state: "inventory-event-modal",
+        violations: axeModal.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          help: v.help,
+          count: v.nodes.length,
+        })),
+      });
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    const closedCheck = await page.evaluate(() => ({
+      open: Boolean(document.querySelector('[role="dialog"]')),
+      returnedToTrigger: document.activeElement?.textContent?.includes("Record Receipt") ?? false,
+    }));
+    if (closedCheck.open || !closedCheck.returnedToTrigger) {
+      interactiveIssues.push({
+        state: "inventory-modal-escape",
+        error: `Expected dialog close & focus return to Record Receipt, got ${JSON.stringify(closedCheck)}`,
+      });
+    }
   }
 
   await browser.close();

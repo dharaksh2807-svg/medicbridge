@@ -771,7 +771,7 @@ export function InventoryHubClient({
               </Link>
             </div>
             {r.medicine ? (
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 {r.medicine.strength} · {r.medicine.dosageForm}
                 {r.medicine.dosageForm.trim().toLowerCase() !==
                 r.medicine.unitOfMeasure.trim().toLowerCase()
@@ -865,7 +865,7 @@ export function InventoryHubClient({
               <Truck className="size-3" aria-hidden="true" />
               {r.inTransitInboundQuantity}
             </span>
-            <span className="text-[10px] text-[#64748B]">Projected inbound</span>
+            <span className="text-[10px] text-[#475569]">Projected inbound</span>
           </div>
         ),
       },
@@ -926,7 +926,7 @@ export function InventoryHubClient({
               {b.medicine?.genericName ?? b.medicineId}
             </Link>
             {b.medicine ? (
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 {b.medicine.canonicalCode} · {b.medicine.strength}{" "}
                 {b.medicine.dosageForm}
               </p>

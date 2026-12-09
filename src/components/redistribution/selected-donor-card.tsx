@@ -221,25 +221,32 @@ export function SelectedDonorCard({
                   />
                 </div>
                 <div className="mt-2 space-y-1.5">
-                  {(selectedDetails?.batchDetails ?? []).map((b) => (
-                    <div
-                      key={b.batchId}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#F8FAFC] px-2 py-1.5 text-[11px]"
-                    >
-                      <div>
-                        <span className="mb-mono font-semibold text-[#1E40AF]">
-                          {b.batchNumber}
-                        </span>
-                        <span className="ml-2 text-[#475569]">
-                          Exp {b.expiryDate} (
-                          {b.remainingShelfLifeDaysAtArrival ?? "?"}d)
+                  {(selectedDetails?.batchDetails ?? []).length > 0 ? (
+                    (selectedDetails?.batchDetails ?? []).map((b) => (
+                      <div
+                        key={b.batchId}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#F8FAFC] px-2 py-1.5 text-[11px]"
+                      >
+                        <div>
+                          <span className="mb-mono font-semibold text-[#1E40AF]">
+                            {b.batchNumber}
+                          </span>
+                          <span className="ml-2 text-[#475569]">
+                            Exp {b.expiryDate} (
+                            {b.remainingShelfLifeDaysAtArrival ?? "?"}d)
+                          </span>
+                        </div>
+                        <span className="mb-tabular font-semibold text-[#0F172A]">
+                          {b.quantity} {medicine.unitOfMeasure}
                         </span>
                       </div>
-                      <span className="mb-tabular font-semibold text-[#0F172A]">
-                        {b.quantity} {medicine.unitOfMeasure}
-                      </span>
-                    </div>
-                  ))}
+                    ))
+                  ) : selectedCandidate.feasible &&
+                    selectedCandidate.transferableQuantity > 0 ? (
+                    <p className="text-[11px] text-[#475569]">
+                      Cross-facility batch IDs redacted
+                    </p>
+                  ) : null}
                   {selectedDetails?.donorPostTransferUsable !== undefined ? (
                     <p className="text-[11px] text-[#64748B]">
                       Donor usable {selectedDetails.donorUsableQuantity} →

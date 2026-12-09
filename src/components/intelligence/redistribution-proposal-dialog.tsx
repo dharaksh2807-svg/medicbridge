@@ -525,11 +525,13 @@ export function RedistributionProposalDialog({
                   Redistribution Centre
                 </Link>
               </Button>
-              <Button variant="outline" size="sm" asChild>
-                <Link href={fullTransferHref}>
-                  Full Transfer Form
-                </Link>
-              </Button>
+              {canPropose ? (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={fullTransferHref}>
+                    Full Transfer Form
+                  </Link>
+                </Button>
+              ) : null}
             </div>
 
             <div className="flex items-center gap-2">

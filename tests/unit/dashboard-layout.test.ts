@@ -112,4 +112,32 @@ describe("dashboard shell server layout", () => {
       }),
     );
   });
+
+  it("passes evaluator access notice through topBanner outside main children", async () => {
+    mocks.principal.mockResolvedValue({
+      id: "eval-1",
+      roles: ["AUDITOR"],
+      facilityIds: ["fac-a"],
+      isEvaluator: true,
+    });
+    mocks.userFindUnique.mockResolvedValue({
+      name: "Read-only synthetic evaluator",
+      email: "evaluator@demo.medibridge.invalid",
+    });
+    mocks.facilityFindMany.mockResolvedValue([]);
+
+    renderToStaticMarkup(await DashboardLayout({ children: "child" }));
+
+    const shellCall = mocks.shellProps.mock.calls[0][0] as {
+      topBanner?: unknown;
+      children?: unknown;
+    };
+    expect(shellCall.children).toBe("child");
+    const bannerHtml = renderToStaticMarkup(
+      shellCall.topBanner as React.ReactElement,
+    );
+    expect(bannerHtml).toContain('aria-label="Evaluator access"');
+    expect(bannerHtml).toContain('href="/evaluator"');
+    expect(bannerHtml).toContain('href="/evaluator/simulator"');
+  });
 });

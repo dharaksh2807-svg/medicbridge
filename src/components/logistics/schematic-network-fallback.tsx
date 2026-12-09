@@ -223,7 +223,7 @@ export function SchematicNetworkFallback({
       <div className="relative flex-1">
         <svg
           viewBox="0 0 800 480"
-          role="img"
+          role="group"
           aria-label="Schematic healthcare facility logistics network grid"
           className="h-full min-h-[460px] w-full select-none"
         >
@@ -411,87 +411,100 @@ export function SchematicNetworkFallback({
                   <g
                     key={node.facility.id}
                     transform={`translate(${pt.x}, ${pt.y})`}
-                    className="cursor-pointer"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${node.facility.code} ${node.facility.name}`}
-                    onClick={() => onSelectFacility(node.facility.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectFacility(node.facility.id);
-                      }
-                    }}
                   >
-                    {isSelected ? (
-                      <circle
-                        r={20}
-                        fill="none"
-                        stroke="#2563EB"
-                        strokeWidth={2.5}
-                        strokeDasharray="4 3"
-                      />
-                    ) : null}
-
-                    {node.markerShape === "depot" ? (
-                      <polygon
-                        points="0,-13 13,0 0,13 -13,0"
-                        fill={palette.fill}
-                        stroke={palette.stroke}
-                        strokeWidth={2.2}
-                      />
-                    ) : node.markerShape === "clinic" ? (
+                    <g
+                      className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${node.facility.code} ${node.facility.name}`}
+                      onClick={() => onSelectFacility(node.facility.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSelectFacility(node.facility.id);
+                        }
+                      }}
+                    >
                       <rect
-                        x={-11}
-                        y={-11}
-                        width={22}
-                        height={22}
-                        rx={5}
-                        fill={palette.fill}
-                        stroke={palette.stroke}
-                        strokeWidth={2.2}
+                        x={-26}
+                        y={-16}
+                        width={52}
+                        height={50}
+                        rx={6}
+                        fill="transparent"
                       />
-                    ) : node.markerShape === "care_centre" ? (
-                      <polygon
-                        points="0,-12 11,-6 11,6 0,12 -11,6 -11,-6"
-                        fill={palette.fill}
-                        stroke={palette.stroke}
-                        strokeWidth={2.2}
-                      />
-                    ) : (
-                      <circle
-                        r={12}
-                        fill={palette.fill}
-                        stroke={palette.stroke}
-                        strokeWidth={2.2}
-                      />
-                    )}
+                      {isSelected ? (
+                        <circle
+                          r={20}
+                          fill="none"
+                          stroke="#2563EB"
+                          strokeWidth={2.5}
+                          strokeDasharray="4 3"
+                        />
+                      ) : null}
 
-                    <text
-                      y={4}
-                      textAnchor="middle"
-                      fill={palette.text}
-                      className="text-[9px] font-bold"
-                    >
-                      {node.facility.code.replace("DEMO-", "")}
-                    </text>
+                      {node.markerShape === "depot" ? (
+                        <polygon
+                          points="0,-13 13,0 0,13 -13,0"
+                          fill={palette.fill}
+                          stroke={palette.stroke}
+                          strokeWidth={2.2}
+                        />
+                      ) : node.markerShape === "clinic" ? (
+                        <rect
+                          x={-11}
+                          y={-11}
+                          width={22}
+                          height={22}
+                          rx={5}
+                          fill={palette.fill}
+                          stroke={palette.stroke}
+                          strokeWidth={2.2}
+                        />
+                      ) : node.markerShape === "care_centre" ? (
+                        <polygon
+                          points="0,-12 11,-6 11,6 0,12 -11,6 -11,-6"
+                          fill={palette.fill}
+                          stroke={palette.stroke}
+                          strokeWidth={2.2}
+                        />
+                      ) : (
+                        <circle
+                          r={12}
+                          fill={palette.fill}
+                          stroke={palette.stroke}
+                          strokeWidth={2.2}
+                        />
+                      )}
+                    </g>
 
-                    <rect
-                      x={-26}
-                      y={16}
-                      width={52}
-                      height={16}
-                      rx={4}
-                      fill="#FFFFFF"
-                      stroke="#CBD5E1"
-                    />
-                    <text
-                      y={27}
-                      textAnchor="middle"
-                      className="fill-[#0F172A] text-[9px] font-semibold"
-                    >
-                      {node.facility.code}
-                    </text>
+                    <g pointerEvents="none" aria-hidden="true">
+                      <text
+                        y={4}
+                        textAnchor="middle"
+                        fill={palette.text}
+                        className="text-[9px] font-bold"
+                      >
+                        {node.facility.code.replace("DEMO-", "")}
+                      </text>
+
+                      <rect
+                        x={-26}
+                        y={16}
+                        width={52}
+                        height={16}
+                        rx={4}
+                        fill="#FFFFFF"
+                        stroke="#CBD5E1"
+                      />
+                      <text
+                        y={27}
+                        textAnchor="middle"
+                        className="fill-[#0F172A] text-[9px] font-semibold"
+                      >
+                        {node.facility.code}
+                      </text>
+                    </g>
                   </g>
                 );
               })}

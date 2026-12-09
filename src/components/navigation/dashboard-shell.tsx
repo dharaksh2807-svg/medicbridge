@@ -9,11 +9,13 @@ import { ShellProvider, type ShellProviderProps } from "./shell-context";
 export interface DashboardShellProps
   extends Omit<ShellProviderProps, "children"> {
   children: React.ReactNode;
+  topBanner?: React.ReactNode;
   onSignOut?: () => void;
 }
 
 export function DashboardShell({
   children,
+  topBanner,
   onSignOut,
   ...providerProps
 }: DashboardShellProps) {
@@ -32,6 +34,7 @@ export function DashboardShell({
 
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader onSignOut={onSignOut} />
+          {topBanner}
           <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
             {children}
           </main>

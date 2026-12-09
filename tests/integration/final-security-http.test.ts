@@ -168,13 +168,16 @@ describe.skipIf(!baseUrl || !db)(
       const simulator = await (await request("/evaluator/simulator")).text();
       expect(simulator).toContain("STATELESS SYNTHETIC SIMULATION");
       const facilities = await data(request, "/api/v1/facilities?pageSize=100");
-      const allowed = facilities.find(
-        (f: { code: string }) => f.code === "DEMO-A",
-      );
-      const restricted = facilities.find(
-        (f: { code: string }) =>
-          !["DEMO-A", "DEMO-B", "DEMO-C"].includes(f.code),
-      );
+      const allowed =
+        facilities.find((f: { code: string }) => f.code === "DEMO-A") ??
+        (await db!.facility.findUniqueOrThrow({ where: { code: "DEMO-A" } }));
+      const restricted =
+        facilities.find(
+          (f: { code: string }) =>
+            f.code.startsWith("DEMO-") &&
+            !["DEMO-A", "DEMO-B", "DEMO-C"].includes(f.code),
+        ) ??
+        (await db!.facility.findUniqueOrThrow({ where: { code: "DEMO-D" } }));
       expect(restricted).toBeTruthy();
       for (const facility of facilities.filter((f: { code: string }) =>
         ["DEMO-A", "DEMO-B", "DEMO-C"].includes(f.code),
@@ -284,11 +287,30 @@ describe.skipIf(!baseUrl || !db)(
       const facility = await db!.facility.findUniqueOrThrow({
         where: { code: "DEMO-A" },
       });
-      const medicine = await db!.medicine.findUniqueOrThrow({
-        where: { canonicalCode: "DEMO-X" },
+      const medicine = await data(admin, "/api/v1/medicines", {
+        canonicalCode: `SEC-PO-${randomUUID().slice(0, 8)}`,
+        genericName: `Security PO Medicine ${randomUUID().slice(0, 8)}`,
+        displayName: "Security Isolated PO Medicine",
+        strength: "500mg",
+        dosageForm: "TABLET",
+        unitOfMeasure: "TABLET",
+        category: "ANTIBIOTIC",
+        criticality: "NORMAL",
+        ...operation(),
       });
-      const offer = await db!.supplierMedicine.findFirstOrThrow({
-        where: { medicineId: medicine.id, supplier: { status: "ACTIVE" } },
+      const supplier = await db!.supplier.findFirstOrThrow({
+        where: { status: "ACTIVE" },
+      });
+      const offer = await db!.supplierMedicine.create({
+        data: {
+          supplierId: supplier.id,
+          medicineId: medicine.id,
+          unitCostMinor: 1200,
+          currency: "INR",
+          packSize: 10,
+          minimumOrderQuantity: 10,
+          leadTimeDays: 5,
+        },
       });
       const quantity =
         Math.ceil(
@@ -404,12 +426,21 @@ describe.skipIf(!baseUrl || !db)(
     });
 
     it("quarantines, releases and adjusts stock with exact ledger deltas and idempotent retries", async () => {
+      const admin = await ordinary("platform_admin");
       const inventory = await ordinary("inventory_officer");
       const facility = await db!.facility.findUniqueOrThrow({
         where: { code: "DEMO-A" },
       });
-      const medicine = await db!.medicine.findUniqueOrThrow({
-        where: { canonicalCode: "DEMO-X" },
+      const medicine = await data(admin, "/api/v1/medicines", {
+        canonicalCode: `SEC-INV-${randomUUID().slice(0, 8)}`,
+        genericName: `Security Inventory Medicine ${randomUUID().slice(0, 8)}`,
+        displayName: "Security Isolated Inventory Medicine",
+        strength: "250mg",
+        dosageForm: "CAPSULE",
+        unitOfMeasure: "CAPSULE",
+        category: "ANTIBIOTIC",
+        criticality: "NORMAL",
+        ...operation(),
       });
       const batch = await data(inventory, "/api/v1/inventory/receipts", {
         facilityId: facility.id,
@@ -548,12 +579,25 @@ describe.skipIf(!baseUrl || !db)(
       const user = await db!.user.findUniqueOrThrow({
         where: { email: "auditor@demo.medibridge.invalid" },
       });
+      const isolatedMedicine = await db!.medicine.create({
+        data: {
+          canonicalCode: `SEC-EXPL-${randomUUID().slice(0, 8)}`,
+          genericName: `Security Explanation Medicine ${randomUUID().slice(0, 8)}`,
+          displayName: "Security Isolated Explanation Medicine",
+          strength: "100mg",
+          dosageForm: "TABLET",
+          unitOfMeasure: "TABLET",
+          category: "TEST",
+          configuredCriticality: "NORMAL",
+          storageRequirements: ["AMBIENT"],
+        },
+      });
       const transfer = await db!.transfer.create({
         data: {
           code: `SECURITY-EXPL-${randomUUID()}`,
           donorFacilityId: recipient.id,
           recipientFacilityId: donor.id,
-          medicineId: medicine.id,
+          medicineId: isolatedMedicine.id,
           proposedQuantity: 1,
           requestedById: user.id,
           priority: "LOW",

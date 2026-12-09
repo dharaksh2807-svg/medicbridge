@@ -136,6 +136,11 @@ describe("P2 accessibility — collapsed sidebar labels, dialog focus trap, Esca
     });
     expect(dashboardLinks.length).toBeGreaterThanOrEqual(1);
 
+    const brandLinks = screen.getAllByRole("link", {
+      name: /MediBridge Operational Command/i,
+    });
+    expect(brandLinks.length).toBeGreaterThanOrEqual(1);
+
     const transfersLinks = screen.getAllByRole("link", {
       name: /Transfers & Tracking/i,
     });

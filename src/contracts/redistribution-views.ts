@@ -20,6 +20,7 @@ export interface RedistributionActorScope {
   roles: CanonicalRoleCode[];
   facilityIds: string[];
   isAdmin: boolean;
+  isEvaluator?: boolean;
   scenarioAsOf: string;
 }
 

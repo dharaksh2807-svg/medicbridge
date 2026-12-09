@@ -94,6 +94,7 @@ export default async function RedistributionDetailPage({
           roles: actor.roles,
           facilityIds: actor.facilityIds,
           isAdmin,
+          ...(actor.isEvaluator ? { isEvaluator: true } : {}),
           scenarioAsOf,
         }}
         facilities={facilities}

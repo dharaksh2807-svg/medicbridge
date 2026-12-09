@@ -30,14 +30,22 @@ export default async function EvaluatorSimulator() {
         change.
       </p>
       <h2 className="text-xl font-semibold">Before and after</h2>
-      <pre className="overflow-auto rounded border bg-slate-50 p-4 text-sm">
+      <pre
+        tabIndex={0}
+        aria-label="Before and after simulation comparison JSON"
+        className="overflow-auto rounded border bg-slate-50 p-4 text-sm"
+      >
         {JSON.stringify(result.comparison, null, 2)}
       </pre>
       <details>
         <summary className="cursor-pointer underline">
           Inspect result metadata and assumptions
         </summary>
-        <pre className="overflow-auto p-4 text-sm">
+        <pre
+          tabIndex={0}
+          aria-label="Simulation metadata, assumptions, and applied mutations JSON"
+          className="overflow-auto p-4 text-sm"
+        >
           {JSON.stringify(
             {
               metadata: result.metadata,

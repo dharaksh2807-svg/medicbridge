@@ -39,10 +39,12 @@ function isItemActive(pathname: string, item: NavItemConfig): boolean {
 
 function SidebarNavContent({
   collapsed,
+  navLabel = "Primary operational navigation",
   onNavigate,
   onToggleCollapseOverride,
 }: {
   collapsed: boolean;
+  navLabel?: string;
   onNavigate?: () => void;
   onToggleCollapseOverride?: () => void;
 }) {
@@ -90,13 +92,15 @@ function SidebarNavContent({
                 Synthetic Data Mode
               </span>
             </span>
-          ) : null}
+          ) : (
+            <span className="sr-only">MediBridge Operational Command</span>
+          )}
         </Link>
       </div>
 
       {/* Navigation Groups */}
       <nav
-        aria-label="Primary operational navigation"
+        aria-label={navLabel}
         className="mb-navy-scroll flex-1 space-y-3 overflow-y-auto px-2.5 py-2.5"
       >
         {NAV_GROUPS.map((group) => {
@@ -330,6 +334,7 @@ export function AppSidebar() {
       {/* LG Compact Desktop Rail (1024px–1279px): 68px rail, expandable to 256px overlay */}
       <aside
         aria-label="Compact desktop navigation rail"
+        aria-hidden={compactOverlayOpen || undefined}
         className="hidden shrink-0 border-r border-[#1E293B] bg-[#0F172A] lg:sticky lg:top-0 lg:block lg:h-screen lg:w-[68px] xl:hidden"
       >
         <SidebarNavContent
@@ -365,6 +370,7 @@ export function AppSidebar() {
             </button>
             <SidebarNavContent
               collapsed={false}
+              navLabel="Expanded operational navigation"
               onNavigate={() => setCompactOverlayOpen(false)}
               onToggleCollapseOverride={() => setCompactOverlayOpen(false)}
             />
@@ -399,6 +405,7 @@ export function AppSidebar() {
             </button>
             <SidebarNavContent
               collapsed={false}
+              navLabel="Mobile operational navigation"
               onNavigate={() => setMobileNavOpen(false)}
             />
           </div>

@@ -384,7 +384,7 @@ export function RecommendationInspector({
   );
 
   return (
-    <div className="space-y-5" data-testid="recommendation-inspector">
+    <div className="min-w-0 space-y-5" data-testid="recommendation-inspector">
       {/* Header Summary Card */}
       <Card>
         <CardHeader className="flex-wrap gap-3">
@@ -427,16 +427,18 @@ export function RecommendationInspector({
           </div>
 
           <CardAction className="flex-wrap">
-            <Button
-              variant="outline"
-              size="sm"
-              loading={refreshing}
-              loadingText="Refreshing..."
-              onClick={handleRefreshRecommendation}
-            >
-              <RefreshCw className="size-3.5" aria-hidden="true" />
-              Refresh
-            </Button>
+            {!scope.isEvaluator ? (
+              <Button
+                variant="outline"
+                size="sm"
+                loading={refreshing}
+                loadingText="Refreshing..."
+                onClick={handleRefreshRecommendation}
+              >
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                Refresh
+              </Button>
+            ) : null}
 
             {variant === "split" ? (
               <Button variant="navy" size="sm" asChild>
@@ -448,13 +450,13 @@ export function RecommendationInspector({
                   <ExternalLink className="size-3.5" aria-hidden="true" />
                 </Link>
               </Button>
-            ) : (
+            ) : hasActorScopeAuthority && !scope.isEvaluator ? (
               <Button variant="outline" size="sm" asChild>
                 <Link href={transferFormHref} prefetch={false}>
                   Open in Transfer Form
                 </Link>
               </Button>
-            )}
+            ) : null}
           </CardAction>
         </CardHeader>
 
