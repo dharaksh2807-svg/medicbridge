@@ -85,6 +85,24 @@ function formatNumberOrDash(value: number | null | undefined, decimals = 1): str
   return Number.isInteger(value) ? String(value) : value.toFixed(decimals);
 }
 
+const LEGACY_METRIC_LABELS: Record<string, string> = {
+  urgencyTier: "Urgency Tier",
+  simulatedOnly: "Simulated Only",
+  syntheticLabel: "Dataset Provenance",
+  surgeDaysOfSupply: "Surge Days of Supply",
+  whatIfDaysOfSupply: "What-If Days of Supply",
+  baselineDaysOfSupply: "Baseline Days of Supply",
+  operationalInventoryMutated: "Operational Inventory Mutated",
+};
+
+function formatLegacyMetricKey(key: string): string {
+  if (LEGACY_METRIC_LABELS[key]) return LEGACY_METRIC_LABELS[key];
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function riskTone(tier: string): "critical" | "warning" | "caution" | "healthy" | "neutral" {
   switch (tier) {
     case "CRITICAL":
@@ -732,8 +750,12 @@ export function SimulatorClient({
                     key={k}
                     className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs"
                   >
-                    <p className="mb-mono text-[10px] text-[#64748B]">{k}</p>
-                    <p className="mt-0.5 font-semibold text-[#0F172A]">{v}</p>
+                    <p className="text-[11px] font-medium text-[#475569]">
+                      {formatLegacyMetricKey(k)}
+                    </p>
+                    <p className="mb-tabular mt-0.5 font-semibold text-[#0F172A]">
+                      {v}
+                    </p>
                   </div>
                 ))}
               </div>

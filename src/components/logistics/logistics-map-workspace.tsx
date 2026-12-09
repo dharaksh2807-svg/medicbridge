@@ -850,7 +850,12 @@ export function LogisticsMapWorkspace({
           {/* Map Canvas Column */}
           <div className="relative flex-1 p-3 sm:p-4">
             {/* Top-Left Collapsible Layer & Filter Panel */}
-            <div className="pointer-events-auto absolute top-4 left-4 z-[450] flex max-h-[68%] w-[228px] max-w-[calc(100%-2rem)] flex-col overflow-y-auto rounded-lg border border-[#E2E8F0] bg-white/95 shadow-sm backdrop-blur-sm sm:top-6 sm:left-6 sm:w-[260px]">
+            <div
+              className={cn(
+                "pointer-events-auto absolute left-4 z-[450] flex max-h-[58%] w-[228px] max-w-[calc(100%-2rem)] flex-col overflow-y-auto rounded-lg border border-[#E2E8F0] bg-white/95 shadow-sm backdrop-blur-sm sm:left-6 sm:w-[260px]",
+                tileFallbackActive ? "top-14 sm:top-16" : "top-4 sm:top-6",
+              )}
+            >
               <div className="flex items-center justify-between border-b border-[#E2E8F0] px-3 py-2">
                 <button
                   type="button"
@@ -1072,7 +1077,12 @@ export function LogisticsMapWorkspace({
             </div>
 
             {/* Bottom-Left Floating Map Legend */}
-            <div className="pointer-events-auto absolute bottom-4 left-4 z-[450] max-w-[calc(100%-2rem)] rounded-lg border border-[#E2E8F0] bg-white/95 shadow-sm backdrop-blur-sm sm:bottom-6 sm:left-6 sm:max-w-[320px]">
+            <div
+              className={cn(
+                "pointer-events-auto absolute left-4 z-[450] max-w-[calc(100%-2rem)] rounded-lg border border-[#E2E8F0] bg-white/95 shadow-sm backdrop-blur-sm sm:left-6 sm:max-w-[320px]",
+                tileFallbackActive ? "bottom-16 sm:bottom-16" : "bottom-4 sm:bottom-6",
+              )}
+            >
               <button
                 type="button"
                 onClick={() => setLegendOpen((o) => !o)}

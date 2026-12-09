@@ -141,7 +141,7 @@ export function buildFacilityMarkerHtml(params: {
     <div class="mb-leaflet-facility-pin" style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);cursor:pointer;">
       ${
         tagText
-          ? `<span style="margin-bottom:3px;padding:1px 6px;border-radius:9999px;background:${palette.border};color:#FFFFFF;font-size:9px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;">${escapeHtml(tagText)}</span>`
+          ? `<span style="margin-bottom:3px;padding:1px 6px;border-radius:9999px;background:${palette.text};color:#FFFFFF;font-size:9px;font-weight:700;letter-spacing:0.04em;white-space:nowrap;">${escapeHtml(tagText)}</span>`
           : ""
       }
       <div style="width:32px;height:32px;border-radius:${node.markerShape === "hospital" ? "9999px" : "8px"};background:${palette.bg};border:2.5px solid ${palette.border};display:flex;align-items:center;justify-content:center;${ringStyle}">
@@ -636,6 +636,7 @@ export function InteractiveLeafletMap({
       .catch((err) => {
         if (cancelled) return;
         setLoadStatus("fallback");
+        onTileFallbackRef.current?.(true);
         setLoadErrorMsg(
           err instanceof Error
             ? err.message

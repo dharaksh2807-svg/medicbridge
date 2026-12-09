@@ -2,15 +2,17 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
+
 export function EvaluatorEntry() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
-    <div>
+    <div className="space-y-2.5">
       <button
         type="button"
-        className="rounded bg-blue-800 px-5 py-3 font-semibold text-white disabled:opacity-60"
+        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#1E40AF] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -34,10 +36,19 @@ export function EvaluatorEntry() {
           }
         }}
       >
-        {busy ? "Opening demonstration…" : "Enter read-only synthetic demo"}
+        {busy ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <ShieldCheck className="size-4" aria-hidden="true" />
+        )}
+        <span>{busy ? "Opening demonstration…" : "Enter read-only synthetic demo"}</span>
+        {!busy ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
       </button>
       {error && (
-        <p role="alert" className="mt-3 text-red-800">
+        <p
+          role="alert"
+          className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#991B1B]"
+        >
           {error}
         </p>
       )}

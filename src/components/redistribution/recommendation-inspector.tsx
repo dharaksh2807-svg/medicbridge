@@ -96,6 +96,7 @@ export function RecommendationInspector({
 
   const [refreshing, setRefreshing] = React.useState(false);
   const [refreshNotice, setRefreshNotice] = React.useState<string | null>(null);
+  const [showAllReasonCodes, setShowAllReasonCodes] = React.useState(false);
 
 
   const [submitting, setSubmitting] = React.useState(false);
@@ -502,9 +503,23 @@ export function RecommendationInspector({
             <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
               Reason Codes:
             </span>
-            {recommendation.reasonCodes.map((code) => (
+            {(showAllReasonCodes
+              ? recommendation.reasonCodes
+              : recommendation.reasonCodes.slice(0, 4)
+            ).map((code) => (
               <ReasonCodeTag key={code} code={code} />
             ))}
+            {recommendation.reasonCodes.length > 4 ? (
+              <button
+                type="button"
+                onClick={() => setShowAllReasonCodes((prev) => !prev)}
+                className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#1E40AF] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              >
+                {showAllReasonCodes
+                  ? "Show fewer"
+                  : `+${recommendation.reasonCodes.length - 4} more`}
+              </button>
+            ) : null}
             {medicine.storageRequirements.map((req) => (
               <ColdChainBadge key={req} requirement={req} compact />
             ))}
@@ -611,6 +626,7 @@ export function RecommendationInspector({
           procurementHref={procurementHref}
           medicine={medicine}
           recipientContext={recipientContext}
+          compactGrid={variant === "split"}
         />
       </div>
 

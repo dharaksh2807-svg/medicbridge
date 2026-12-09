@@ -131,6 +131,7 @@ export function RedistributionCentreClient({
   const [selectedId, setSelectedId] = React.useState<string | null>(
     initialSelectedId,
   );
+  const [showAllQueue, setShowAllQueue] = React.useState(false);
 
   const handleShellSync = React.useCallback(
     (shell: ShellBridgeState) => {
@@ -233,6 +234,18 @@ export function RedistributionCentreClient({
     }
     return filteredRecords[0];
   }, [filteredRecords, selectedId]);
+
+  const visibleQueueRecords = React.useMemo(() => {
+    if (showAllQueue || filteredRecords.length <= 8) return filteredRecords;
+    const topEight = filteredRecords.slice(0, 8);
+    if (
+      activeRecord &&
+      !topEight.some((r) => r.recommendation.id === activeRecord.recommendation.id)
+    ) {
+      return [...topEight.slice(0, 7), activeRecord];
+    }
+    return topEight;
+  }, [filteredRecords, showAllQueue, activeRecord]);
 
   function handleRecordUpdated(updated: RedistributionRecommendationRecord) {
     setPayloadState((prev) => ({
@@ -627,7 +640,7 @@ export function RedistributionCentreClient({
                     <Skeleton className="h-24 w-full" />
                   </div>
                 ) : (
-                  filteredRecords.map((rec) => {
+                  visibleQueueRecords.map((rec) => {
                     const isSelected =
                       activeRecord?.recommendation.id === rec.recommendation.id;
                     const topDonor = getRecommendedCandidate(rec.recommendation);
@@ -765,6 +778,20 @@ export function RedistributionCentreClient({
                     );
                   })
                 )}
+                {!loading && filteredRecords.length > 8 ? (
+                  <div className="pt-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => setShowAllQueue((prev) => !prev)}
+                    >
+                      {showAllQueue
+                        ? "Show top 8 recommendations"
+                        : `Show all ${filteredRecords.length} recommendations`}
+                    </Button>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           </section>

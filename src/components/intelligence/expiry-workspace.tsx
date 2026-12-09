@@ -834,10 +834,22 @@ export function ExpiryWorkspace({
               >
                 <KpiStatCard
                   label={`Expiring <= ${summary.withinDays} Days`}
-                  value={summary.potentiallyUnusedUnits ?? "Unavailable"}
-                  unit="unused est."
+                  value={
+                    summary.potentiallyUnusedUnits !== null
+                      ? summary.potentiallyUnusedUnits
+                      : summary.usableUnits
+                  }
+                  unit={
+                    summary.potentiallyUnusedUnits !== null
+                      ? "unused est."
+                      : "usable units"
+                  }
                   tone={tone}
-                  statusLabel={`${summary.batchCount} ${summary.batchCount === 1 ? "batch" : "batches"} · ${formatMinorCurrency(summary.estimatedWastageCostMinor, summary.currency)}`}
+                  statusLabel={
+                    summary.potentiallyUnusedUnits !== null
+                      ? `${summary.batchCount} ${summary.batchCount === 1 ? "batch" : "batches"} · ${formatMinorCurrency(summary.estimatedWastageCostMinor, summary.currency)}`
+                      : `${summary.batchCount} ${summary.batchCount === 1 ? "batch" : "batches"} · Unused est. partial`
+                  }
                   provenance="ESTIMATED"
                   icon={CalendarClock}
                 />

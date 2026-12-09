@@ -128,16 +128,60 @@ export default async function DashboardLayout({
           actor.isEvaluator ? (
             <aside
               aria-label="Evaluator access"
-              className="border-b bg-blue-50 px-6 py-3 text-sm text-blue-900"
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2 text-xs text-[#075985] sm:px-6"
             >
-              Read-only synthetic evaluator mode.{" "}
-              <Link className="underline" href="/evaluator">
-                Five-capability walkthrough
-              </Link>
-              {" · "}
-              <Link className="underline" href="/evaluator/simulator">
-                Stateless simulator example
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-[#BAE6FD] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-[#075985]">
+                  Read-Only Evaluator
+                </span>
+                <span className="font-medium text-[#0F172A]">
+                  Read-only synthetic evaluator mode.
+                </span>
+              </div>
+              <nav
+                aria-label="Evaluator journey shortcuts"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium"
+              >
+                <Link className="underline hover:text-[#1E40AF]" href="/evaluator">
+                  Five-capability walkthrough
+                </Link>
+                <span aria-hidden="true" className="text-[#94A3B8]">
+                  ·
+                </span>
+                <Link
+                  className="hover:text-[#1E40AF] hover:underline"
+                  href="/intelligence/stockouts"
+                >
+                  1. Stockouts
+                </Link>
+                <Link
+                  className="hover:text-[#1E40AF] hover:underline"
+                  href="/intelligence/expiry"
+                >
+                  2. Expiry
+                </Link>
+                <Link
+                  className="hover:text-[#1E40AF] hover:underline"
+                  href="/redistribution"
+                >
+                  3. Redistribution
+                </Link>
+                <Link
+                  className="hover:text-[#1E40AF] hover:underline"
+                  href="/procurement"
+                >
+                  4. Procurement
+                </Link>
+                <span aria-hidden="true" className="text-[#94A3B8]">
+                  ·
+                </span>
+                <Link
+                  className="underline hover:text-[#1E40AF]"
+                  href="/evaluator/simulator"
+                >
+                  Stateless simulator example
+                </Link>
+              </nav>
             </aside>
           ) : undefined
         }
