@@ -182,7 +182,19 @@ export function TriggerReasonBadge({
   let icon: React.ComponentType<{ className?: string }> = AlertTriangle;
   let label = code.replaceAll("_", " ");
 
-  if (upper.includes("IMMINENT") || upper.includes("DEADLINE")) {
+  if (upper.includes("STOCKOUT_BEFORE_DELIVERY")) {
+    tone = "critical";
+    icon = ShieldAlert;
+    label = "Stockout Before Delivery";
+  } else if (upper.includes("PACK_SIZE_ROUNDING")) {
+    tone = "neutral";
+    icon = PackageCheck;
+    label = "Pack Size Rounded";
+  } else if (upper.includes("MOQ_CONSTRAINT")) {
+    tone = "caution";
+    icon = ShoppingCart;
+    label = "MOQ Applied";
+  } else if (upper.includes("IMMINENT") || upper.includes("DEADLINE")) {
     tone = "critical";
     icon = ShieldAlert;
     label = upper.includes("DEADLINE") ? "Deadline Risk" : "Imminent Stockout";
@@ -220,5 +232,13 @@ export function TriggerReasonBadge({
     label = "Cold Chain";
   }
 
-  return <StatusBadge tone={tone} label={label} icon={icon} compact={compact} />;
+  return (
+    <StatusBadge
+      tone={tone}
+      label={label}
+      icon={icon}
+      title={code}
+      compact={compact}
+    />
+  );
 }

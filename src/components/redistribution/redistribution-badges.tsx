@@ -148,6 +148,35 @@ export function RecommendationStatusBadge({
   );
 }
 
+const REASON_CODE_LABELS: Record<string, string> = {
+  CAPPED_BY_DONOR_PROJECTED_SAFETY_STOCK: "Capped by Donor Safety Floor",
+  CAPPED_BY_VEHICLE_CAPACITY: "Capped by Vehicle Capacity",
+  FULL_NEED_COVERAGE: "Full Need Covered",
+  PARTIAL_NEED_COVERAGE: "Partial Need Covered",
+  DONOR_ELIGIBLE: "Donor Eligible",
+  TRANSPORT_COST_INCOMPLETE: "Incomplete Cost Data",
+  TRANSPORT_ROUTE_UNAVAILABLE: "Route Unavailable",
+  PROJECTED_STOCKOUT_WITHIN_HORIZON: "Projected Stockout",
+  SAFETY_STOCK_BREACH_PROJECTED: "Safety Breach Projected",
+  THERAPEUTIC_SUBSTITUTE_UNRECORDED_NO_MITIGATION: "No Substitute Recorded",
+  DEADLINE_MISSED: "Deadline Missed",
+  INSUFFICIENT_SHELF_LIFE: "Insufficient Shelf Life",
+  INSUFFICIENT_SURPLUS: "Insufficient Donor Surplus",
+  COLD_CHAIN_UNSUPPORTED: "Cold-Chain Unsupported",
+  SHELF_LIFE_POLICY_MISSING: "Shelf-Life Policy Unset",
+  FEFO_EXPIRY_RESCUE: "FEFO Expiry Rescue",
+  ALREADY_STOCKED_OUT: "Already Stocked Out",
+};
+
+function formatReasonCodeLabel(code: string): string {
+  if (REASON_CODE_LABELS[code]) return REASON_CODE_LABELS[code];
+  return code
+    .toLowerCase()
+    .split("_")
+    .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : ""))
+    .join(" ");
+}
+
 export function ReasonCodeTag({
   code,
   tone,
@@ -185,10 +214,11 @@ export function ReasonCodeTag({
   return (
     <StatusBadge
       tone={inferredTone}
-      label={code}
+      label={formatReasonCodeLabel(code)}
+      title={code}
+      data-code={code}
       icon={Icon}
       compact
-      className="mb-mono"
     />
   );
 }

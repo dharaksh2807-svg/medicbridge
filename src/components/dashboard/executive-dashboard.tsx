@@ -18,7 +18,6 @@ import {
   ShoppingCart,
   Snowflake,
 } from "lucide-react";
-import { SignOutButton } from "@/components/sign-out-button";
 import { Button } from "@/components/shared/button";
 import {
   Card,
@@ -73,6 +72,23 @@ export interface ExecutiveDashboardProps {
 }
 
 type HealthTabFilter = "ALL" | "AT_RISK" | "SURPLUS" | "HEALTHY";
+
+function formatAlertSummaryText(summary: string): string {
+  return summary
+    .split("·")
+    .map((part) => {
+      const trimmed = part.trim();
+      if (/^[A-Z0-9_]+$/.test(trimmed)) {
+        return trimmed
+          .toLowerCase()
+          .split("_")
+          .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ""))
+          .join(" ");
+      }
+      return trimmed;
+    })
+    .join(" · ");
+}
 
 export function ExecutiveDashboard({
   initialSnapshot,
@@ -287,20 +303,15 @@ export function ExecutiveDashboard({
               Facility Directory
             </Link>
           </Button>
-          <SignOutButton />
         </div>
       }
       banner={
         <div className="space-y-2.5">
-          <ErrorBanner
-            tone="caution"
-            title="Authoritative synthetic-data dashboard"
-            message={`Summaries use authorized database records and deterministic intelligence. Donor surplus, historical activity and health percentages are unavailable in this summary. ${snapshot.unavailableCalculationCount ?? 0} facility-medicine calculations unavailable.`}
-          />
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2 text-xs text-[#075985]">
-            <p className="font-semibold">
-              SYNTHETIC DEMONSTRATION · Fixed Scenario Clock: 2026-12-06
-              (Asia/Kolkata) · Simulated INR Rate Cards
+            <p className="font-medium">
+              <strong className="font-semibold">SYNTHETIC DEMONSTRATION</strong>{" "}
+              · Clock: 2026-12-06 (Asia/Kolkata) · Simulated INR rate cards ·{" "}
+              {snapshot.unavailableCalculationCount ?? 0} calculations unavailable
             </p>
             <span className="mb-mono font-semibold">
               Horizon: {horizonDays}d
@@ -539,33 +550,26 @@ export function ExecutiveDashboard({
                 {snapshot.facilityHealth.length === 1 ? "y" : "ies"}
               </CardDescription>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
               <div
                 role="group"
                 aria-label="Facility health filter tabs"
-                className="inline-flex max-w-full flex-wrap rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-xs"
+                className="inline-flex flex-nowrap items-center rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-xs"
               >
                 {(
                   [
                     { id: "ALL", label: "All" },
                     { id: "AT_RISK", label: "At Risk" },
-                    { id: "SURPLUS", label: "Surplus" },
                     { id: "HEALTHY", label: "Healthy" },
                   ] as const
                 ).map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
-                    disabled={tab.id === "SURPLUS"}
-                    title={
-                      tab.id === "SURPLUS"
-                        ? "Donor surplus unavailable in this summary"
-                        : undefined
-                    }
                     aria-pressed={healthTab === tab.id}
                     onClick={() => setHealthTab(tab.id)}
                     className={cn(
-                      "rounded px-2 py-1 font-semibold whitespace-nowrap transition-colors",
+                      "rounded px-2.5 py-1 font-semibold whitespace-nowrap transition-colors",
                       healthTab === tab.id
                         ? "bg-[#0F172A] text-white"
                         : "text-[#475569] hover:text-[#0F172A]",
@@ -652,27 +656,10 @@ export function ExecutiveDashboard({
                         ) : null}
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs">
-                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#E2E8F0]">
-                          <div
-                            className={cn(
-                              "h-full rounded-full",
-                              row.healthStatus === "CRITICAL"
-                                ? "bg-[#DC2626]"
-                                : row.healthStatus === "AT_RISK"
-                                  ? "bg-[#D97706]"
-                                  : row.healthStatus === "SURPLUS"
-                                    ? "bg-[#0284C7]"
-                                    : "bg-[#16A34A]",
-                            )}
-                            style={{ width: "0%" }}
-                          />
-                        </div>
-                        <span className="mb-tabular font-semibold text-[#0F172A]">
-                          Unavailable
-                        </span>
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1E40AF] group-hover:underline">
+                        <span>Inspect Facility</span>
                         <ArrowUpRight
-                          className="size-3.5 text-[#64748B] group-hover:text-[#1E40AF]"
+                          className="size-3.5 text-[#1E40AF]"
                           aria-hidden="true"
                         />
                       </div>
@@ -738,7 +725,9 @@ export function ExecutiveDashboard({
                     <p className="text-xs font-semibold text-[#0F172A]">
                       {alert.medicineName}
                     </p>
-                    <p className="text-xs text-[#475569]">{alert.summary}</p>
+                    <p className="text-xs text-[#475569]">
+                      {formatAlertSummaryText(alert.summary)}
+                    </p>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#64748B]">
                       <span className="mb-tabular">
                         Est.{" "}
@@ -877,49 +866,46 @@ export function ExecutiveDashboard({
                 procurement milestones
               </CardDescription>
             </div>
-            <div
-              role="group"
-              aria-label="Recent activity category filter"
-              className="inline-flex flex-wrap rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-xs"
-            >
-              {(
-                [
-                  { id: "ALL", label: "All" },
-                  { id: "ALERT", label: "Alerts" },
-                  { id: "TRANSFER", label: "Transfers" },
-                  { id: "INVENTORY", label: "Inventory" },
-                  { id: "PROCUREMENT", label: "Procurement" },
-                ] as const
-              ).map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  aria-pressed={activityFilter === cat.id}
-                  onClick={() => setActivityFilter(cat.id)}
-                  className={cn(
-                    "rounded px-2 py-1 font-semibold transition-colors",
-                    activityFilter === cat.id
-                      ? "bg-[#0F172A] text-white"
-                      : "text-[#475569] hover:text-[#0F172A]",
-                  )}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
+            {snapshot.recentActivity.length > 0 ? (
+              <div
+                role="group"
+                aria-label="Recent activity category filter"
+                className="inline-flex flex-wrap rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-xs"
+              >
+                {(
+                  [
+                    { id: "ALL", label: "All" },
+                    { id: "ALERT", label: "Alerts" },
+                    { id: "TRANSFER", label: "Transfers" },
+                    { id: "INVENTORY", label: "Inventory" },
+                    { id: "PROCUREMENT", label: "Procurement" },
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={activityFilter === cat.id}
+                    onClick={() => setActivityFilter(cat.id)}
+                    className={cn(
+                      "rounded px-2 py-1 font-semibold transition-colors",
+                      activityFilter === cat.id
+                        ? "bg-[#0F172A] text-white"
+                        : "text-[#475569] hover:text-[#0F172A]",
+                    )}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </CardHeader>
 
           <CardContent>
             {filteredActivity.length === 0 ? (
               <EmptyState
-                variant={
-                  snapshot.facilityHealth.length === 0 ? "default" : "filtered"
-                }
-                title={
-                  snapshot.facilityHealth.length === 0
-                    ? "Operational activity unavailable in this summary"
-                    : "Operational activity unavailable in this summary"
-                }
+                variant="default"
+                title="Operational activity unavailable in this summary"
+                description="Inspect batch ledger events and transfer milestones directly inside Inventory & Transfers."
                 actionLabel={
                   activityFilter !== "ALL" ? "Show All Activity" : undefined
                 }

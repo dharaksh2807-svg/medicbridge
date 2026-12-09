@@ -49,6 +49,7 @@ export function SelectedDonorCard({
   procurementHref,
   medicine,
   recipientContext,
+  compactGrid = false,
 }: {
   onSelectDonor: (id: string) => void;
   selectedCandidate: DonorCandidateDTO | null;
@@ -57,6 +58,7 @@ export function SelectedDonorCard({
   procurementHref: string;
   medicine: MedicineDTO;
   recipientContext: RecipientOperationalContext;
+  compactGrid?: boolean;
 }) {
   return (
     <Card className="border-[#BAE6FD]">
@@ -132,7 +134,12 @@ export function SelectedDonorCard({
         ) : (
           <>
             {/* Four-Dimension Quick Summary */}
-            <div className="mb-tabular grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div
+              className={cn(
+                "mb-tabular grid grid-cols-2 gap-2.5",
+                !compactGrid && "sm:grid-cols-4",
+              )}
+            >
               <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
                 <p className="text-[11px] text-[#64748B]">Transferable Qty</p>
                 <p className="mt-0.5 font-bold text-[#0F172A]">
