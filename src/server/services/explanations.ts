@@ -8,7 +8,6 @@ import {
   type ExplanationOutput,
 } from "@/contracts/explanations";
 import {
-  ExplanationOrchestrator,
   computeFactBundleHash,
   redactFactBundleForVisibility,
 } from "@/domain/explanations";
@@ -18,6 +17,7 @@ import { ApiFailure } from "@/server/api/errors";
 import { redistributionDetail } from "./redistribution";
 import { batchDTO } from "./dto";
 import { readCachedExplanation } from "./explanation-cache";
+import { requestExplanationOrchestrator } from "./explanation-circuit";
 import { toJsonObject } from "@/server/db/json";
 import { getIntelligenceCalculation } from "./intelligence";
 import {
@@ -409,12 +409,14 @@ async function buildAuthoritativeTransferBundle(
 
     const now = ctx.clock.now();
     const asOfIso = now.toISOString();
-    requireScope(ctx.actor, tr.recipientFacilityId);
-    const calculation = await getIntelligenceCalculation(
-      ctx,
-      tr.recipientFacilityId,
-      tr.medicineId,
-    );
+    const calculation =
+      isAdmin || hasRecipientScope
+        ? await getIntelligenceCalculation(
+            ctx,
+            tr.recipientFacilityId,
+            tr.medicineId,
+          )
+        : null;
     const asOfDate = facilityDate(now, tr.recipientFacility.timezone);
 
     const bundle: ExplanationFactBundle = {
@@ -461,41 +463,52 @@ async function buildAuthoritativeTransferBundle(
         reasonCodes: [`TRANSFER_STATUS_${tr.status}`],
       },
       stockoutPrediction: {
-        usableAvailableQuantity: calculation.inventory.usableAvailableQuantity,
-        confirmedInboundQuantity: calculation.confirmedInbound.reduce(
-          (sum, item) => sum + item.quantityRemaining,
-          0,
-        ),
-        openProposedQuantity: calculation.unconfirmedInbound
-          .filter((i) => i.sourceType === "TRANSFER")
-          .reduce((sum, item) => sum + item.quantity, 0),
+        usableAvailableQuantity:
+          calculation?.inventory.usableAvailableQuantity ?? null,
+        confirmedInboundQuantity: calculation
+          ? calculation.confirmedInbound.reduce(
+              (sum, item) => sum + item.quantityRemaining,
+              0,
+            )
+          : null,
+        openProposedQuantity: calculation
+          ? calculation.unconfirmedInbound
+              .filter((i) => i.sourceType === "TRANSFER")
+              .reduce((sum, item) => sum + item.quantity, 0)
+          : null,
         averageDailyUsage:
-          calculation.forecast.forecast.dataQuality === "INSUFFICIENT"
-            ? null
-            : calculation.forecast.forecast.averageDailyUsage,
-        forecastMethod: calculation.forecast.forecast.method,
-        daysOfSupply: calculation.forecast.forecast.daysOfSupply,
-        isCurrentlyStockedOut:
-          calculation.inventory.usableAvailableQuantity === 0,
-        willStockoutWithinHorizon: Boolean(
-          calculation.forecast.forecast.projectedStockoutAt,
-        ),
-        projectedStockoutAt: calculation.forecast.forecast.projectedStockoutAt,
+          calculation &&
+          calculation.forecast.forecast.dataQuality !== "INSUFFICIENT"
+            ? calculation.forecast.forecast.averageDailyUsage
+            : null,
+        forecastMethod: calculation?.forecast.forecast.method ?? null,
+        daysOfSupply: calculation?.forecast.forecast.daysOfSupply ?? null,
+        isCurrentlyStockedOut: calculation
+          ? calculation.inventory.usableAvailableQuantity === 0
+          : null,
+        willStockoutWithinHorizon: calculation
+          ? Boolean(calculation.forecast.forecast.projectedStockoutAt)
+          : null,
+        projectedStockoutAt:
+          calculation?.forecast.forecast.projectedStockoutAt ?? null,
         daysUntilStockout:
-          calculation.forecast.predictedStockout.daysUntilStockout,
-        safetyStockQuantity: calculation.policy.safetyStockQuantity,
-        safetyStockBreachAt: calculation.forecast.forecast.safetyStockBreachAt,
-        horizonDays: calculation.policy.forecastHorizonDays,
-        dataQuality: calculation.forecast.forecast.dataQuality,
+          calculation?.forecast.predictedStockout.daysUntilStockout ?? null,
+        safetyStockQuantity: calculation?.policy.safetyStockQuantity ?? null,
+        safetyStockBreachAt:
+          calculation?.forecast.forecast.safetyStockBreachAt ?? null,
+        horizonDays: calculation?.policy.forecastHorizonDays ?? null,
+        dataQuality:
+          calculation?.forecast.forecast.dataQuality ?? "INSUFFICIENT",
         uncertaintyLevel:
-          calculation.forecast.dataQualityIndicator.uncertaintyLevel,
+          calculation?.forecast.dataQualityIndicator.uncertaintyLevel ??
+          "INSUFFICIENT_DATA",
         clinicalValidationStatus: "UNVALIDATED_PROTOTYPE_BASELINE",
         provenance: "ESTIMATED",
       },
       transferQuantity: {
         requiredQuantityAtArrival: null,
         transferableQuantity: null,
-        recommendedTransferQuantity: null,
+        recommendedTransferQuantity: tr.approvedQuantity ?? tr.proposedQuantity,
         cappedByVehicleCapacity: false,
         maxUnitsPerTrip: null,
         suggestedOrderQuantity: null,
@@ -515,9 +528,10 @@ async function buildAuthoritativeTransferBundle(
         daysUntilExpiry: null,
         remainingShelfLifeAtArrivalDays: null,
         minRemainingShelfLifePolicyDays:
-          calculation.policy.minRemainingShelfLifeDays,
-        shelfLifePolicyMissing:
-          calculation.policy.minRemainingShelfLifeDays === null,
+          calculation?.policy.minRemainingShelfLifeDays ?? null,
+        shelfLifePolicyMissing: calculation
+          ? calculation.policy.minRemainingShelfLifeDays === null
+          : null,
         potentiallyUnusedQuantity: null,
         expiryExposureValueMinor: null,
         expiryRiskLevel: null,
@@ -564,6 +578,11 @@ async function buildAuthoritativeTransferBundle(
         missingFields: [],
         mandatoryDisclosures: [
           "Synthetic operational transfer record; human authorization required for every state transition.",
+          ...(!calculation
+            ? [
+                "Recipient operational stock, demand and policy details are redacted because this viewer has donor-only scope.",
+              ]
+            : []),
         ],
       },
     };
@@ -634,19 +653,26 @@ export async function generateDecisionExplanation(
         nowMs: Date.now(),
       })
     : null;
-  if (existing && existingFacts) {
+  if (
+    existing &&
+    existingFacts &&
+    (!ctx.actor.isEvaluator || existingFacts.output.provider === "GEMINI_API")
+  ) {
     return {
       ...existingFacts.output,
       id: existing.id,
       explanationId: existing.id,
       cached: true,
-      text: existing.text,
+      text: `${existingFacts.output.headline}\n\n${existingFacts.output.summary}`,
       facts: existingFacts,
       createdAt: existing.createdAt.toISOString(),
     };
   }
 
-  const orchestrator = new ExplanationOrchestrator(optionalLlm, ctx.clock);
+  const orchestrator = requestExplanationOrchestrator(
+    ctx.actor.isEvaluator ? null : optionalLlm,
+    ctx.clock,
+  );
   const result = await orchestrator.generate(redactedBundle, {
     mode: input.mode,
   });
@@ -661,6 +687,26 @@ export async function generateDecisionExplanation(
     safetyViolations: [...result.safetyViolations],
     output: result.explanation,
   };
+
+  if (ctx.actor.isEvaluator) {
+    const previewId = `${expectedHash.slice(0, 8)}-${expectedHash.slice(8, 12)}-5${expectedHash.slice(13, 16)}-a${expectedHash.slice(17, 20)}-${expectedHash.slice(20, 32)}`;
+    const explanation = {
+      ...result.explanation,
+      uncertaintyDisclosures: [
+        ...result.explanation.uncertaintyDisclosures,
+        "Read-only evaluator deterministic preview. Generated without an LLM call or persistent explanation write.",
+      ],
+    };
+    return {
+      ...explanation,
+      id: previewId,
+      explanationId: previewId,
+      cached: false,
+      text: `Read-only deterministic preview.\n\n${explanation.headline}\n\n${explanation.summary}`,
+      facts: { ...factsPayload, output: explanation, ephemeralPreview: true },
+      createdAt: redactedBundle.asOf,
+    };
+  }
 
   const persistedRecommendationId = redactedBundle.recommendationId
     ? ((

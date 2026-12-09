@@ -21,16 +21,24 @@ const DEFAULT_CIRCUIT_BREAKER: CircuitBreakerConfig = {
   cooldownMs: 60_000,
 };
 
+export type ExplanationCircuitState = {
+  consecutiveFailures: number;
+  openUntilMs: number;
+};
+
 export class ExplanationOrchestrator {
   private readonly fallbackProvider =
     new DeterministicTemplateExplanationProvider();
-  private consecutiveFailures = 0;
-  private circuitOpenUntilMs = 0;
 
   constructor(
     private readonly llmProvider: ExplanationProvider | null,
     private readonly clock: ExplanationClock,
     private readonly circuitBreaker: CircuitBreakerConfig = DEFAULT_CIRCUIT_BREAKER,
+    private readonly circuitState: ExplanationCircuitState = {
+      consecutiveFailures: 0,
+      openUntilMs: 0,
+    },
+    private readonly operationalClock: ExplanationClock = clock,
   ) {}
 
   async generate(
@@ -39,7 +47,7 @@ export class ExplanationOrchestrator {
   ): Promise<ExplanationOrchestratorResult> {
     const bundle = explanationFactBundleSchema.parse(rawBundle);
     const asOf = this.clock.now().toISOString();
-    const nowMs = this.clock.now().getTime();
+    const nowMs = this.operationalClock.now().getTime();
     const mode = options.mode ?? "AUTO";
 
     if (mode === "DETERMINISTIC_ONLY" || this.llmProvider === null) {
@@ -52,7 +60,7 @@ export class ExplanationOrchestrator {
       };
     }
 
-    if (nowMs < this.circuitOpenUntilMs) {
+    if (nowMs < this.circuitState.openUntilMs) {
       const explanation = renderDeterministicExplanation(bundle, {
         asOf,
         fallbackUsed: true,
@@ -70,7 +78,7 @@ export class ExplanationOrchestrator {
       const rawCandidate = await this.llmProvider.generate(bundle, asOf);
       const parsed = explanationOutputSchema.safeParse(rawCandidate);
       if (!parsed.success) {
-        this.recordFailure(nowMs);
+        this.recordFailure(this.operationalClock.now().getTime());
         const explanation = renderDeterministicExplanation(bundle, {
           asOf,
           fallbackUsed: true,
@@ -86,7 +94,7 @@ export class ExplanationOrchestrator {
 
       const verification = verifyLlmExplanation(bundle, parsed.data);
       if (!verification.ok) {
-        this.recordFailure(nowMs);
+        this.recordFailure(this.operationalClock.now().getTime());
         const explanation = renderDeterministicExplanation(bundle, {
           asOf,
           fallbackUsed: true,
@@ -100,7 +108,8 @@ export class ExplanationOrchestrator {
         };
       }
 
-      this.consecutiveFailures = 0;
+      this.circuitState.consecutiveFailures = 0;
+      this.circuitState.openUntilMs = 0;
       return {
         explanation: parsed.data,
         factBundleHash: computeFactBundleHash(bundle, this.llmProvider.modelId),
@@ -108,9 +117,11 @@ export class ExplanationOrchestrator {
         safetyFallbackTriggered: false,
       };
     } catch (error) {
-      this.recordFailure(nowMs);
+      this.recordFailure(this.operationalClock.now().getTime());
       const reason =
-        error instanceof Error ? `LLM_PROVIDER_ERROR:${error.message}` : "LLM_PROVIDER_ERROR";
+        error instanceof Error
+          ? `LLM_PROVIDER_ERROR:${error.message}`
+          : "LLM_PROVIDER_ERROR";
       const explanation = renderDeterministicExplanation(bundle, {
         asOf,
         fallbackUsed: true,
@@ -126,9 +137,12 @@ export class ExplanationOrchestrator {
   }
 
   private recordFailure(nowMs: number): void {
-    this.consecutiveFailures += 1;
-    if (this.consecutiveFailures >= this.circuitBreaker.failureThreshold) {
-      this.circuitOpenUntilMs = nowMs + this.circuitBreaker.cooldownMs;
+    this.circuitState.consecutiveFailures += 1;
+    if (
+      this.circuitState.consecutiveFailures >=
+      this.circuitBreaker.failureThreshold
+    ) {
+      this.circuitState.openUntilMs = nowMs + this.circuitBreaker.cooldownMs;
     }
   }
 }

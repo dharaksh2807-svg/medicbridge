@@ -12,6 +12,8 @@ export type Principal = {
   id: string;
   roles: RoleCode[];
   facilityIds: string[];
+  /** Derived server-side from the dedicated evaluator account on every request. */
+  isEvaluator?: boolean;
 };
 export const credentialsSchema = z
   .object({

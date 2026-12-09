@@ -17,33 +17,46 @@ export function redactFactBundleForVisibility(
   bundle: ExplanationFactBundle,
   visibility: VisibilityContext,
 ): ExplanationFactBundle {
-  if (!bundle.donorFacility || !bundle.donorSafetyInformation) {
-    return bundle;
-  }
-
+  if (!bundle.donorFacility) return bundle;
   const hasDonorScope =
     visibility.isPlatformAdmin ||
     visibility.allowedFacilityIds.includes(bundle.donorFacility.id);
-
-  if (hasDonorScope) {
-    return {
-      ...bundle,
-      donorSafetyInformation: {
-        ...bundle.donorSafetyInformation,
-        visibilityTier: "SCOPED_FACILITY_DETAIL",
-      },
-    };
-  }
-
+  const safety = bundle.donorSafetyInformation;
   return {
     ...bundle,
-    donorSafetyInformation: {
-      ...bundle.donorSafetyInformation,
-      donorSafetyStockQuantity: null,
-      donorMinProjectedStockOverHorizon: null,
-      donorPostTransferResidualStock: null,
-      visibilityTier: "AGGREGATED_CANDIDATE_SUMMARY",
+    medicineAndBatch: {
+      ...bundle.medicineAndBatch,
+      batches: hasDonorScope ? bundle.medicineAndBatch.batches : [],
     },
+    expiryInformation: {
+      ...bundle.expiryInformation,
+      earliestBatchExpiryDate: hasDonorScope
+        ? bundle.expiryInformation.earliestBatchExpiryDate
+        : null,
+      daysUntilExpiry: hasDonorScope
+        ? bundle.expiryInformation.daysUntilExpiry
+        : null,
+    },
+    donorSafetyInformation: safety
+      ? {
+          ...safety,
+          donorSafetyStockQuantity: hasDonorScope
+            ? safety.donorSafetyStockQuantity
+            : null,
+          donorReviewPeriodDays: hasDonorScope
+            ? safety.donorReviewPeriodDays
+            : null,
+          donorMinProjectedStockOverHorizon: hasDonorScope
+            ? safety.donorMinProjectedStockOverHorizon
+            : null,
+          donorPostTransferResidualStock: hasDonorScope
+            ? safety.donorPostTransferResidualStock
+            : null,
+          visibilityTier: hasDonorScope
+            ? "SCOPED_FACILITY_DETAIL"
+            : "AGGREGATED_CANDIDATE_SUMMARY",
+        }
+      : null,
   };
 }
 

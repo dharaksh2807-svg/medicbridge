@@ -6,6 +6,11 @@ import Credentials from "next-auth/providers/credentials";
 import { credentialsSchema } from "@/contracts/auth";
 import { getDb } from "@/server/db/client";
 import { verifyPassword } from "./password";
+import {
+  EVALUATOR_EMAIL,
+  evaluatorFacilityScope,
+  getEvaluatorConfig,
+} from "./evaluator-config";
 // Same-cost hash evaluation for unknown users; not a usable demo credential.
 const dummyHash = "scrypt:00000000000000000000000000000000:" + "00".repeat(64);
 export const authOptions: NextAuthOptions = {
@@ -24,7 +29,8 @@ export const authOptions: NextAuthOptions = {
           email: input?.email,
           password: input?.password,
         });
-        if (!parsed.success) return null;
+        if (!parsed.success || parsed.data.email === EVALUATOR_EMAIL)
+          return null;
         const identity = createHash("sha256")
           .update(parsed.data.email)
           .digest("hex");
@@ -41,6 +47,29 @@ export const authOptions: NextAuthOptions = {
           user?.passwordHash ?? dummyHash,
         );
         if (!user?.active || !valid) return null;
+        return { id: user.id, name: user.name, email: user.email };
+      },
+    }),
+    Credentials({
+      id: "evaluator",
+      name: "Read-only synthetic demonstration",
+      credentials: {},
+      async authorize() {
+        const config = getEvaluatorConfig();
+        if (!config || !consumeRateLimit("login:evaluator", 30)) return null;
+        // The caller cannot select an account or submit a privileged password.
+        const user = await getDb().user.findUnique({
+          where: { id: config.EVALUATOR_USER_ID },
+          include: {
+            userRole_user: { include: { role: true } },
+            facilityMembership_user: { where: { active: true } },
+          },
+        });
+        if (!user || !evaluatorFacilityScope(user)) return null;
+        if (
+          !(await verifyPassword(config.EVALUATOR_PASSWORD, user.passwordHash))
+        )
+          return null;
         return { id: user.id, name: user.name, email: user.email };
       },
     }),
