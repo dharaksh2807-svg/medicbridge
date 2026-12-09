@@ -22,7 +22,7 @@ MediBridge helps healthcare supply teams see a shortage before shelves empty, id
 4. Generate an **AI explanation** from the recommendation. Inspect provider/model metadata and safety disclosures.
 5. Review **Expiry Intelligence** and **Procurement**, then run an isolated demand-surge scenario in **Simulator**.
 
-The live URL serves published commit `c033ee395ab9b7531fabb3dc5276b686eeaea2c8` through native Git integration. Its CI passed and hosted capability screens passed. Hosted Gemini encountered a timeout and a rejected citation, with safe deterministic fallback. The local excellence candidate adds constrained citations, validated cache recovery and provenance fixes. Publication of this candidate awaits owner approval. [Current release and candidate evidence](docs/FINAL_EXCELLENCE.md)
+The application release `0aefd2f717029a8cd5c66f67aa6799ffe57ec6a0` was published and deployed through native Git integration. Production acceptance passed health, authentication, facility scope protection and all five capability screens at desktop/mobile widths. Three distinct fresh hosted Gemini generations passed with `provider=GEMINI_API`, `cached=false`, `fallbackUsed=false`, valid authoritative citations and zero safety violations. The auditor also refreshed an explanation through the UI and saw grounded-AI provenance. [Successful release CI](https://github.com/dharaksh2807-svg/medicbridge/actions/runs/48236460777) · [Verified production deployment](https://vercel.com/dharaksh2807-svgs-projects/medibridge/HmoKoyec94da9eTntdNqsEFeS9Hz)
 
 ## Five core capabilities
 
@@ -176,7 +176,7 @@ GEMINI_EXPLANATION_MODEL=gemini-3.1-flash-lite
 GEMINI_EXPLANATION_TIMEOUT_MS=15000
 ```
 
-Credentialed verification confirmed this model is available and generated an application explanation with `provider: GEMINI_API`, the expected `modelId` and `fallbackUsed: false`. Provider availability depends on account access, quota and network conditions. Schema/safety failures produce deterministic fallback with explicit metadata. [Gemini evidence](docs/SUBMISSION_VERIFICATION.md#gemini-verification)
+Credentialed verification confirmed this model is available and generated an application explanation with `provider: GEMINI_API`, the expected `modelId` and `fallbackUsed: false`. Provider availability depends on account access, quota and network conditions. Schema/safety failures produce deterministic fallback with explicit metadata. [Historical Gemini evidence](docs/SUBMISSION_VERIFICATION.md#gemini-verification)
 
 ## Verification and judging evidence
 
@@ -205,7 +205,11 @@ The integration runner creates a unique `medibridge_test_*` schema, applies all 
 | **Accessibility** | Integrated Playwright/axe acceptance passed all 42 checks across 21 routes at 390 and 1440 px, including keyboard/focus, interactive overlays and overflow checks |
 | **Problem Statement Alignment** | All five requested capabilities connect shortage detection to safe replenishment, expiry rescue and transparent decision support |
 
-The local excellence candidate measured **82.16% statements, 73.19% branches, 75.78% functions and 83.72% lines**. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. The complete isolated PostgreSQL run passed on its first attempt with server-exit diagnostics enabled. Three fresh local application generations used `gemini-3.1-flash-lite`, each with `cached=false`, no fallback and zero safety violations. An intervening provider timeout returned the safe fallback and later recovered. The local evidence report distinguishes current measurements from the deployed baseline. [Final excellence evidence](docs/FINAL_EXCELLENCE.md) · [Selective integration evidence](docs/SECOND_SUBMISSION_INTEGRATION.md) · [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [Prior submission verification](docs/SUBMISSION_VERIFICATION.md)
+The verified application release measured **82.16% statements, 73.19% branches, 75.78% functions and 83.72% lines** in its accepted local run of **824 tests across 92 files**, with zero failures/skips. All **42 Playwright/axe checks across 21 routes** and interactive keyboard checks passed. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. The complete isolated PostgreSQL run passed on its first complete execution with server-exit diagnostics enabled. Release CI subsequently passed for the same application SHA.
+
+Hosted Gemini verification used `gemini-3.1-flash-lite` for three distinct uncached recommendations. Full application response times were 12.193, 12.501 and 14.559 seconds, each with no fallback and zero safety violations. Narrated quantities, paise amounts and permitted citations matched authoritative results. Operational inventory, ledger counts/latest entries, transfers, purchase orders and production configuration were preserved. Provider availability still depends on quota and network conditions, and strict verification and deterministic fallback remain enabled.
+
+Earlier timeout/citation failures and local recovery diagnostics remain historical evidence in the linked reports. Two pre-release GET timeouts recovered on targeted retries, with no matching 5xx requests observed. Their original transport cause remains unconfirmed. [Historical local excellence evidence](docs/FINAL_EXCELLENCE.md) · [Historical selective integration evidence](docs/SECOND_SUBMISSION_INTEGRATION.md) · [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [First-submission verification](docs/SUBMISSION_VERIFICATION.md)
 
 `npm run backtest` reproduces chronological forecast holdouts over 84 synthetic series. Rolling-average 7-day horizon WMAPE measured 2.27% on this synthetic dataset. Real-world forecast accuracy remains unvalidated. `npm run test:a11y` checks a running, locally seeded application with privately supplied demo credentials. [Forecast backtesting](docs/FORECAST_BACKTESTING.md)
 
@@ -217,7 +221,7 @@ The local excellence candidate measured **82.16% statements, 73.19% branches, 75
 - AI verification checks schema, grounded numbers, currency units, cited keys and selected safety patterns. It provides bounded safeguards with human review.
 - Throttles are per process. Multi-instance Vercel deployments and worker restarts have separate windows. Distributed abuse controls remain follow-up infrastructure work.
 - Accessibility evidence covers representative automated and keyboard checks. Comprehensive screen-reader and WCAG conformance testing remains outstanding.
-- Published baseline health, authentication and five capability screens passed hosted acceptance. Hosted Gemini remains on safe fallback for the observed timeout/citation failures. Local candidate verification includes fresh Gemini generation. Owner approval is required before publishing or deploying the candidate. Evaluator credentials remain owner-managed through a private channel.
+- Production acceptance passed health, authentication, facility scope protection, five capability screens and three fresh hosted Gemini generations. These checks establish observed functionality, without an availability guarantee. Evaluator credentials remain owner-managed through a private channel. The final Hack2Skill attempt has not been consumed.
 
 ## Submission provenance and documentation
 
