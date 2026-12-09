@@ -17,7 +17,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, BarChart3, Table2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { ChartViewToggle } from "@/components/shared/chart-view-toggle";
 import {
   Card,
   CardAction,
@@ -38,42 +39,6 @@ import type {
 } from "./types";
 
 
-
-function ChartViewToggle({
-  viewAsTable,
-  onToggle,
-  chartTitle,
-}: {
-  viewAsTable: boolean;
-  onToggle: () => void;
-  chartTitle: string;
-}) {
-  return (
-    <Button
-      variant="outline"
-      size="xs"
-      onClick={onToggle}
-      aria-pressed={viewAsTable}
-      aria-label={
-        viewAsTable
-          ? `View ${chartTitle} as chart`
-          : `View ${chartTitle} as data table`
-      }
-    >
-      {viewAsTable ? (
-        <>
-          <BarChart3 className="size-3.5" aria-hidden="true" />
-          <span>Chart</span>
-        </>
-      ) : (
-        <>
-          <Table2 className="size-3.5" aria-hidden="true" />
-          <span>Data Table</span>
-        </>
-      )}
-    </Button>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /* 1. Historical Consumption Chart (VERIFIED)                                 */
@@ -128,7 +93,7 @@ export function HistoricalConsumptionChart({
           <ChartViewToggle
             viewAsTable={viewAsTable}
             onToggle={() => setViewAsTable((prev) => !prev)}
-            chartTitle="Historical consumption"
+            title="Historical consumption"
           />
         </CardAction>
       </CardHeader>
@@ -299,7 +264,7 @@ export function ForecastDemandChart({
           <ChartViewToggle
             viewAsTable={viewAsTable}
             onToggle={() => setViewAsTable((prev) => !prev)}
-            chartTitle="Demand forecast"
+            title="Demand forecast"
           />
         </CardAction>
       </CardHeader>
@@ -505,7 +470,7 @@ export function ProjectedInventoryChart({
           <ChartViewToggle
             viewAsTable={viewAsTable}
             onToggle={() => setViewAsTable((prev) => !prev)}
-            chartTitle="Projected inventory"
+            title="Projected inventory"
           />
         </CardAction>
       </CardHeader>

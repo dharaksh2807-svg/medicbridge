@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StockoutTrendChart } from "@/components/dashboard/stockout-trend-chart";
+import { AiAdvisoryCard } from "@/components/shared/card";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { ProcurementSupplyChart } from "@/components/procurement/procurement-charts";
 
 describe("Accessibility component structural regression checks", () => {
@@ -118,5 +120,33 @@ describe("Accessibility component structural regression checks", () => {
       <ProcurementSupplyChart record={record} selectedQuantity={60} />,
     );
     expect(html).not.toContain('role="Counted Supply"');
+  });
+
+  it("renders ErrorState and AiAdvisoryCard with h2 by default and configurable headingLevel", () => {
+    const defaultErrorHtml = renderToStaticMarkup(
+      <ErrorState kind="not_found" title="Record not found (404)" />,
+    );
+    expect(defaultErrorHtml).toContain("<h2");
+    expect(defaultErrorHtml).not.toContain("<h3");
+
+    const nestedErrorHtml = renderToStaticMarkup(
+      <ErrorState kind="error" headingLevel="h3" title="Panel error" />,
+    );
+    expect(nestedErrorHtml).toContain("<h3");
+
+    const defaultAiHtml = renderToStaticMarkup(
+      <AiAdvisoryCard title="Procurement Decision Rationale">
+        <p>Explanation text</p>
+      </AiAdvisoryCard>,
+    );
+    expect(defaultAiHtml).toContain("<h2");
+    expect(defaultAiHtml).not.toContain("<h3");
+
+    const nestedAiHtml = renderToStaticMarkup(
+      <AiAdvisoryCard title="Nested AI Rationale" headingLevel="h3">
+        <p>Explanation text</p>
+      </AiAdvisoryCard>,
+    );
+    expect(nestedAiHtml).toContain("<h3");
   });
 });

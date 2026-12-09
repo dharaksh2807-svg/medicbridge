@@ -83,7 +83,7 @@ export function defaultApiErrorCode(
 
 export function defaultApiErrorMessage(
   status: number,
-  messages: Readonly<Record<number, string>>,
+  messages: Readonly<Record<number, string>> = {},
 ): string {
   return (
     messages[status] ??
@@ -91,4 +91,44 @@ export function defaultApiErrorMessage(
       ? "Authentication required."
       : `Request failed with status ${status}.`)
   );
+}
+
+export interface ClientErrorState {
+  kind: "error" | "forbidden";
+  code: string;
+  message: string;
+  requestId?: string;
+  unmounted?: boolean;
+}
+
+export function toClientErrorState(
+  error: unknown,
+  fallbackMessage: string,
+): ClientErrorState {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    "message" in error
+  ) {
+    const e = error as {
+      status?: unknown;
+      code?: unknown;
+      message?: unknown;
+      requestId?: unknown;
+      unmountedRoute?: unknown;
+    };
+    return {
+      kind: e.status === 403 ? "forbidden" : "error",
+      code: typeof e.code === "string" ? e.code : "INTERNAL_ERROR",
+      message: typeof e.message === "string" ? e.message : fallbackMessage,
+      requestId: typeof e.requestId === "string" ? e.requestId : undefined,
+      unmounted: e.unmountedRoute === true ? true : undefined,
+    };
+  }
+  return {
+    kind: "error",
+    code: "INTERNAL_ERROR",
+    message: fallbackMessage,
+  };
 }

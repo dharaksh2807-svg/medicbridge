@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/shared/button";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import {
   ColdChainBadge,
   CriticalityBadge,
@@ -31,7 +32,7 @@ import {
   UrgencyTierBadge,
 } from "@/components/shared/status-badge";
 import { cn, formatMinorCurrency } from "@/components/shared/utils";
-import { buildProfileVariantForCandidate } from "./mock-logistics-data";
+import { buildProfileVariantForCandidate } from "./helpers";
 import type {
   ActiveTransferCorridor,
   EnrichedDonorCandidate,
@@ -188,16 +189,14 @@ export function TransferRecommendationDialog({
   withShellParams,
   onClose,
 }: TransferRecommendationDialogProps) {
+  const dialogRef = React.useRef<HTMLDivElement>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
-    closeRef.current?.focus();
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useDialogFocus({
+    containerRef: dialogRef,
+    initialFocusRef: closeRef,
+    onClose,
+  });
 
   const cand = donorCandidate.candidate;
   const canDraft = canActorDraftTransfer(
@@ -217,12 +216,11 @@ export function TransferRecommendationDialog({
   const newTransferHref = withShellParams(
     `/transfers/new?recommendationId=${encodeURIComponent(shortage.recommendation.id)}&recipientFacilityId=${encodeURIComponent(shortage.recommendation.recipientFacilityId)}&donorFacilityId=${encodeURIComponent(cand.donorFacility.id)}&medicineId=${encodeURIComponent(shortage.medicine.id)}&quantity=${encodeURIComponent(String(transferQty))}`,
   );
-  const transportCompareHref = withShellParams(
-    `/logistics/transport?recipientFacilityId=${encodeURIComponent(shortage.recommendation.recipientFacilityId)}&medicineId=${encodeURIComponent(shortage.medicine.id)}`,
-  );
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="transfer-rec-dialog-title"
@@ -424,12 +422,6 @@ export function TransferRecommendationDialog({
             <Button variant="outline" size="sm" asChild>
               <Link href={redistributionHref}>
                 Open Redistribution Centre
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={transportCompareHref}>
-                Transport Comparison
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </Link>
             </Button>

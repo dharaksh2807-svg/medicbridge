@@ -1,4 +1,14 @@
 import { logisticsNetworkResponseSchema, routeResponseSchema } from "@/contracts/phase-three-responses";
+import {
+  asNullableNumber,
+  asNullableString,
+  asNumber,
+  asRecord,
+  asString,
+  defaultApiErrorCode,
+  defaultApiErrorMessage,
+  readApiError,
+} from "@/lib/api-response";
 import type {
   CostEstimateDTO,
   DonorCandidateDTO,
@@ -15,13 +25,7 @@ import type {
   RouteGeometryCorridor,
   ShortageRecommendationCase,
 } from "./types";
-import {
-  areValidCoordinates,
-  buildScopedLogisticsNetworkFallback,
-  computeHaversineKm,
-  LOGISTICS_ROUTE_RETRIEVED_AT,
-  MOCK_ROUTE_CORRIDORS,
-} from "./mock-logistics-data";
+import { areValidCoordinates, computeHaversineKm } from "./helpers";
 
 /**
  * Frontend Logistics Map API Client & Integration Adapter.
@@ -53,48 +57,13 @@ export class LogisticsApiError extends Error {
   }
 }
 
-function asRecord(val: unknown): Record<string, unknown> {
-  return typeof val === "object" && val !== null ? (val as Record<string, unknown>) : {};
-}
-
-function asNullableNumber(val: unknown): number | null {
-  return typeof val === "number" && Number.isFinite(val) ? val : null;
-}
-
-function asNullableString(val: unknown): string | null {
-  return typeof val === "string" ? val : null;
-}
-
-function asString(val: unknown, fallback = ""): string {
-  return typeof val === "string" ? val : fallback;
-}
-
-function asNumber(val: unknown, fallback = 0): number {
-  return typeof val === "number" && Number.isFinite(val) ? val : fallback;
-}
-
 async function parseApiError(response: Response): Promise<LogisticsApiError> {
-  const json: unknown = await response.json().catch(() => null);
-  const err = asRecord(asRecord(json).error);
-  const code =
-    asNullableString(err.code) ??
-    (response.status === 401
-      ? "UNAUTHENTICATED"
-      : response.status === 403
-        ? "FORBIDDEN"
-        : "INTERNAL_ERROR");
-  const message =
-    asNullableString(err.message) ??
-    (response.status === 401
-      ? "Authentication required."
-      : response.status === 403
-        ? "Access denied for this facility scope."
-        : `Request failed with status ${response.status}.`);
+  const err = await readApiError(response);
   return new LogisticsApiError(
     response.status,
-    code,
-    message,
-    asNullableString(err.requestId) ?? undefined,
+    err.code ?? defaultApiErrorCode(response.status),
+    err.message ?? defaultApiErrorMessage(response.status),
+    err.requestId,
   );
 }
 
@@ -259,6 +228,7 @@ export async function fetchLogisticsNetworkSnapshot(params: {
     }
   }
 
+  const { buildScopedLogisticsNetworkFallback } = await import("./mock-logistics-data");
   const fallback = buildScopedLogisticsNetworkFallback({
     scope: params.scope,
     liveFacilities: params.liveFacilities,
@@ -411,6 +381,7 @@ export async function evaluateCorridorRoute(params: {
       ]
     : [];
 
+  const { MOCK_ROUTE_CORRIDORS } = await import("./mock-logistics-data");
   const fixtureMatch = MOCK_ROUTE_CORRIDORS.find(
     (c) =>
       (c.originFacilityId === origin.id || c.originCode === origin.code) &&
@@ -510,7 +481,8 @@ export function applyAdapterPreviewMode(
             ...cand.candidate.route,
             source:
               cand.candidate.route.roadDistanceKm !== null ? "OSRM" : "UNAVAILABLE",
-            retrievedAt: LOGISTICS_ROUTE_RETRIEVED_AT,
+            retrievedAt:
+              cand.candidate.route.retrievedAt ?? shortage.recommendation.createdAt,
           },
         },
       })),

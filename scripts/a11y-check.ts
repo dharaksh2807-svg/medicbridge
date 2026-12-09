@@ -12,6 +12,7 @@ interface Viewport {
 
 const VIEWPORTS: Viewport[] = [
   { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
   { width: 390, height: 900 },
 ];
 
@@ -92,6 +93,21 @@ async function auditPage(
       }
     }
 
+    const unnamedLinks: string[] = [];
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (link.closest("[aria-hidden='true']")) continue;
+      const style = window.getComputedStyle(link);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const rect = link.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      const ariaLabel = link.getAttribute("aria-label")?.trim();
+      const ariaLabelledBy = link.getAttribute("aria-labelledby");
+      const text = link.textContent?.trim();
+      if (!ariaLabel && !ariaLabelledBy && !text) {
+        unnamedLinks.push(link.outerHTML.slice(0, 120));
+      }
+    }
+
     const skip = document.querySelector('a[href^="#"]');
     const skipHref = skip?.getAttribute("href");
     const skipTargetExists = skipHref
@@ -106,6 +122,7 @@ async function auditPage(
       h1Count,
       skippedHeadings,
       unnamedButtons,
+      unnamedLinks,
       unlabelledInputs,
       skipTargetExists,
       hasMain: Boolean(document.querySelector("main")),
@@ -148,6 +165,7 @@ async function main() {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   const failedAssetOrApiRequests: Array<{ status: number; url: string }> = [];
+  let allowNotFoundOrBadRequest = false;
 
   page.on("console", (msg) => {
     if (msg.type() === "error") consoleErrors.push(msg.text());
@@ -158,6 +176,13 @@ async function main() {
       const url = res.url();
       // Ignore third-party Leaflet/tile noise if offline
       if (url.startsWith(BASE_URL)) {
+        if (
+          allowNotFoundOrBadRequest &&
+          (res.status() === 400 || res.status() === 404) &&
+          url.includes("not-a-uuid")
+        ) {
+          return;
+        }
         failedAssetOrApiRequests.push({ status: res.status(), url });
       }
     }
@@ -220,6 +245,7 @@ async function main() {
     ["dashboard", "/dashboard"],
     ["approvals", "/approvals"],
     ["facilities", "/facilities"],
+    ["facility-invalid", "/facilities/not-a-uuid"],
     ...(ids.facilityId
       ? ([["facility-detail", `/facilities/${ids.facilityId}`]] as [
           string,
@@ -228,7 +254,7 @@ async function main() {
       : []),
     ["intelligence-emergency", "/intelligence/emergency"],
     ["intelligence-expiry", "/intelligence/expiry"],
-    ["intelligence-stockout", "/intelligence/stockout"],
+    ["intelligence-stockouts", "/intelligence/stockouts"],
     ["inventory", "/inventory"],
     ...(ids.batchId
       ? ([["batch-detail", `/inventory/batches/${ids.batchId}`]] as [
@@ -238,6 +264,7 @@ async function main() {
       : []),
     ["logistics-map", "/logistics/map"],
     ["medicines", "/medicines"],
+    ["medicine-invalid", "/medicines/not-a-uuid"],
     ...(ids.medicineId
       ? ([["medicine-detail", `/medicines/${ids.medicineId}`]] as [
           string,
@@ -272,10 +299,12 @@ async function main() {
   ];
 
   for (const [name, path] of routes) {
+    allowNotFoundOrBadRequest = path.includes("not-a-uuid");
     for (const vp of VIEWPORTS) {
       results.push(await auditPage(page, name, path, vp));
     }
   }
+  allowNotFoundOrBadRequest = false;
 
   // Interactive & keyboard checks
   const interactiveIssues: Array<Record<string, unknown>> = [];
@@ -356,6 +385,29 @@ async function main() {
     await page.keyboard.press("Escape");
   }
 
+  // Intermediate desktop compact rail check (1024x768)
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto(`${BASE_URL}/inventory`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
+  const compactExpandBtn = page.getByRole("button", { name: /expand sidebar/i }).first();
+  if (await compactExpandBtn.count()) {
+    await compactExpandBtn.click();
+    await page.waitForTimeout(150);
+    const axeCompact = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    if (axeCompact.violations.length) {
+      interactiveIssues.push({
+        state: "compact-sidebar-drawer",
+        violations: axeCompact.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          help: v.help,
+          count: v.nodes.length,
+        })),
+      });
+    }
+    await page.keyboard.press("Escape");
+  }
+
   await browser.close();
 
   const issues = results.filter(
@@ -365,6 +417,7 @@ async function main() {
       r.domAudit.h1Count !== 1 ||
       r.domAudit.skippedHeadings.length > 0 ||
       r.domAudit.unnamedButtons.length > 0 ||
+      r.domAudit.unnamedLinks.length > 0 ||
       r.domAudit.unlabelledInputs.length > 0 ||
       r.domAudit.skipTargetExists === false ||
       !r.domAudit.hasMain ||

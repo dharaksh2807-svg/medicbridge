@@ -1,3 +1,4 @@
+import type { FacilityDTO, MedicineDTO } from "@/contracts/dto";
 import type {
   ForecastMethod,
   StockoutDetailPayload,
@@ -1807,3 +1808,53 @@ export const MOCK_STOCKOUT_RISK_ITEMS: StockoutRiskItem[] =
     void _mv;
     return riskItem;
   });
+
+/**
+ * Aligns deterministic mock fixtures to server-verified PostgreSQL facility/medicine IDs
+ * and strictly enforces facility scope (fail-closed for non-admins).
+ */
+export function alignMockDetailsWithScope(params: {
+  isPlatformAdmin: boolean;
+  accessibleFacilities: FacilityDTO[];
+  medicines?: MedicineDTO[];
+}): StockoutDetailPayload[] {
+  const facilityByCode = new Map(
+    params.accessibleFacilities.map((f) => [f.code, f]),
+  );
+  const medicineByCode = new Map(
+    (params.medicines ?? []).map((m) => [m.canonicalCode, m]),
+  );
+
+  if (!params.isPlatformAdmin && params.accessibleFacilities.length === 0) {
+    return [];
+  }
+
+  const aligned: StockoutDetailPayload[] = [];
+  for (const detail of MOCK_STOCKOUT_DETAILS) {
+    const dbFacility = facilityByCode.get(detail.facility.code);
+    if (!params.isPlatformAdmin && !dbFacility) {
+      continue;
+    }
+    const facility = dbFacility ?? detail.facility;
+    const medicine =
+      medicineByCode.get(detail.medicine.canonicalCode) ?? detail.medicine;
+    aligned.push({
+      ...detail,
+      id: `${facility.id}:${medicine.id}`,
+      facility,
+      medicine,
+      inventory: {
+        ...detail.inventory,
+        facilityId: facility.id,
+        medicineId: medicine.id,
+      },
+      forecast: {
+        ...detail.forecast,
+        facilityId: facility.id,
+        medicineId: medicine.id,
+      },
+    });
+  }
+
+  return aligned;
+}

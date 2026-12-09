@@ -38,6 +38,7 @@ import {
 } from "@/components/shared/status-badge";
 import type { ShellFacilitySummary, UrgencyTier } from "@/components/shared/types";
 import { cn, formatMinorCurrency } from "@/components/shared/utils";
+import { toClientErrorState } from "@/lib/api-response";
 import {
   fetchRedistributionRecommendations,
   filterRecommendations,
@@ -45,7 +46,6 @@ import {
   formatUtcTimestamp,
   getRecommendedCandidate,
   hasActiveRedistributionFilters,
-  RedistributionApiError,
 } from "./api-client";
 import { RecommendationInspector } from "./recommendation-inspector";
 import {
@@ -174,28 +174,14 @@ export function RedistributionCentreClient({
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        if (error instanceof RedistributionApiError) {
-          setPayloadState((prev) => ({
-            ...prev,
-            key: requestKey,
-            error: {
-              kind: error.status === 403 ? "forbidden" : "error",
-              code: error.code,
-              message: error.message,
-              requestId: error.requestId,
-            },
-          }));
-        } else {
-          setPayloadState((prev) => ({
-            ...prev,
-            key: requestKey,
-            error: {
-              kind: "error",
-              code: "INTERNAL_ERROR",
-              message: "Unable to load redistribution recommendations.",
-            },
-          }));
-        }
+        setPayloadState((prev) => ({
+          ...prev,
+          key: requestKey,
+          error: toClientErrorState(
+            error,
+            "Unable to load redistribution recommendations.",
+          ),
+        }));
       });
 
     return () => {

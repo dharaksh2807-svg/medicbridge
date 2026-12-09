@@ -603,12 +603,15 @@ const FACILITY_PROFILES: Record<string, FacilityBaselineProfile> = {
 export function buildAllTransfers(
   facilitiesByCode: Map<string, FacilityDTO>,
 ): FacilityTransferRow[] {
+  const requireFallbackFacility = (code: string) => {
+    const match = FALLBACK_FACILITIES.find((f) => f.code === code);
+    if (!match) throw new Error(`Missing mock facility fixture ${code}`);
+    return match;
+  };
   const idOf = (code: string) =>
-    facilitiesByCode.get(code)?.id ??
-    FALLBACK_FACILITIES.find((f) => f.code === code)!.id;
+    facilitiesByCode.get(code)?.id ?? requireFallbackFacility(code).id;
   const nameOf = (code: string) =>
-    facilitiesByCode.get(code)?.name ??
-    FALLBACK_FACILITIES.find((f) => f.code === code)!.name;
+    facilitiesByCode.get(code)?.name ?? requireFallbackFacility(code).name;
 
   const base: Array<Omit<FacilityTransferRow, "direction">> = [
     {
@@ -829,23 +832,4 @@ export function mergeFacilitiesWithMetrics(
  * Queries the approved Phase 1 `GET /api/v1/facilities` endpoint and falls back
  * transparently to synthetic fixtures when unbacked or in offline unit renders.
  */
-export async function fetchFacilitiesDirectoryFromApi(): Promise<{
-  facilities: FacilityDTO[];
-  live: boolean;
-}> {
-  try {
-    const response = await fetch("/api/v1/facilities?page=1&pageSize=100", {
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      return { facilities: FALLBACK_FACILITIES, live: false };
-    }
-    const payload = (await response.json()) as { data?: FacilityDTO[] };
-    if (Array.isArray(payload.data) && payload.data.length > 0) {
-      return { facilities: payload.data, live: true };
-    }
-    return { facilities: FALLBACK_FACILITIES, live: false };
-  } catch {
-    return { facilities: FALLBACK_FACILITIES, live: false };
-  }
-}
+export { fetchLiveFacilitiesDirectoryFromApi as fetchFacilitiesDirectoryFromApi } from "./live-hydration";

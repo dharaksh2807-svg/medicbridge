@@ -51,16 +51,10 @@ import {
   unwrapBatchListResponse,
 } from "./api-client";
 import {
-  getPreviewBatchById,
-  getPreviewBatchesForFacility,
-  getPreviewInventoryPositionsForFacility,
-  PREVIEW_AS_OF,
-  PREVIEW_MEDICINES,
-} from "./contract-preview-data";
-import {
   InventoryEventModal,
   type InventoryEventKind,
 } from "./inventory-event-modal";
+import { buildLedgerReferenceColumn } from "./shared-columns";
 import {
   BatchQualityBadge,
   canRecordInventoryEvents,
@@ -75,9 +69,11 @@ import {
 export function BatchDetailClient({
   batchId,
   actorRoles,
+  allowPreviewFallback = false,
 }: {
   batchId: string;
   actorRoles: CanonicalRoleCode[];
+  allowPreviewFallback?: boolean;
 }) {
   const router = useRouter();
   const {
@@ -104,6 +100,7 @@ export function BatchDetailClient({
   const [unmountedEndpoints, setUnmountedEndpoints] = React.useState<string[]>(
     [],
   );
+  const [partialError, setPartialError] = React.useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = React.useState(0);
   const [modalKind, setModalKind] = React.useState<InventoryEventKind | null>(
     null,
@@ -116,7 +113,12 @@ export function BatchDetailClient({
       setLoading(true);
       setErrorState(null);
       setLedgerError(null);
+      setPartialError(null);
       const pendingRoutes: string[] = [];
+      const partialFailures: string[] = [];
+      const previewMod = allowPreviewFallback
+        ? await import("./contract-preview-data")
+        : null;
 
       const batchRes = await fetchBatchById(batchId);
       if (cancelled) return;
@@ -124,9 +126,12 @@ export function BatchDetailClient({
       let loadedBatch: BatchDTO | null = null;
       if (batchRes.ok) {
         loadedBatch = batchRes.data.data;
-      } else if (batchRes.unmountedRoute) {
+      } else if (batchRes.unmountedRoute && previewMod) {
         pendingRoutes.push(`GET /api/v1/batches/${batchId}`);
-        const preview = getPreviewBatchById(batchId, accessibleFacilities);
+        const preview = previewMod.getPreviewBatchById(
+          batchId,
+          accessibleFacilities,
+        );
         if (!preview) {
           setErrorState({
             kind: "not_found",
@@ -194,11 +199,19 @@ export function BatchDetailClient({
 
       if (medRes.ok) {
         setMedicine(medRes.data.data);
-      } else if (medRes.unmountedRoute) {
+      } else if (medRes.unmountedRoute && previewMod) {
         pendingRoutes.push(`GET /api/v1/medicines/${loadedBatch.medicineId}`);
         setMedicine(
-          PREVIEW_MEDICINES.find((m) => m.id === loadedBatch.medicineId) ??
-            null,
+          previewMod.PREVIEW_MEDICINES.find(
+            (m) => m.id === loadedBatch.medicineId,
+          ) ?? null,
+        );
+      } else if (medRes.status === 401) {
+        router.replace("/login");
+        return;
+      } else {
+        partialFailures.push(
+          `Medicine (${medRes.error.code}): ${medRes.error.message}`,
         );
       }
 
@@ -208,22 +221,39 @@ export function BatchDetailClient({
             (p) => p.medicineId === loadedBatch.medicineId,
           ) ?? null,
         );
-      } else if (invRes.unmountedRoute && facility) {
+      } else if (invRes.unmountedRoute && facility && previewMod) {
         pendingRoutes.push(
           `GET /api/v1/facilities/${facility.code}/inventory`,
         );
         setPosition(
-          getPreviewInventoryPositionsForFacility(facility, {
+          previewMod.getPreviewInventoryPositionsForFacility(facility, {
             medicineId: loadedBatch.medicineId,
           })[0] ?? null,
+        );
+      } else if (invRes.status === 401) {
+        router.replace("/login");
+        return;
+      } else if (!invRes.unmountedRoute || !previewMod) {
+        partialFailures.push(
+          `Inventory (${invRes.error.code}): ${invRes.error.message}`,
         );
       }
 
       if (siblingsRes.ok) {
         setSiblingBatches(unwrapBatchListResponse(siblingsRes.data));
-      } else if (siblingsRes.unmountedRoute && facility) {
+      } else if (siblingsRes.unmountedRoute && facility && previewMod) {
         setSiblingBatches(
-          getPreviewBatchesForFacility(facility, loadedBatch.medicineId),
+          previewMod.getPreviewBatchesForFacility(
+            facility,
+            loadedBatch.medicineId,
+          ),
+        );
+      } else if (siblingsRes.status === 401) {
+        router.replace("/login");
+        return;
+      } else {
+        partialFailures.push(
+          `Sibling batches (${siblingsRes.error.code}): ${siblingsRes.error.message}`,
         );
       }
 
@@ -253,6 +283,9 @@ export function BatchDetailClient({
       }
 
       setUnmountedEndpoints(Array.from(new Set(pendingRoutes)));
+      setPartialError(
+        partialFailures.length > 0 ? partialFailures.join(" · ") : null,
+      );
       setLoading(false);
     }
 
@@ -264,6 +297,7 @@ export function BatchDetailClient({
     batchId,
     accessibleFacilities,
     reloadNonce,
+    allowPreviewFallback,
     router,
     setCustomBreadcrumbLabel,
     withShellParams,
@@ -283,7 +317,7 @@ export function BatchDetailClient({
     user.facilityIds,
   );
 
-  const asOfRef = position?.asOf ?? PREVIEW_AS_OF;
+  const asOfRef = position?.asOf ?? null;
 
   const fefoInfo = React.useMemo(() => {
     if (!batch) return null;
@@ -292,7 +326,7 @@ export function BatchDetailClient({
         (b) =>
           b.qualityStatus === "RELEASED" &&
           b.expiredQuantity === 0 &&
-          b.expiryDate >= asOfRef.slice(0, 10) &&
+          (asOfRef ? b.expiryDate >= asOfRef.slice(0, 10) : true) &&
           b.usableAvailableQuantity > 0,
       )
       .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
@@ -352,24 +386,7 @@ export function BatchDetailClient({
           <span className="text-xs text-[#334155]">{e.reason}</span>
         ),
       },
-      {
-        id: "reference",
-        header: "Reference",
-        mono: true,
-        renderCell: (e) =>
-          e.referenceType === "TRANSFER" ? (
-            <Link
-              href={withShellParams(`/transfers/${e.referenceId}`)}
-              className="text-xs text-[#1E40AF] hover:underline"
-            >
-              {e.referenceType} · {e.referenceId.slice(0, 8)}
-            </Link>
-          ) : (
-            <span className="text-xs text-[#64748B]">
-              {e.referenceType} · {e.referenceId.slice(0, 8)}
-            </span>
-          ),
-      },
+      buildLedgerReferenceColumn<LedgerEntryDTO>(withShellParams),
     ],
     [withShellParams],
   );
@@ -443,8 +460,20 @@ export function BatchDetailClient({
         </>
       }
       banner={
-        unmountedEndpoints.length > 0 ? (
-          <PreIntegrationBanner endpoints={unmountedEndpoints} />
+        unmountedEndpoints.length > 0 || partialError ? (
+          <div className="space-y-2">
+            {unmountedEndpoints.length > 0 ? (
+              <PreIntegrationBanner endpoints={unmountedEndpoints} />
+            ) : null}
+            {partialError ? (
+              <ErrorBanner
+                tone="critical"
+                title="Related batch context partially unavailable"
+                message={partialError}
+                onRetry={() => setReloadNonce((n) => n + 1)}
+              />
+            ) : null}
+          </div>
         ) : undefined
       }
     >
@@ -744,7 +773,7 @@ export function BatchDetailClient({
               batches={[batch]}
               defaultMedicineId={batch.medicineId}
               defaultBatchId={batch.id}
-              defaultConsumedAt={asOfRef}
+              defaultConsumedAt={asOfRef ?? undefined}
             />
           ) : null}
         </div>

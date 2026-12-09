@@ -26,6 +26,7 @@ import {
   CardTitle,
 } from "@/components/shared/card";
 import { ErrorBanner } from "@/components/shared/error-state";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import {
   ColdChainBadge,
   CriticalityBadge,
@@ -97,6 +98,12 @@ export function ProcurementCalculationInspector({
   const [showCalculationFormula, setShowCalculationFormula] =
     React.useState<boolean>(variant === "full");
   const [showDismissModal, setShowDismissModal] = React.useState(false);
+  const dismissModalRef = React.useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    open: showDismissModal,
+    containerRef: dismissModalRef,
+    onClose: () => setShowDismissModal(false),
+  });
   const [dismissCategory, setDismissCategory] = React.useState(
     "COVERED_BY_LOCAL_ACTION",
   );
@@ -942,6 +949,8 @@ export function ProcurementCalculationInspector({
       {/* Dismiss Modal */}
       {showDismissModal ? (
         <div
+          ref={dismissModalRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="dismiss-rec-title"
@@ -957,12 +966,12 @@ export function ProcurementCalculationInspector({
                 aria-hidden="true"
               />
               <div>
-                <h3
+                <h2
                   id="dismiss-rec-title"
                   className="text-base font-semibold text-[#0F172A]"
                 >
                   Dismiss Procurement Recommendation
-                </h3>
+                </h2>
                 <p className="mt-1 text-xs text-[#475569]">
                   Mandatory operational reason required. Dismissing updates review state locally without altering stock or POs.
                 </p>

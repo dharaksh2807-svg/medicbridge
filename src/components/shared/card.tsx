@@ -211,6 +211,7 @@ export function KpiStatCard({
 export interface AiAdvisoryCardProps {
   title?: string;
   subtitle?: string;
+  headingLevel?: "h2" | "h3";
   children: React.ReactNode;
   disclaimer?: string;
   className?: string;
@@ -223,10 +224,12 @@ export interface AiAdvisoryCardProps {
 export function AiAdvisoryCard({
   title = "AI Decision Explanation",
   subtitle = "Read-only narrative grounded in deterministic outputs",
+  headingLevel = "h2",
   children,
   disclaimer = "Advisory only: AI explains structured backend metrics and cannot calculate stock, alter scores, or approve transfers.",
   className,
 }: AiAdvisoryCardProps) {
+  const Heading = headingLevel;
   return (
     <section
       aria-label={title}
@@ -239,7 +242,7 @@ export function AiAdvisoryCard({
         <div className="flex items-center gap-2">
           <Sparkles className="size-4 shrink-0 text-[#3730A3]" aria-hidden="true" />
           <div>
-            <h3 className="text-sm font-semibold text-[#3730A3]">{title}</h3>
+            <Heading className="text-sm font-semibold text-[#3730A3]">{title}</Heading>
             {subtitle ? (
               <p className="text-xs text-[#4338CA]/80">{subtitle}</p>
             ) : null}

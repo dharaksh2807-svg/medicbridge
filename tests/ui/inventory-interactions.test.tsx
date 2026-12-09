@@ -389,4 +389,117 @@ describe("Inventory Hub, Event Modal & Batch Detail UI interactions", () => {
       ).toBe(true);
     });
   });
+
+  it("P1 data integrity: omits PREVIEW_AS_OF on empty inventory and surfaces batch fetch 500 errors", async () => {
+    let returnPosition = false;
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/facilities" || url.startsWith("/api/v1/facilities?")) {
+        return jsonRes({ data: [SAMPLE_FACILITY], pagination: { page: 1, pageSize: 50, total: 1 } });
+      }
+      if (url.startsWith("/api/v1/medicines")) {
+        return jsonRes({ data: [SAMPLE_MEDICINE], pagination: { page: 1, pageSize: 100, total: 1 } });
+      }
+      if (url.includes("/inventory")) {
+        return jsonRes({
+          data: returnPosition ? [SAMPLE_POSITION] : [],
+          pagination: { page: 1, pageSize: 100, total: returnPosition ? 1 : 0 },
+        });
+      }
+      if (url.includes("/ledger")) {
+        return jsonRes({ data: [], pagination: { page: 1, pageSize: 50, total: 0 } });
+      }
+      if (url.includes("/batches")) {
+        return jsonRes({ error: { code: "INTERNAL_ERROR", message: "Batch service failed" } }, 500);
+      }
+      return jsonRes({ error: { code: "NOT_FOUND", message: "missing" } }, 404);
+    }) as unknown as typeof fetch;
+
+    render(<InventoryHubClient actorRoles={["INVENTORY_OFFICER"]} />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/Central Medical Store/i).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText(/2026-12-06/)).toBeNull();
+    cleanup();
+
+    returnPosition = true;
+    render(<InventoryHubClient actorRoles={["INVENTORY_OFFICER"]} />);
+    await waitFor(() => {
+      expect(screen.getAllByText(/INTERNAL_ERROR|Batch service failed/i).length).toBeGreaterThan(0);
+    });
+  });
+
+  it("P4 completeness: discloses >20 stocked medicines and loads remaining batches in bounded chunks on request", async () => {
+    const manyMedicines: MedicineDTO[] = Array.from({ length: 22 }, (_, i) => ({
+      ...SAMPLE_MEDICINE,
+      id: `22222222-2222-4222-8222-${String(i + 1).padStart(12, "0")}`,
+      canonicalCode: `MED-${String(i + 1).padStart(2, "0")}`,
+      genericName: `Medicine ${i + 1}`,
+      displayName: `Medicine ${i + 1} 100mg`,
+    }));
+    const manyPositions: InventoryPositionDTO[] = manyMedicines.map((m) => ({
+      ...SAMPLE_POSITION,
+      medicineId: m.id,
+    }));
+
+    const batchRequests: string[] = [];
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.startsWith("/api/v1/medicines")) {
+        return jsonRes({
+          data: manyMedicines,
+          pagination: { page: 1, pageSize: 100, total: 22 },
+        });
+      }
+      if (url.includes("/inventory")) {
+        return jsonRes({
+          data: manyPositions,
+          pagination: { page: 1, pageSize: 100, total: 22 },
+        });
+      }
+      if (url.includes("/ledger")) {
+        return jsonRes({
+          data: [],
+          pagination: { page: 1, pageSize: 50, total: 0 },
+        });
+      }
+      if (url.includes("/batches")) {
+        batchRequests.push(url);
+        const match = url.match(/medicines\/([^/]+)\/batches/);
+        const mId = match?.[1] ?? manyMedicines[0].id;
+        const idx = manyMedicines.findIndex((m) => m.id === mId) + 1;
+        return jsonRes({
+          data: [
+            {
+              ...SAMPLE_BATCH,
+              id: `33333333-3333-4333-8333-${String(idx).padStart(12, "0")}`,
+              medicineId: mId,
+              batchNumber: `LOT-${String(idx).padStart(2, "0")}`,
+            },
+          ],
+        });
+      }
+      return jsonRes({ error: { code: "NOT_FOUND", message: "missing" } }, 404);
+    }) as unknown as typeof fetch;
+
+    render(<InventoryHubClient actorRoles={["INVENTORY_OFFICER"]} />);
+
+    await waitFor(() => {
+      expect(batchRequests).toHaveLength(20);
+      expect(
+        screen.getAllByText(/20 of 22 stocked medicines/i).length,
+      ).toBeGreaterThan(0);
+    });
+
+    const loadRemainingBtn = screen.getByRole("button", {
+      name: /Load Remaining Batches/i,
+    });
+    fireEvent.click(loadRemainingBtn);
+
+    await waitFor(() => {
+      expect(batchRequests).toHaveLength(22);
+    });
+    expect(screen.queryByRole("button", { name: /Load Remaining Batches/i })).toBeNull();
+  });
 });

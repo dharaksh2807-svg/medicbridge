@@ -109,6 +109,7 @@ export function FacilityDetailView({
   const [detailLoadState, setDetailLoadState] = React.useState<
     "loading" | "loaded" | "error"
   >(() => (initialDetail ? "loaded" : "loading"));
+  const [hydrationWarnings, setHydrationWarnings] = React.useState<string[]>([]);
 
   const handleShellSync = React.useCallback((_state: ShellBridgeState) => {
     void _state;
@@ -193,10 +194,19 @@ export function FacilityDetailView({
         setLiveLedger(ledgerRes.entries);
         setLedgerLiveSource(true);
       }
+      const nextWarnings: string[] = [];
+      if (!ledgerRes.live) {
+        nextWarnings.push("facility ledger");
+      }
       if (patch) {
+        if (patch.partialWarnings?.length) {
+          nextWarnings.push(...patch.partialWarnings);
+        }
         setLivePatch(patch);
+        setHydrationWarnings(nextWarnings);
         setDetailLoadState("loaded");
       } else {
+        setHydrationWarnings(nextWarnings);
         setDetailLoadState("error");
       }
     }
@@ -385,6 +395,20 @@ export function FacilityDetailView({
             tone="warning"
             title="Facility Operational Scope Restricted (Directory View)"
             message={`Your current memberships do not include ${facility.code}. Network directory profile and simulated donor corridor metadata are displayed; raw batch quantities, consumption history, and internal ledger records require active membership in ${facility.code} or PLATFORM_ADMIN.`}
+          />
+        ) : detailLoadState === "error" || hydrationWarnings.length > 0 ? (
+          <ErrorBanner
+            tone={detailLoadState === "error" ? "critical" : "warning"}
+            title={
+              detailLoadState === "error"
+                ? "Live operational telemetry failed to load"
+                : "Partial operational telemetry failure"
+            }
+            message={
+              hydrationWarnings.length > 0
+                ? `Unavailable live feeds: ${hydrationWarnings.join(", ")}. Reload or verify backend health before relying on displayed counts.`
+                : "One or more operational feeds failed to load for this facility."
+            }
           />
         ) : undefined
       }

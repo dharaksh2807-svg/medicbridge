@@ -222,6 +222,7 @@ export const ROUTE_SEGMENT_LABELS: Record<string, string> = {
   dashboard: "Operational Dashboard",
   intelligence: "Predictive Intelligence",
   emergency: "Emergency Intelligence",
+  stockout: "Stockout Intelligence",
   stockouts: "Stockout Intelligence",
   expiry: "Expiry Intelligence",
   notifications: "Notifications & Alerts",

@@ -3,9 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowLeft,
-  Ban,
   Building2,
   Calendar,
   CheckCircle2,
@@ -27,6 +25,7 @@ import {
   CardTitle,
 } from "@/components/shared/card";
 import { ErrorBanner } from "@/components/shared/error-state";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import {
   ColdChainBadge,
   CriticalityBadge,
@@ -39,12 +38,10 @@ import {
   canActorApprovePO,
   canActorCreateOrSubmitPO,
   canActorReceivePO,
-  canActorRejectPO,
   createProcurementIdempotencyKey,
   formatUtcDateTime,
   ProcurementApiError,
   receivePurchaseOrderLines,
-  rejectPurchaseOrderRequest,
   transitionPurchaseOrderRequest,
 } from "./api-client";
 import {
@@ -135,7 +132,7 @@ export function PurchaseOrderDetailPanel({
 }: PurchaseOrderDetailPanelProps) {
   const { order } = view;
   const [modalMode, setModalMode] = React.useState<
-    "submit" | "approve" | "reject" | "receive" | null
+    "submit" | "approve" | "receive" | null
   >(null);
   const [actionReason, setActionReason] = React.useState("");
   const [receiptLines, setReceiptLines] = React.useState<
@@ -145,6 +142,13 @@ export function PurchaseOrderDetailPanel({
     >
   >({});
   const [busy, setBusy] = React.useState(false);
+  const modalRef = React.useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    open: modalMode !== null,
+    containerRef: modalRef,
+    onClose: () => setModalMode(null),
+    disabled: busy,
+  });
   const [banner, setBanner] = React.useState<{
     tone: "caution" | "warning" | "critical";
     title: string;
@@ -154,13 +158,12 @@ export function PurchaseOrderDetailPanel({
 
   const canSubmit = canActorCreateOrSubmitPO(scope, order.facilityId);
   const canApprove = canActorApprovePO(scope, order.facilityId, order.createdById);
-  const canReject = canActorRejectPO(scope, order.facilityId, order.createdById);
   const canReceive = canActorReceivePO(scope, order.facilityId);
   const isSelfApproverConflict =
     order.status === "SUBMITTED" &&
     order.createdById === scope.userId;
 
-  function openModal(mode: "submit" | "approve" | "reject" | "receive") {
+  function openModal(mode: "submit" | "approve" | "receive") {
     setBanner(null);
     if (mode === "submit") {
       setActionReason(
@@ -170,8 +173,6 @@ export function PurchaseOrderDetailPanel({
       setActionReason(
         `Approve purchase order ${view.code} after verifying facility need and supplier terms.`,
       );
-    } else if (mode === "reject") {
-      setActionReason("");
     } else if (mode === "receive") {
       const initial: Record<
         string,
@@ -219,23 +220,6 @@ export function PurchaseOrderDetailPanel({
             modalMode === "submit"
               ? `${view.code} is now SUBMITTED (Proposed — awaiting independent approval).`
               : `${view.code} is now APPROVED and counted as confirmed incoming supply.`,
-        });
-      } else if (modalMode === "reject") {
-        const res = await rejectPurchaseOrderRequest({
-          id: order.id,
-          reason: actionReason.trim(),
-          idempotencyKey,
-        });
-        if (res.status === "rejected" && res.purchaseOrder) {
-          onUpdated(res.purchaseOrder);
-        }
-        setBanner({
-          tone: res.status === "rejected" ? "caution" : "warning",
-          title:
-            res.status === "rejected"
-              ? "Purchase Order Rejected"
-              : "PO Rejection Endpoint Pending Phase 4",
-          message: res.message,
         });
       } else if (modalMode === "receive") {
         const selectedLines = Object.entries(receiptLines)
@@ -323,26 +307,15 @@ export function PurchaseOrderDetailPanel({
           ) : null}
 
           {order.status === "SUBMITTED" ? (
-            <>
-              <Button
-                variant="default"
-                size="sm"
-                disabled={!canApprove || busy}
-                onClick={() => openModal("approve")}
-              >
-                <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                <span>Approve Order</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!canReject || busy}
-                onClick={() => openModal("reject")}
-              >
-                <Ban className="size-3.5" aria-hidden="true" />
-                <span>Reject</span>
-              </Button>
-            </>
+            <Button
+              variant="default"
+              size="sm"
+              disabled={!canApprove || busy}
+              onClick={() => openModal("approve")}
+            >
+              <CheckCircle2 className="size-3.5" aria-hidden="true" />
+              <span>Approve Order</span>
+            </Button>
           ) : null}
 
           {(order.status === "APPROVED" || order.status === "ORDERED") &&
@@ -722,6 +695,8 @@ export function PurchaseOrderDetailPanel({
       {/* Action Modal */}
       {modalMode ? (
         <div
+          ref={modalRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="po-action-modal-title"
@@ -732,19 +707,12 @@ export function PurchaseOrderDetailPanel({
             className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-white p-5 shadow-lg"
           >
             <div className="flex items-start gap-2.5">
-              {modalMode === "reject" ? (
-                <AlertTriangle
-                  className="mt-0.5 size-5 shrink-0 text-[#991B1B]"
-                  aria-hidden="true"
-                />
-              ) : (
-                <CheckCircle2
-                  className="mt-0.5 size-5 shrink-0 text-[#2563EB]"
-                  aria-hidden="true"
-                />
-              )}
+              <CheckCircle2
+                className="mt-0.5 size-5 shrink-0 text-[#2563EB]"
+                aria-hidden="true"
+              />
               <div>
-                <h3
+                <h2
                   id="po-action-modal-title"
                   className="text-base font-semibold text-[#0F172A]"
                 >
@@ -752,18 +720,14 @@ export function PurchaseOrderDetailPanel({
                     ? `Submit Purchase Request ${view.code}`
                     : modalMode === "approve"
                       ? `Approve Purchase Order ${view.code}`
-                      : modalMode === "reject"
-                        ? `Reject Purchase Order ${view.code}`
-                        : `Receive Delivery for ${view.code}`}
-                </h3>
+                      : `Receive Delivery for ${view.code}`}
+                </h2>
                 <p className="mt-0.5 text-xs text-[#475569]">
                   {modalMode === "submit"
                     ? "Transitions DRAFT → SUBMITTED. An independent approver is required to approve."
                     : modalMode === "approve"
                       ? "Transitions SUBMITTED → APPROVED with separation-of-duties verification. Remaining units become confirmed inbound supply."
-                      : modalMode === "reject"
-                        ? "Provide a mandatory operational reason for rejection."
-                        : "Commits received batch quantities atomically to facility inventory and append-only ledger."}
+                      : "Commits received batch quantities atomically to facility inventory and append-only ledger."}
                 </p>
               </div>
             </div>
@@ -905,7 +869,7 @@ export function PurchaseOrderDetailPanel({
               </Button>
               <Button
                 type="submit"
-                variant={modalMode === "reject" ? "destructive" : "default"}
+                variant="default"
                 size="sm"
                 loading={busy}
                 disabled={!actionReason.trim()}
@@ -914,9 +878,7 @@ export function PurchaseOrderDetailPanel({
                   ? "Confirm Submit"
                   : modalMode === "approve"
                     ? "Confirm Approval"
-                    : modalMode === "reject"
-                      ? "Confirm Rejection"
-                      : "Confirm Receipt"}
+                    : "Confirm Receipt"}
               </Button>
             </div>
           </form>

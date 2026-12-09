@@ -8,6 +8,7 @@ import { Button } from "@/components/shared/button";
 import { ErrorBanner } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { ProvenanceBadge } from "@/components/shared/status-badge";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import type { ForecastHorizonDays } from "@/components/shared/types";
 import {
   StockoutApiError,
@@ -57,7 +58,7 @@ export function StockoutDashboard({
   initialMedicineId = null,
   initialPriority = "ALL",
   initialHorizon = 14,
-  allowMockPreview = true,
+  allowMockPreview = false,
   initialAsOf,
 }: StockoutDashboardProps) {
   const {
@@ -69,6 +70,7 @@ export function StockoutDashboard({
   } = useShell();
 
   React.useEffect(() => {
+    setCustomBreadcrumbLabel("/intelligence/stockouts", "Stockout Intelligence");
     setCustomBreadcrumbLabel("/intelligence/stockout", "Stockout Intelligence");
   }, [setCustomBreadcrumbLabel]);
 
@@ -160,7 +162,15 @@ export function StockoutDashboard({
   const [recalcStatus, setRecalcStatus] = React.useState<string | null>(null);
   const endpointUnavailableRef = React.useRef(false);
 
+  const drawerRef = React.useRef<HTMLDivElement>(null);
   const closeDrawerBtnRef = React.useRef<HTMLButtonElement>(null);
+
+  useDialogFocus({
+    open: drawerOpen,
+    containerRef: drawerRef,
+    initialFocusRef: closeDrawerBtnRef,
+    onClose: () => setDrawerOpen(false),
+  });
 
   // Sync live endpoint check on mount or facility/medicine/priority scope changes
   React.useEffect(() => {
@@ -287,18 +297,7 @@ export function StockoutDashboard({
     return fixtureDetailMap.get(activeSelectedId) ?? null;
   }, [activeSelectedId, selectedDetail, fixtureDetailMap]);
 
-  // Handle Escape key for detail slide-over drawer
-  React.useEffect(() => {
-    if (!drawerOpen) return;
-    closeDrawerBtnRef.current?.focus();
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setDrawerOpen(false);
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [drawerOpen]);
+  // Slide-over focus & Escape handled cleanly by useDialogFocus above.
 
   const handleSelectRow = React.useCallback(
     async (item: StockoutRiskItem) => {
@@ -563,6 +562,8 @@ export function StockoutDashboard({
       {/* 5. Slide-Over Prediction Detail Drawer (opens immediately when clicking any risk row) */}
       {drawerOpen && activeSelectedDetail ? (
         <div
+          ref={drawerRef}
+          tabIndex={-1}
           className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
           aria-modal="true"

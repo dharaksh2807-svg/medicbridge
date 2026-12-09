@@ -38,6 +38,7 @@ import type {
   ShellFacilitySummary,
 } from "@/components/shared/types";
 import { cn, formatMinorCurrency } from "@/components/shared/utils";
+import { toClientErrorState } from "@/lib/api-response";
 import {
   canActorCreateOrSubmitPO,
   canActorGenerateRecommendations,
@@ -245,28 +246,14 @@ export function ProcurementCentreClient({
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        if (error instanceof ProcurementApiError) {
-          setState((prev) => ({
-            ...prev,
-            key: requestKey,
-            error: {
-              kind: error.status === 403 ? "forbidden" : "error",
-              code: error.code,
-              message: error.message,
-              requestId: error.requestId,
-            },
-          }));
-        } else {
-          setState((prev) => ({
-            ...prev,
-            key: requestKey,
-            error: {
-              kind: "error",
-              code: "INTERNAL_ERROR",
-              message: "Unable to load Procurement Intelligence Centre.",
-            },
-          }));
-        }
+        setState((prev) => ({
+          ...prev,
+          key: requestKey,
+          error: toClientErrorState(
+            error,
+            "Unable to load Procurement Intelligence Centre.",
+          ),
+        }));
       });
 
     return () => {

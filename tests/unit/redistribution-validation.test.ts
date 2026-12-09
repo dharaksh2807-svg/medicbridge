@@ -66,4 +66,16 @@ describe("redistribution authoritative API boundary", () => {
       );
     },
   );
+
+  it("P1 data integrity: does not contaminate live bare RecommendationDTO with mock fixture enrichments", () => {
+    const normalized = normalizeApiRecommendation(fixture.recommendation);
+    expect(normalized.code).toBe(
+      `REC-${fixture.recommendation.id.slice(0, 8).toUpperCase()}`,
+    );
+    expect(normalized.recipientFacility.name).not.toBe(
+      fixture.recipientFacility.name,
+    );
+    expect(normalized.recipientContext.usableAvailableQuantity).toBe(0);
+    expect(normalized.explanation.text).not.toBe(fixture.explanation.text);
+  });
 });

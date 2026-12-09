@@ -326,11 +326,18 @@ export function InventoryPositionSummaryCards({
           <div>
             <CardTitle>Facility Stock Balances (On-Hand vs Reserved vs Blocked)</CardTitle>
             <CardDescription>
-              Authoritative API buckets as of{" "}
-              <span className="mb-mono text-xs text-[#0F172A]">
-                {position.asOf}
-              </span>
-              . Reserved, quarantined, and expired quantities are subsets of physical on-hand.
+              {position.asOf ? (
+                <>
+                  Authoritative API buckets as of{" "}
+                  <span className="mb-mono text-xs text-[#0F172A]">
+                    {position.asOf}
+                  </span>
+                  .
+                </>
+              ) : (
+                "No recorded stock position at this facility yet."
+              )}{" "}
+              Reserved, quarantined, and expired quantities are subsets of physical on-hand.
             </CardDescription>
           </div>
           <ProvenanceBadge provenance={provenance} compact />

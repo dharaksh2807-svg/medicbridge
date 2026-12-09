@@ -530,6 +530,7 @@ describe("Procurement, Transfers, Redistribution, and Navigation UI interactions
     expect(
       screen.getByRole("heading", { name: /Approve Purchase Order PO-002/i }),
     ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Reject$/i })).toBeNull();
   });
 
   it("drives TransfersPipelineClient, ApprovalsWorkspaceClient, transfer modals, and RecommendationInspector", async () => {

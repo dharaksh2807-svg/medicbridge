@@ -408,4 +408,73 @@ describe("Medicines Catalogue/Detail, Global Search, and What-If Simulator UI in
       expect(postCount).toBe(2);
     });
   });
+
+  it("P1 data integrity: excludes mock DEMO categories, omits preview fallback by default, and surfaces batch/ledger 500 errors", async () => {
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.startsWith("/api/v1/medicines")) {
+        return jsonRes({
+          data: [SAMPLE_MEDICINE],
+          pagination: { page: 1, pageSize: 100, total: 1 },
+        });
+      }
+      if (url.includes("/inventory")) {
+        return jsonRes({
+          data: [],
+          pagination: { page: 1, pageSize: 100, total: 0 },
+        });
+      }
+      return jsonRes({}, 404);
+    }) as unknown as typeof fetch;
+
+    render(<MedicineCatalogueClient />);
+    await waitFor(() => {
+      expect(screen.getAllByText(/Amoxicillin/i).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByRole("button", { name: /^DEMO$/i })).toBeNull();
+    cleanup();
+
+    // Unmounted 404 must NOT silently show PREVIEW_MEDICINES by default
+    globalThis.fetch = vi.fn(async () =>
+      new Response("<!DOCTYPE html><html>404</html>", {
+        status: 404,
+        headers: { "content-type": "text/html" },
+      }),
+    ) as unknown as typeof fetch;
+    render(<MedicineCatalogueClient />);
+    await waitFor(() => {
+      expect(screen.queryByText(/Synthetic Medicine X/i)).toBeNull();
+      expect(screen.getAllByText(/ROUTE_NOT_MOUNTED|not yet mounted|unavailable|404/i).length).toBeGreaterThan(0);
+    });
+    cleanup();
+
+    // MedicineDetailClient must NOT inject PREVIEW_AS_OF when inventory is empty and must surface /batches 500
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === `/api/v1/medicines/${MED_ID}`) {
+        return jsonRes({ data: SAMPLE_MEDICINE });
+      }
+      if (url.includes("/inventory")) {
+        return jsonRes({ data: [], pagination: { page: 1, pageSize: 25, total: 0 } });
+      }
+      if (url.includes("/batches") || url.includes("/ledger")) {
+        return jsonRes({ error: { code: "DB_ERROR", message: "Inventory query failed" } }, 500);
+      }
+      return jsonRes({}, 404);
+    }) as unknown as typeof fetch;
+
+    render(
+      <MedicineDetailClient
+        medicineId={MED_ID}
+        actorRoles={["PLATFORM_ADMIN"]}
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByText(/Amoxicillin/i).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText(/2026-12-06/)).toBeNull();
+    await waitFor(() => {
+      expect(screen.getAllByText(/DB_ERROR|Inventory query failed/i).length).toBeGreaterThan(0);
+    });
+  });
 });

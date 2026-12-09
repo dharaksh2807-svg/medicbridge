@@ -22,6 +22,7 @@ import { receiptSchema } from "@/contracts/inventory";
 import type { BatchDTO, MedicineDTO } from "@/contracts/dto";
 import { Button } from "@/components/shared/button";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import { cn } from "@/components/shared/utils";
 import {
   postBatchQuarantine,
@@ -163,7 +164,7 @@ function InventoryEventModalContent({
   batches,
   defaultMedicineId,
   defaultBatchId,
-  defaultConsumedAt = "2026-12-06T00:00:00.000Z",
+  defaultConsumedAt,
 }: InventoryEventModalProps) {
   const [eventKind, setEventKind] = React.useState<InventoryEventKind>(
     initialEventKind,
@@ -178,8 +179,8 @@ function InventoryEventModalContent({
   const [expiryDate, setExpiryDate] = React.useState("2027-06-30");
   const [quantity, setQuantity] = React.useState("1");
   const [quantityDelta, setQuantityDelta] = React.useState("1");
-  const [consumedDate, setConsumedDate] = React.useState(
-    defaultConsumedAt.slice(0, 10),
+  const [consumedDate, setConsumedDate] = React.useState(() =>
+    (defaultConsumedAt || new Date().toISOString()).slice(0, 10),
   );
   const [allocations, setAllocations] = React.useState<Record<string, string>>(
     () => (defaultBatchId ? { [defaultBatchId]: "1" } : {}),
@@ -189,6 +190,12 @@ function InventoryEventModalContent({
     createIdempotencyKey(),
   );
   const [submitting, setSubmitting] = React.useState(false);
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+  useDialogFocus({
+    containerRef: dialogRef,
+    onClose,
+    disabled: submitting,
+  });
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [errorMeta, setErrorMeta] = React.useState<{
     code?: string;
@@ -360,6 +367,8 @@ function InventoryEventModalContent({
         className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
       />
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="inventory-event-modal-title"

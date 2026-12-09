@@ -190,8 +190,9 @@ export function FacilityNetworkPlot({
 
             {/* Metro Cluster Markers */}
             {metroNodes.map((record) => {
-              const lat = record.facility.latitude!;
-              const lng = record.facility.longitude!;
+              const lat = record.facility.latitude;
+              const lng = record.facility.longitude;
+              if (typeof lat !== "number" || typeof lng !== "number") return null;
               const { x, y } = projectPoint(lat, lng);
               const hasAuthoritativeHealth =
                 record.isInUserScope &&

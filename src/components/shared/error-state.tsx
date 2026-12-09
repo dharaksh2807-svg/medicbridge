@@ -109,6 +109,7 @@ export interface ErrorStateProps {
   kind?: ErrorStateKind;
   title?: string;
   message?: string;
+  headingLevel?: "h2" | "h3";
   code?: string;
   requestId?: string;
   currentRoleLabel?: string;
@@ -127,6 +128,7 @@ export function ErrorState({
   kind = "error",
   title,
   message,
+  headingLevel = "h2",
   code,
   requestId,
   currentRoleLabel,
@@ -178,6 +180,7 @@ export function ErrorState({
 
   const cfg = defaults[kind];
   const Icon = cfg.icon;
+  const Heading = headingLevel;
 
   return (
     <div
@@ -194,9 +197,9 @@ export function ErrorState({
         <Icon className={cn("size-6", cfg.iconColor)} aria-hidden="true" />
       </div>
 
-      <h3 className="mt-4 text-[16px] font-semibold text-[#0F172A]">
+      <Heading className="mt-4 text-[16px] font-semibold text-[#0F172A]">
         {title ?? cfg.title}
-      </h3>
+      </Heading>
       <p className="mt-1.5 max-w-md text-sm text-[#475569]">
         {message ?? cfg.message}
       </p>

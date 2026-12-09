@@ -46,6 +46,7 @@ import {
 } from "@/components/shared/status-badge";
 import type { ShellFacilitySummary, UrgencyTier } from "@/components/shared/types";
 import { cn, formatMinorCurrency } from "@/components/shared/utils";
+import { toClientErrorState } from "@/lib/api-response";
 import {
   computeEtaDeadlineMarginMinutes,
   fetchTransferDetail,
@@ -58,9 +59,11 @@ import {
   getReservationStatusMeta,
   getTransferActorPermissions,
   matchesApprovalQueueTab,
-  sortTransfersByOperationalPriority,
-  TransferApiError,
 } from "./api-client";
+import {
+  mergeUpdatedTransferRecord,
+  selectSortedTransfersForFacility,
+} from "./helpers";
 import {
   ApproveTransferModal,
   RejectTransferModal,
@@ -166,29 +169,14 @@ export function ApprovalsWorkspaceClient({
         }
       } catch (err) {
         if (cancelled) return;
-        if (err instanceof TransferApiError) {
-          setPayloadState({
-            key: requestKey,
-            payload: null,
-            error: {
-              kind: err.status === 403 ? "forbidden" : "error",
-              code: err.code,
-              message: err.message,
-              requestId: err.requestId,
-              unmounted: err.unmountedRoute,
-            },
-          });
-        } else {
-          setPayloadState({
-            key: requestKey,
-            payload: null,
-            error: {
-              kind: "error",
-              code: "INTERNAL_ERROR",
-              message: "Unable to load transfer approval queue.",
-            },
-          });
-        }
+        setPayloadState({
+          key: requestKey,
+          payload: null,
+          error: toClientErrorState(
+            err,
+            "Unable to load transfer approval queue.",
+          ),
+        });
       }
     }
 
@@ -209,17 +197,11 @@ export function ApprovalsWorkspaceClient({
   const payload = payloadState.payload;
   const loadError = payloadState.error;
 
-  const allTransfers = React.useMemo(() => {
-    if (!payload) return [];
-    const scoped = shellFacilityId
-      ? payload.transfers.filter(
-          (t) =>
-            t.transfer.donorFacilityId === shellFacilityId ||
-            t.transfer.recipientFacilityId === shellFacilityId,
-        )
-      : payload.transfers;
-    return sortTransfersByOperationalPriority(scoped);
-  }, [payload, shellFacilityId]);
+  const allTransfers = React.useMemo(
+    () =>
+      selectSortedTransfersForFacility(payload?.transfers, shellFacilityId),
+    [payload, shellFacilityId],
+  );
 
   const tabCounts = React.useMemo(
     () => getApprovalQueueTabCounts(allTransfers),
@@ -363,24 +345,9 @@ export function ApprovalsWorkspaceClient({
               ...prev,
               payload: {
                 ...prev.payload,
-                transfers: prev.payload.transfers.map((item) =>
-                  item.transfer.id === targetId
-                    ? {
-                        ...item,
-                        ...updated,
-                        donorFacility:
-                          updated.donorFacility.name.startsWith("Facility ")
-                            ? item.donorFacility
-                            : updated.donorFacility,
-                        recipientFacility:
-                          updated.recipientFacility.name.startsWith("Facility ")
-                            ? item.recipientFacility
-                            : updated.recipientFacility,
-                        medicine: updated.medicine.displayName.startsWith("Medicine ")
-                          ? item.medicine
-                          : updated.medicine,
-                      }
-                    : item,
+                transfers: mergeUpdatedTransferRecord(
+                  prev.payload.transfers,
+                  updated,
                 ),
               },
             }

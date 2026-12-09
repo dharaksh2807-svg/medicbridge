@@ -19,6 +19,7 @@ import {
   StatusBadge,
 } from "@/components/shared/status-badge";
 import { ErrorBanner } from "@/components/shared/error-state";
+import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import { formatMinorCurrency } from "@/components/shared/utils";
 import { IntelligenceApiError, submitRedistributionProposal } from "./api-client";
 import type {
@@ -111,16 +112,14 @@ export function RedistributionProposalDialog({
   const [submissionResult, setSubmissionResult] =
     React.useState<RedistributionProposalSubmissionResult | null>(null);
 
+  const dialogRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
-    closeBtnRef.current?.focus();
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useDialogFocus({
+    containerRef: dialogRef,
+    initialFocusRef: closeBtnRef,
+    onClose,
+  });
 
   const canPropose = canActorProposeRedistribution(
     scope,
@@ -214,6 +213,8 @@ export function RedistributionProposalDialog({
       />
 
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="redistribution-proposal-title"
