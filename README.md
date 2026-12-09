@@ -214,6 +214,8 @@ MEDIBRIDGE_AI_EXPLANATIONS_ENABLED=false npm run test:integration -- --coverage
 
 The integration runner creates a unique `medibridge_test_*` schema, applies all migrations, seeds synthetic fixtures, starts the built app on port 3187, runs the entire suite and removes its schema. `TEST_DATABASE_URL` is mandatory. The runner rejects a target matching the configured application `DATABASE_URL` or `DIRECT_URL`. Keep port 3187 available.
 
+The December 9 architecture report records the latest adapter regressions, serializer compatibility and clean-checkout results. [Final architecture verification](docs/FINAL_ARCHITECTURE.md)
+
 | Judging criterion | Actual evidence and scope |
 | --- | --- |
 | **Code Quality** | Modular services and pure engines, strict TypeScript, shared Zod contracts, three retained migrations. `npm run quality:check` reported `356` source files, `3684` functions, `268` type assertions (`18` non-null, `0` double assertions), `0` dependency cycles, `0` boundary violations, `0` duplicate body groups (eliminating the `6` duplicate groups in `fca6f70`). ESLint (`--max-warnings=0`), `npm run typecheck`, `npm run db:validate`, and `npm run build` passed |
