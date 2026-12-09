@@ -642,6 +642,7 @@ export function ApprovalsWorkspaceClient({
           {visibleTransfers.length === 0 ? (
             <EmptyState
               variant={allTransfers.length === 0 ? "healthy" : "filtered"}
+              headingLevel="h2"
               title={
                 activeTab === "PENDING_APPROVAL" && allTransfers.length > 0
                   ? "No proposals awaiting approval in this scope"

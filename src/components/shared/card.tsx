@@ -13,7 +13,7 @@ export function Card({
     <div
       data-slot="card"
       className={cn(
-        "rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A]",
+        "min-w-0 rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A]",
         className,
       )}
       {...props}

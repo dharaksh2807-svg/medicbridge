@@ -86,43 +86,43 @@ export function ProcurementSupplyChart({
       {
         metric: "Usable Stock",
         units: rec.usableAvailableQuantity,
-        role: "Counted Supply",
+        classification: "Counted Supply",
         color: "#1E40AF",
       },
       {
         metric: "Confirmed Orders",
         units: record.confirmedIncomingOrdersQuantity,
-        role: "Counted Supply",
+        classification: "Counted Supply",
         color: "#0D9488",
       },
       {
         metric: "Approved Transfers",
         units: record.approvedIncomingTransfersQuantity,
-        role: "Counted Supply",
+        classification: "Counted Supply",
         color: "#0284C7",
       },
       {
         metric: "Unapproved Transfers (Excluded)",
         units: record.unapprovedTransfersQuantity,
-        role: "Excluded (0 counted)",
+        classification: "Excluded (0 counted)",
         color: "#94A3B8",
       },
       {
         metric: "Lead-Time Demand",
         units: rec.projectedDemandDuringLeadTime,
-        role: "Demand Requirement",
+        classification: "Demand Requirement",
         color: "#D97706",
       },
       {
         metric: "Safety Stock Floor",
         units: rec.safetyStockQuantity,
-        role: "Policy Buffer",
+        classification: "Policy Buffer",
         color: "#DC2626",
       },
       {
         metric: "Proposed Order",
         units: selectedQuantity,
-        role: "Replenishment Order",
+        classification: "Replenishment Order",
         color: "#2563EB",
       },
     ],
@@ -176,7 +176,7 @@ export function ProcurementSupplyChart({
                     <td className="px-3 py-2 font-medium text-[#0F172A]">
                       {row.metric}
                     </td>
-                    <td className="px-3 py-2 text-[#475569]">{row.role}</td>
+                    <td className="px-3 py-2 text-[#475569]">{row.classification}</td>
                     <td className="mb-tabular px-3 py-2 text-right font-semibold text-[#0F172A]">
                       {row.units.toLocaleString("en-US")}
                     </td>
@@ -217,7 +217,7 @@ export function ProcurementSupplyChart({
                 />
                 <Tooltip
                   formatter={(value: unknown, _name, item) => [
-                    `${Number(value).toLocaleString("en-US")} ${record.medicine.unitOfMeasure} (${(item?.payload as { role?: string } | undefined)?.role ?? ""})`,
+                    `${Number(value).toLocaleString("en-US")} ${record.medicine.unitOfMeasure} (${(item?.payload as { classification?: string } | undefined)?.classification ?? ""})`,
                     "Quantity",
                   ]}
                   contentStyle={{

@@ -185,6 +185,7 @@ npm run quality:check
 npm run lint
 npm run typecheck
 npm run db:validate
+npm run backtest
 npm run build
 MEDIBRIDGE_AI_EXPLANATIONS_ENABLED=false npm run test:integration -- --coverage
 ```
@@ -198,21 +199,23 @@ The integration runner creates a unique `medibridge_test_*` schema, applies all 
 | **Code Quality** | Modular services and pure engines, strict TypeScript, shared Zod contracts, three retained migrations. Lint, typecheck, schema validation and production build passed |
 | **Security** | Real Auth.js/RBAC/scope, separation-of-duties, idempotency and concurrent-stock integration tests. Transactional ledger/audit. Redacted scan results and limitations are documented |
 | **Efficiency** | Accepted-source local medians improved emergency intelligence from 314.1 to 102.5 ms and executive dashboard from 339.1 to 165.3 ms. Five sequential warm samples per endpoint. Small local sample |
-| **Testing** | Local hardening acceptance passed 694 tests across 68 files with zero failures/skips. Added behavioral coverage targets API adapters, authorization/error boundaries, reservation integrity and Gemini output validation |
-| **Accessibility** | Prior accepted-source axe checks reported zero violations across four representative routes at 390 and 1440 px, with keyboard/focus and overflow checks |
+| **Testing** | Integrated acceptance passed 746 tests across 80 files with zero failures/skips. Behavioral coverage includes API adapters, authorization/error boundaries, reservation integrity, UI interactions and Gemini output validation |
+| **Accessibility** | Integrated Playwright/axe acceptance passed all 42 checks across 21 routes at 390 and 1440 px, including keyboard/focus, interactive overlays and overflow checks |
 | **Problem Statement Alignment** | All five requested capabilities connect shortage detection to safe replenishment, expiry rescue and transparent decision support |
 
-The local hardening candidate measured **65.15% statements, 59.27% branches, 53.85% functions and 66.87% lines**. Domain statement coverage was 89.80%. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. Performance/accessibility measurements are reused from the accepted source. The hardening report records before/after maintainability metrics, exact commands, the initial transient HTTP test failure and successful diagnostic retry. [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [Prior submission verification](docs/SUBMISSION_VERIFICATION.md) · [Accepted optimization evidence](docs/FINAL_OPTIMIZATION.md)
+The integrated candidate measured **81.38% statements, 72.29% branches, 74.89% functions and 82.98% lines**. Coverage includes unimported source and excludes generated Prisma/declaration files. HTTP-only execution in the separate server contributes assertions separately. The complete isolated PostgreSQL run passed on its first attempt with server-exit diagnostics enabled. Authenticated local Gemini generation used `gemini-3.1-flash-lite` with no fallback and retained safety disclosures. Hosted performance evidence is historical. [Selective integration evidence](docs/SECOND_SUBMISSION_INTEGRATION.md) · [Code quality hardening](docs/CODE_QUALITY_HARDENING.md) · [Prior submission verification](docs/SUBMISSION_VERIFICATION.md)
+
+`npm run backtest` reproduces chronological forecast holdouts over 84 synthetic series. Rolling-average 7-day horizon WMAPE measured 2.27% on this synthetic dataset. Real-world forecast accuracy remains unvalidated. `npm run test:a11y` checks a running, locally seeded application with privately supplied demo credentials. [Forecast backtesting](docs/FORECAST_BACKTESTING.md)
 
 ## Assumptions and limitations
 
 - Facilities, coordinates, medicine stock, consumption and supplier offers are synthetic. The fixed scenario date supports reproducibility.
-- Forecasts use unvalidated deterministic baselines. Configured policy supplies medicine criticality. Clinical accuracy and real-world impact have not been measured.
+- Forecasts use deterministic baselines evaluated through synthetic holdouts. Configured policy supplies medicine criticality. Clinical accuracy and real-world impact have not been measured.
 - Routing and ETA remain estimates. INR costs remain simulated. Missing shelf-life policy requires human review.
 - AI verification checks schema, grounded numbers, currency units, cited keys and selected safety patterns. It provides bounded safeguards with human review.
 - Throttles are per process. Multi-instance Vercel deployments and worker restarts have separate windows. Distributed abuse controls remain follow-up infrastructure work.
 - Accessibility evidence covers representative automated and keyboard checks. Comprehensive screen-reader and WCAG conformance testing remains outstanding.
-- Hosted release acceptance, live Gemini and evaluator credentials require the owner actions in the release handoff.
+- Hosted release acceptance and evaluator credentials require the owner actions in the release handoff. Local integration acceptance includes fresh live Gemini generation. Owner approval is required before publishing this candidate or deploying.
 
 ## Submission provenance and documentation
 

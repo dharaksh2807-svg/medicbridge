@@ -9,3 +9,4 @@ export * from "./usage-metrics";
 export * from "./demand-forecast";
 export * from "./inventory-projection";
 export * from "./engine";
+export * from "./backtest";

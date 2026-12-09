@@ -174,16 +174,18 @@ export function SchematicNetworkFallback({
     };
   }, [mainNodes]);
 
-  function project(lat: number, lng: number): { x: number; y: number } {
-    const xRatio = (lng - bounds.minLng) / Math.max(0.001, bounds.maxLng - bounds.minLng);
-    const yRatio = (bounds.maxLat - lat) / Math.max(0.001, bounds.maxLat - bounds.minLat);
-    return {
-      x: Math.max(48, Math.min(752, 48 + xRatio * 704)),
-      y: Math.max(44, Math.min(436, 44 + yRatio * 392)),
-    };
-  }
-
   const pointByFacilityId = React.useMemo(() => {
+    const project = (lat: number, lng: number): { x: number; y: number } => {
+      const xRatio =
+        (lng - bounds.minLng) / Math.max(0.001, bounds.maxLng - bounds.minLng);
+      const yRatio =
+        (bounds.maxLat - lat) / Math.max(0.001, bounds.maxLat - bounds.minLat);
+      return {
+        x: Math.max(48, Math.min(752, 48 + xRatio * 704)),
+        y: Math.max(44, Math.min(436, 44 + yRatio * 392)),
+      };
+    };
+
     const map = new Map<string, { x: number; y: number }>();
     for (const node of mainNodes) {
       map.set(
@@ -197,7 +199,6 @@ export function SchematicNetworkFallback({
       });
     }
     return map;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mainNodes, remoteNodes, bounds]);
 
   return (

@@ -149,7 +149,6 @@ export function StockoutTrendChart({
           <>
             <svg
               viewBox={`0 0 ${width} ${height}`}
-              role="img"
               aria-label={`Projected stockout trend chart over ${horizonDays} days`}
               className="h-52 w-full"
             >

@@ -372,8 +372,10 @@ export function DataTable<T>({
                             <ArrowUpDown className="size-3.5 text-[#94A3B8]" aria-hidden="true" />
                           )}
                         </button>
-                      ) : (
+                      ) : col.header ? (
                         col.header
+                      ) : (
+                        <span className="sr-only">Actions</span>
                       )}
                     </th>
                   );
@@ -443,26 +445,54 @@ export function DataTable<T>({
           const rowId = getRowId(row, index);
           const selected = selectedRowId === rowId;
 
+          const cardBodyClick = onRowClick
+            ? (event: React.MouseEvent<HTMLDivElement>) => {
+                const target = event.target as HTMLElement | null;
+                if (target?.closest("a,button,input,select,textarea,[role='button']")) {
+                  return;
+                }
+                onRowClick(row);
+              }
+            : undefined;
+
+          const rowSelectControl = onRowClick ? (
+            <div
+              role="button"
+              tabIndex={0}
+              aria-pressed={selected}
+              onClick={() => onRowClick(row)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onRowClick(row);
+                }
+              }}
+              className={cn(
+                "mb-2.5 flex cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB]",
+                selected
+                  ? "border-[#2563EB] bg-[#EFF6FF] text-[#1E40AF]"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#1E40AF] hover:border-[#2563EB] hover:bg-[#EFF6FF]",
+              )}
+            >
+              <span>{selected ? "Selected Row" : "Select / Inspect Row"}</span>
+              <span aria-hidden="true" className="text-[11px] font-medium text-[#475569]">
+                {selected ? "Active" : "Enter"}
+              </span>
+            </div>
+          ) : null;
+
           if (renderMobileCard) {
             return (
               <div
                 key={rowId}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                role={onRowClick ? "button" : undefined}
-                tabIndex={onRowClick ? 0 : undefined}
-                aria-pressed={onRowClick ? selected : undefined}
-                onKeyDown={onRowClick ? (event) => {
-                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
-                    event.preventDefault();
-                    onRowClick(row);
-                  }
-                } : undefined}
+                onClick={cardBodyClick}
                 className={cn(
                   "rounded-lg border border-[#E2E8F0] bg-white p-4",
-                  onRowClick && "cursor-pointer active:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-[#2563EB]",
+                  onRowClick && "cursor-pointer",
                   selected && "border-[#2563EB] bg-[#EFF6FF]/40",
                 )}
               >
+                {rowSelectControl}
                 {renderMobileCard(row)}
               </div>
             );
@@ -471,33 +501,25 @@ export function DataTable<T>({
           return (
             <div
               key={rowId}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              role={onRowClick ? "button" : undefined}
-              tabIndex={onRowClick ? 0 : undefined}
-              aria-pressed={onRowClick ? selected : undefined}
-              onKeyDown={onRowClick ? (event) => {
-                if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
-                  event.preventDefault();
-                  onRowClick(row);
-                }
-              } : undefined}
+              onClick={cardBodyClick}
               className={cn(
                 "space-y-2 rounded-lg border border-[#E2E8F0] bg-white p-3.5",
-                onRowClick && "cursor-pointer active:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-[#2563EB]",
+                onRowClick && "cursor-pointer",
                 selected && "border-[#2563EB] bg-[#EFF6FF]/40",
               )}
             >
+              {rowSelectControl}
               {visibleColumns.map((col) => (
                 <div
                   key={col.id}
-                  className="flex items-baseline justify-between gap-3 text-xs"
+                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs"
                 >
-                  <span className="font-semibold uppercase tracking-[0.04em] text-[#64748B]">
-                    {col.header}
+                  <span className="shrink-0 font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                    {col.header || "Action"}
                   </span>
                   <span
                     className={cn(
-                      "text-right text-[13px] text-[#0F172A]",
+                      "min-w-0 max-w-full text-right text-[13px] text-[#0F172A]",
                       (col.numeric || col.align === "right") && "mb-tabular",
                       col.mono && "mb-mono text-xs",
                     )}

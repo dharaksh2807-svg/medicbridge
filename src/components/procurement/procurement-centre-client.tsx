@@ -567,7 +567,7 @@ export function ProcurementCentreClient({
           sortable: true,
           sortValue: (r) => `${r.facility.code}-${r.medicine.displayName}`,
           renderCell: (r) => (
-            <div className="min-w-[200px] space-y-1">
+            <div className="min-w-0 space-y-1 sm:min-w-[200px]">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-[#0F172A]">
                   {r.medicine.displayName}
@@ -606,7 +606,7 @@ export function ProcurementCentreClient({
               <span className="font-semibold text-[#0F172A]">
                 {r.recommendation.usableAvailableQuantity.toLocaleString("en-US")}
               </span>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 Safety {r.recommendation.safetyStockQuantity}
               </p>
             </div>
@@ -626,7 +626,7 @@ export function ProcurementCentreClient({
                   ? r.projectedStockAtLeadTime.toLocaleString("en-US")
                   : "Pending"}
               </span>
-              <span className="text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#475569]">
                 {r.averageDailyUsage !== null
                   ? `ADU ${r.averageDailyUsage}/d`
                   : "ADU unknown"}
@@ -749,13 +749,13 @@ export function ProcurementCentreClient({
         id: "facility",
         header: "Facility & Medicine",
         renderCell: (o) => (
-          <div className="min-w-[190px]">
+          <div className="min-w-0 sm:min-w-[190px]">
             <p className="font-semibold text-[#0F172A]">
               {o.facility?.code ?? o.order.facilityId.slice(0, 8)} ·{" "}
               {o.lines[0]?.medicine?.displayName ??
                 `${o.lines.length} medicine line(s)`}
             </p>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#475569]">
               {o.facility?.name ?? "Authorized facility"}
             </p>
           </div>
@@ -769,7 +769,7 @@ export function ProcurementCentreClient({
             <p className="font-medium text-[#0F172A]">
               {o.supplier?.name ?? o.order.supplierId.slice(0, 8)}
             </p>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#475569]">
               {o.supplier
                 ? `${o.supplier.code} · ${o.supplier.leadTimeDays}d lead`
                 : "Supplier"}
@@ -815,7 +815,7 @@ export function ProcurementCentreClient({
             <span className="font-semibold text-[#0F172A]">
               {o.totalReceived} / {o.totalOrdered}
             </span>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#475569]">
               {o.totalRemaining} remaining
             </p>
           </div>
@@ -842,7 +842,7 @@ export function ProcurementCentreClient({
             <span className="font-semibold text-[#0F172A]">
               {formatMinorCurrency(o.order.subtotalMinor, o.order.currency)}
             </span>
-            <p className="text-[11px] text-[#64748B]">SYNTHETIC</p>
+            <p className="text-[11px] text-[#475569]">SYNTHETIC</p>
           </div>
         ),
       },
@@ -1041,17 +1041,18 @@ export function ProcurementCentreClient({
             <div className="space-y-5">
               {/* Filter Bar */}
               <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-white p-3.5">
-                <div className="relative min-w-[220px] flex-1">
+                <div className="relative w-full min-w-0 sm:min-w-[220px] sm:flex-1">
                   <Search
-                    className="pointer-events-none absolute top-2.5 left-3 size-4 text-[#64748B]"
+                    className="pointer-events-none absolute top-2.5 left-3 size-4 text-[#475569]"
                     aria-hidden="true"
                   />
                   <input
                     type="search"
+                    aria-label="Search replenishment recommendations"
                     value={recSearchQuery}
                     onChange={(e) => setRecSearchQuery(e.target.value)}
                     placeholder="Search medicine, facility, supplier, or reason..."
-                    className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-xs text-[#0F172A] placeholder:text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                   />
                 </div>
 
@@ -1059,7 +1060,7 @@ export function ProcurementCentreClient({
                   aria-label="Filter by trigger reason"
                   value={reasonCodeFilter}
                   onChange={(e) => setReasonCodeFilter(e.target.value)}
-                  className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A]"
+                  className="h-9 w-full max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] sm:w-auto"
                 >
                   <option value="ALL">All Trigger Reasons</option>
                   {allReasonCodes.map((code) => (
@@ -1079,7 +1080,7 @@ export function ProcurementCentreClient({
                         | "ALL",
                     )
                   }
-                  className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A]"
+                  className="h-9 w-full max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] sm:w-auto"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="RECOMMENDED">Recommended</option>
@@ -1097,7 +1098,7 @@ export function ProcurementCentreClient({
                       e.target.value as MedicineCriticality | "ALL",
                     )
                   }
-                  className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A]"
+                  className="h-9 w-full max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] sm:w-auto"
                 >
                   <option value="ALL">All Criticalities</option>
                   <option value="CRITICAL">Critical</option>
@@ -1235,17 +1236,18 @@ export function ProcurementCentreClient({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative min-w-[200px]">
+                  <div className="relative w-full min-w-0 sm:w-auto sm:min-w-[200px]">
                     <Search
-                      className="pointer-events-none absolute top-2.5 left-3 size-3.5 text-[#64748B]"
+                      className="pointer-events-none absolute top-2.5 left-3 size-3.5 text-[#475569]"
                       aria-hidden="true"
                     />
                     <input
                       type="search"
+                      aria-label="Search purchase orders"
                       value={poSearchQuery}
                       onChange={(e) => setPoSearchQuery(e.target.value)}
                       placeholder="Search PO, supplier, medicine..."
-                      className="h-8 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-8 text-xs text-[#0F172A]"
+                      className="h-8 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-8 text-xs text-[#0F172A] placeholder:text-[#475569]"
                     />
                   </div>
                   <select

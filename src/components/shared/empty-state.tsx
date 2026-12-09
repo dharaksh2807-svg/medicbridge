@@ -58,6 +58,7 @@ export interface EmptyStateProps {
   variant?: EmptyStateVariant;
   title?: string;
   description?: string;
+  headingLevel?: "h2" | "h3";
   icon?: React.ComponentType<{ className?: string }>;
   actionLabel?: string;
   onAction?: () => void;
@@ -69,6 +70,7 @@ export function EmptyState({
   variant = "default",
   title,
   description,
+  headingLevel = "h3",
   icon,
   actionLabel,
   onAction,
@@ -77,6 +79,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   const cfg = VARIANT_CONFIG[variant];
   const Icon = icon ?? cfg.icon;
+  const Heading = headingLevel;
 
   return (
     <div
@@ -96,9 +99,9 @@ export function EmptyState({
       >
         <Icon className={cn("size-6", cfg.iconClass)} aria-hidden="true" />
       </div>
-      <h3 className="mt-4 text-[15px] font-semibold text-[#0F172A]">
+      <Heading className="mt-4 text-[15px] font-semibold text-[#0F172A]">
         {title ?? cfg.defaultTitle}
-      </h3>
+      </Heading>
       <p className="mt-1.5 max-w-md text-sm text-[#475569]">
         {description ?? cfg.defaultDescription}
       </p>

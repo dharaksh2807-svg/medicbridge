@@ -483,7 +483,7 @@ export function FacilityDetailView({
                       value={stockSearch}
                       onChange={(e) => setStockSearch(e.target.value)}
                       placeholder="Filter medicine code or name..."
-                      className="h-8 w-56 rounded-md border border-[#CBD5E1] bg-white pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#475569] sm:w-56 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                     />
                   </div>
                   <select

@@ -1,3 +1,9 @@
+import {
+  SCENARIO_AS_OF,
+  FIXED_CLOCK,
+  IDS,
+  makeBaseBundle,
+} from "../fixtures/explanation-bundle";
 import { describe, expect, it, vi } from "vitest";
 import { GeminiExplanationProvider } from "@/server/providers/gemini-explanation-provider";
 import {
@@ -13,195 +19,6 @@ import {
   verifyLlmExplanation,
   type ExplanationProvider,
 } from "@/domain/explanations";
-
-const SCENARIO_AS_OF = "2026-12-07T12:00:00.000Z";
-const FIXED_CLOCK = { now: () => new Date(SCENARIO_AS_OF) };
-
-const IDS = {
-  recommendation: "11111111-1111-4111-8111-111111111111",
-  transfer: "22222222-2222-4222-8222-222222222222",
-  recipient: "33333333-3333-4333-8333-333333333333",
-  donor: "44444444-4444-4444-8444-444444444444",
-  medicine: "55555555-5555-4555-8555-555555555555",
-  batch: "66666666-6666-4666-8666-666666666666",
-};
-
-function makeBaseBundle(
-  overrides: Partial<ExplanationFactBundle> = {},
-): ExplanationFactBundle {
-  return {
-    schemaVersion: "1.0",
-    explanationType: "DONOR_SELECTION",
-    asOf: SCENARIO_AS_OF,
-    recommendationId: IDS.recommendation,
-    transferId: null,
-    transferCode: null,
-    purchaseOrderId: null,
-    recipientFacility: {
-      id: IDS.recipient,
-      code: "FAC-JAI-01",
-      name: "Jaipur District Hospital",
-      type: "DISTRICT_HOSPITAL",
-      timezone: "Asia/Kolkata",
-      storageCapabilities: ["AMBIENT", "COLD_CHAIN_2_8C"],
-    },
-    donorFacility: {
-      id: IDS.donor,
-      code: "FAC-AJM-02",
-      name: "Ajmer Regional Depot",
-      type: "REGIONAL_DEPOT",
-      status: "ACTIVE",
-      storageCapabilities: ["AMBIENT", "COLD_CHAIN_2_8C"],
-    },
-    medicineAndBatch: {
-      medicineId: IDS.medicine,
-      canonicalCode: "MED-INS-100",
-      displayName: "Insulin Glargine 100 IU/mL",
-      genericName: "Insulin Glargine",
-      strength: "100 IU/mL",
-      dosageForm: "Vial",
-      unitOfMeasure: "vials",
-      configuredCriticality: "CRITICAL",
-      storageRequirements: ["COLD_CHAIN_2_8C"],
-      batches: [
-        {
-          batchId: IDS.batch,
-          batchNumber: "INS-2026-A1",
-          expiryDate: "2027-03-15",
-          qualityStatus: "RELEASED",
-          usableQuantity: 180,
-          allocatedQuantity: 80,
-          fefoRank: 1,
-        },
-      ],
-    },
-    shortageCause: {
-      primaryCause: "DEMAND_SURGE",
-      urgencyTier: "CRITICAL_IMMINENT",
-      priorityScore: 0.885,
-      demandSurgeRatio: 2.4,
-      reasonCodes: ["STOCKOUT_IMMINENT", "SURGE_HIGH"],
-    },
-    stockoutPrediction: {
-      usableAvailableQuantity: 30,
-      confirmedInboundQuantity: 0,
-      openProposedQuantity: 50,
-      averageDailyUsage: 20,
-      forecastMethod: "ROLLING_AVERAGE",
-      daysOfSupply: 1.5,
-      isCurrentlyStockedOut: false,
-      willStockoutWithinHorizon: true,
-      projectedStockoutAt: "2026-12-09T00:00:00.000Z",
-      daysUntilStockout: 1.5,
-      safetyStockQuantity: 60,
-      safetyStockBreachAt: "2026-12-07T12:00:00.000Z",
-      horizonDays: 14,
-      dataQuality: "SUFFICIENT",
-      uncertaintyLevel: "LOW",
-      clinicalValidationStatus: "UNVALIDATED_PROTOTYPE_BASELINE",
-      provenance: "VERIFIED",
-    },
-    transferQuantity: {
-      requiredQuantityAtArrival: 100,
-      transferableQuantity: 120,
-      recommendedTransferQuantity: 80,
-      cappedByVehicleCapacity: true,
-      maxUnitsPerTrip: 80,
-      suggestedOrderQuantity: null,
-      supplierName: null,
-      supplierLeadTimeDays: null,
-      minimumOrderQuantity: null,
-      packSize: null,
-      unitOfMeasure: "vials",
-    },
-    donorSafetyInformation: {
-      donorSafetyStockQuantity: 60,
-      donorReviewPeriodDays: 7,
-      donorMinProjectedStockOverHorizon: 140,
-      donorPostTransferResidualStock: 100,
-      donorSafetyProtected: true,
-      donorDemandDataLimited: true,
-      visibilityTier: "SCOPED_FACILITY_DETAIL",
-      provenance: "ESTIMATED",
-    },
-    expiryInformation: {
-      asOfFacilityDate: "2026-12-07",
-      earliestBatchExpiryDate: "2027-03-15",
-      daysUntilExpiry: 98,
-      remainingShelfLifeAtArrivalDays: 97,
-      minRemainingShelfLifePolicyDays: 30,
-      shelfLifePolicyMissing: false,
-      potentiallyUnusedQuantity: 0,
-      expiryExposureValueMinor: 0,
-      expiryRiskLevel: "LOW",
-      redistributionSuitability: "SUITABLE",
-      requiresHumanReview: false,
-    },
-    distance: {
-      straightLineDistanceKm: 125.4,
-      roadDistanceKm: 138.2,
-      routeSource: "SIMULATED",
-      retrievedAt: SCENARIO_AS_OF,
-      provenance: "SIMULATED",
-    },
-    eta: {
-      preparationMinutes: 30,
-      handlingMinutes: 20,
-      travelMinutes: 165,
-      receivingMinutes: 25,
-      totalEtaMinutes: 240,
-      expectedArrivalAt: "2026-12-07T16:00:00.000Z",
-      originalExpectedArrivalAt: null,
-      delayMinutes: null,
-      isEstimate: true,
-      provenance: "SIMULATED",
-    },
-    deliveryDeadline: {
-      deliveryDeadlineAt: "2026-12-08T21:00:00.000Z",
-      deliverySafetyBufferMinutes: 180,
-      deadlineMarginMinutes: 1740,
-      feasibility: "ON_TIME",
-      isAlreadyStockedOutRescue: false,
-    },
-    transportationCost: {
-      currency: "INR",
-      fixedVehicleMinor: 50000,
-      distanceCostMinor: 55000,
-      handlingCostMinor: 10000,
-      specialHandlingMinor: 5000,
-      coldChainCostMinor: 25000,
-      totalCostMinor: 145000,
-      costPerUnitMinor: 1813,
-      source: "CONFIGURED_SIMULATION",
-      provenance: "SIMULATED",
-    },
-    constraintsPassed: [
-      {
-        code: "COLD_CHAIN_SUPPORTED",
-        category: "COLD_CHAIN",
-        severity: "INFO",
-        summary: "Cold-chain vehicle and transit window satisfied.",
-        metrics: { maxColdChainTransitMinutes: 360 },
-      },
-    ],
-    constraintsFailed: [],
-    recommendedNextAction: {
-      actionCode: "PROPOSE_TRANSFER_FOR_HUMAN_APPROVAL",
-      summary:
-        "Propose transfer of 80 vials from Ajmer Regional Depot for human approval.",
-      requiredRoles: ["FACILITY_MANAGER", "INVENTORY_OFFICER"],
-      requiresHumanApproval: true,
-      isAutomatedExecutionPermitted: false,
-    },
-    uncertaintyAndProvenance: {
-      hasSimulatedData: true,
-      hasEstimatedData: true,
-      missingFields: [],
-      mandatoryDisclosures: [],
-    },
-    ...overrides,
-  };
-}
 
 function makeMockLlmProvider(
   override: (
@@ -624,26 +441,24 @@ describe("Gemini provider input boundaries", () => {
   ])(
     "rejects malformed narrative fields without string coercion",
     async (override) => {
-      const mock = vi
-        .spyOn(globalThis, "fetch")
-        .mockResolvedValue(
-          Response.json({
-            candidates: [
-              {
-                content: {
-                  parts: [
-                    {
-                      text: JSON.stringify({
-                        ...validNarrative(),
-                        ...override,
-                      }),
-                    },
-                  ],
-                },
+      const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      ...validNarrative(),
+                      ...override,
+                    }),
+                  },
+                ],
               },
-            ],
-          }),
-        );
+            },
+          ],
+        }),
+      );
       try {
         await expect(
           provider().generate(makeBaseBundle(), SCENARIO_AS_OF),
@@ -672,15 +487,13 @@ describe("Gemini provider input boundaries", () => {
   });
 
   it("sanitizes malformed JSON without copying provider text into fallback reasons", async () => {
-    const mock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        Response.json({
-          candidates: [
-            { content: { parts: [{ text: "private-provider-payload" }] } },
-          ],
-        }),
-      );
+    const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        candidates: [
+          { content: { parts: [{ text: "private-provider-payload" }] } },
+        ],
+      }),
+    );
     try {
       const result = await new ExplanationOrchestrator(
         provider(),
@@ -703,15 +516,13 @@ describe("Gemini provider input boundaries", () => {
       fallbackUsed: true,
       recommendationId: "injected",
     };
-    const mock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(
-        Response.json({
-          candidates: [
-            { content: { parts: [{ text: JSON.stringify(narrative) }] } },
-          ],
-        }),
-      );
+    const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify(narrative) }] } },
+        ],
+      }),
+    );
     try {
       const out = await provider().generate(makeBaseBundle(), SCENARIO_AS_OF);
       expect(out).toMatchObject({

@@ -321,7 +321,7 @@ function GlobalSearchDialogContent() {
                                     {item.title}
                                   </span>
                                 </div>
-                                <p className="truncate text-xs text-[#64748B]">
+                                <p className="truncate text-xs text-[#475569]">
                                   {item.subtitle}
                                 </p>
                               </div>

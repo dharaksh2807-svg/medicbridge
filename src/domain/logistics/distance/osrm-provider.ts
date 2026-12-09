@@ -107,7 +107,18 @@ export class OsrmRoutingProvider implements RoutingProvider {
     if (!config.baseUrl || config.baseUrl.trim().length === 0) {
       throw new Error("OsrmRoutingProvider requires a non-empty baseUrl.");
     }
-    this.baseUrl = config.baseUrl.replace(/\/+$/, "");
+    const parsedUrl = new URL(config.baseUrl.trim());
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      throw new Error(
+        `OsrmRoutingProvider requires an http or https baseUrl, received ${parsedUrl.protocol}`,
+      );
+    }
+    if (parsedUrl.username || parsedUrl.password) {
+      throw new Error(
+        "OsrmRoutingProvider baseUrl must not include embedded credentials.",
+      );
+    }
+    this.baseUrl = config.baseUrl.trim().replace(/\/+$/, "");
     this.name = config.providerName ?? "osrm";
     this.timeoutMs = config.timeoutMs ?? 5000;
     this.profileMap = {

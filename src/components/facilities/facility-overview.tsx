@@ -97,24 +97,26 @@ export function FacilityOverview({
                 </dd>
               </div>
               <div className="col-span-2">
-                <dt className="font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+                <dt className="font-semibold uppercase tracking-[0.04em] text-[#475569]">
                   Simulated Coordinates & Address
                 </dt>
-                <dd className="mt-0.5 flex flex-wrap items-center gap-2 text-[#0F172A]">
-                  <MapPin
-                    className="size-3.5 text-[#1E40AF]"
-                    aria-hidden="true"
-                  />
-                  <span className="mb-mono font-medium">
-                    {facility.latitude !== null && facility.longitude !== null
-                      ? `${facility.latitude.toFixed(4)}° N, ${facility.longitude.toFixed(4)}° E`
-                      : "Unset"}
-                  </span>
-                  <ProvenanceBadge provenance="SIMULATED" compact />
+                <dd className="mt-0.5 text-[#0F172A]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <MapPin
+                      className="size-3.5 text-[#1E40AF]"
+                      aria-hidden="true"
+                    />
+                    <span className="mb-mono font-medium">
+                      {facility.latitude !== null && facility.longitude !== null
+                        ? `${facility.latitude.toFixed(4)}° N, ${facility.longitude.toFixed(4)}° E`
+                        : "Unset"}
+                    </span>
+                    <ProvenanceBadge provenance="SIMULATED" compact />
+                  </div>
+                  <p className="mt-0.5 text-xs text-[#475569]">
+                    {facility.address ?? summary.region}
+                  </p>
                 </dd>
-                <p className="mt-0.5 text-xs text-[#64748B]">
-                  {facility.address ?? summary.region}
-                </p>
               </div>
             </dl>
 

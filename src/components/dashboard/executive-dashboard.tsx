@@ -356,7 +356,7 @@ export function ExecutiveDashboard({
                     e.target.value === "ALL" ? null : e.target.value,
                   )
                 }
-                className="h-9 min-w-[220px] rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:w-auto sm:min-w-[220px]"
               >
                 {globalScope || accessibleSelectOptions.length > 1 ? (
                   <option value="ALL">
@@ -382,7 +382,7 @@ export function ExecutiveDashboard({
               <div
                 role="group"
                 aria-label="Dashboard forecast horizon"
-                className="inline-flex h-9 items-center rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5"
+                className="inline-flex max-w-full flex-wrap items-center rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5"
               >
                 {([7, 14, 30] as const).map((days) => (
                   <button
@@ -543,7 +543,7 @@ export function ExecutiveDashboard({
               <div
                 role="group"
                 aria-label="Facility health filter tabs"
-                className="inline-flex rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-xs"
+                className="inline-flex max-w-full flex-wrap rounded-md border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-xs"
               >
                 {(
                   [
@@ -610,7 +610,7 @@ export function ExecutiveDashboard({
                         </span>
                         <FacilityTypeBadge type={row.facility.type} compact />
                         {row.hasSufficientDemandData === false ? (
-                          <span className="text-xs text-[#64748B]">
+                          <span className="text-xs text-[#475569]">
                             Demand data limited
                           </span>
                         ) : (
@@ -685,7 +685,7 @@ export function ExecutiveDashboard({
         </Card>
 
         {/* Right Column: Procurement Alerts + Pending Transfers */}
-        <div className="space-y-5 xl:col-span-5">
+        <div className="min-w-0 space-y-5 xl:col-span-5">
           {/* Procurement Alerts */}
           <Card>
             <CardHeader>
@@ -797,9 +797,9 @@ export function ExecutiveDashboard({
                   {snapshot.activeTransfers.map((row) => (
                   <div
                     key={row.transfer.id}
-                    className="flex items-start justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3 text-xs"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[#E2E8F0] bg-white p-3 text-xs sm:flex-nowrap"
                   >
-                    <div className="min-w-0 space-y-1">
+                    <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="mb-mono font-bold text-[#1E40AF]">
                           {row.transfer.code}

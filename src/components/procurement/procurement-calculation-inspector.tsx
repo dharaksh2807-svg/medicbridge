@@ -220,7 +220,7 @@ export function ProcurementCalculationInspector({
   const packStep = activeSupplier?.packSize ?? 1;
 
   return (
-    <div className="space-y-4" data-testid="procurement-calculation-inspector">
+    <div className="min-w-0 space-y-4" data-testid="procurement-calculation-inspector">
       {/* Header Summary */}
       <Card>
         <CardHeader className="flex-wrap gap-3">
@@ -343,10 +343,10 @@ export function ProcurementCalculationInspector({
             </div>
 
             <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
                 Confirmed Incoming Orders
               </p>
-              <p className="mb-tabular mt-1 text-lg font-bold text-[#0D9488]">
+              <p className="mb-tabular mt-1 text-lg font-bold text-[#0F766E]">
                 +{record.confirmedIncomingOrdersQuantity.toLocaleString("en-US")}
               </p>
               <p className="mt-0.5 text-[11px] text-[#475569]">
@@ -355,10 +355,10 @@ export function ProcurementCalculationInspector({
             </div>
 
             <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
                 Approved Incoming Transfers
               </p>
-              <p className="mb-tabular mt-1 text-lg font-bold text-[#0284C7]">
+              <p className="mb-tabular mt-1 text-lg font-bold text-[#0369A1]">
                 +{record.approvedIncomingTransfersQuantity.toLocaleString("en-US")}
               </p>
               <p className="mt-0.5 text-[11px] text-[#475569]">
@@ -412,11 +412,11 @@ export function ProcurementCalculationInspector({
 
           {/* Explicit Confirmed vs Excluded Unapproved Inbound Segregation */}
           <div className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4]/60 p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#166534]">
+            <div className="min-w-0 rounded-md border border-[#BBF7D0] bg-[#F0FDF4]/60 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#166534]">
                   Confirmed Guaranteed Inbound Supply
-                </h4>
+                </h3>
                 <InboundConfirmationBadge confirmed compact />
               </div>
               {record.confirmedIncomingOrders.length === 0 &&
@@ -429,7 +429,7 @@ export function ProcurementCalculationInspector({
                   {record.confirmedIncomingOrders.map((po) => (
                     <li
                       key={po.id}
-                      className="flex items-center justify-between gap-2 rounded border border-[#BBF7D0] bg-white px-2.5 py-1.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#BBF7D0] bg-white px-2.5 py-1.5"
                     >
                       <span className="min-w-0 truncate">
                         <span className="mb-mono font-semibold">
@@ -446,7 +446,7 @@ export function ProcurementCalculationInspector({
                   {record.approvedIncomingTransfers.map((trf) => (
                     <li
                       key={trf.id}
-                      className="flex items-center justify-between gap-2 rounded border border-[#BAE6FD] bg-white px-2.5 py-1.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#BAE6FD] bg-white px-2.5 py-1.5"
                     >
                       <span className="min-w-0 truncate">
                         <span className="mb-mono font-semibold">
@@ -465,13 +465,13 @@ export function ProcurementCalculationInspector({
             </div>
 
             <div
-              className="rounded-md border border-dashed border-[#FED7AA] bg-[#FFF7ED]/70 p-3.5"
+              className="min-w-0 rounded-md border border-dashed border-[#FED7AA] bg-[#FFF7ED]/70 p-3.5"
               data-testid="excluded-unapproved-supply-panel"
             >
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#9A3412]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.04em] text-[#9A3412]">
                   Unapproved Pipeline (Excluded)
-                </h4>
+                </h3>
                 <InboundConfirmationBadge confirmed={false} compact />
               </div>
               <p className="mt-1 text-[11px] leading-4 text-[#9A3412]">
@@ -479,7 +479,7 @@ export function ProcurementCalculationInspector({
               </p>
               {record.unapprovedTransfers.length === 0 &&
               record.unapprovedOrders.length === 0 ? (
-                <p className="mt-2 text-xs text-[#64748B]">
+                <p className="mt-2 text-xs text-[#475569]">
                   No unapproved transfers or draft/submitted POs pending for this pair.
                 </p>
               ) : (
@@ -487,7 +487,7 @@ export function ProcurementCalculationInspector({
                   {record.unapprovedTransfers.map((trf) => (
                     <li
                       key={trf.id}
-                      className="flex items-center justify-between gap-2 rounded border border-[#FED7AA] bg-white px-2.5 py-1.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#FED7AA] bg-white px-2.5 py-1.5"
                     >
                       <span className="min-w-0 truncate">
                         <span className="mb-mono font-semibold">
@@ -503,7 +503,7 @@ export function ProcurementCalculationInspector({
                   {record.unapprovedOrders.map((po) => (
                     <li
                       key={po.id}
-                      className="flex items-center justify-between gap-2 rounded border border-[#FED7AA] bg-white px-2.5 py-1.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#FED7AA] bg-white px-2.5 py-1.5"
                     >
                       <span className="min-w-0 truncate">
                         <span className="mb-mono font-semibold">
@@ -580,7 +580,7 @@ export function ProcurementCalculationInspector({
                   <p className="font-semibold text-[#0F172A]">
                     Authoritative Server Formula Trace:
                   </p>
-                  <p className="mb-mono mt-1">
+                  <p className="mb-mono mt-1 break-words">
                     confirmedInbound = confirmedIncomingOrders (
                     {record.confirmedIncomingOrdersQuantity}) +
                     approvedIncomingTransfers (
@@ -739,7 +739,7 @@ export function ProcurementCalculationInspector({
                 ) : null}
               </div>
 
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -752,9 +752,9 @@ export function ProcurementCalculationInspector({
                       ),
                     )
                   }
-                  aria-label="Decrease by one pack"
                 >
                   -{packStep}
+                  <span className="sr-only"> decrease by one pack</span>
                 </Button>
                 <input
                   id={`qty-${record.id}`}
@@ -767,16 +767,16 @@ export function ProcurementCalculationInspector({
                     const parsed = Number.parseInt(e.target.value, 10);
                     setProposedQty(Number.isNaN(parsed) ? 0 : parsed);
                   }}
-                  className="mb-tabular h-9 w-28 rounded-md border border-[#CBD5E1] bg-white px-3 text-right text-sm font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                  className="mb-tabular h-9 w-28 rounded-md border border-[#CBD5E1] bg-white px-3 text-right text-sm font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#475569]"
                 />
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={!canModifyQuantity}
                   onClick={() => setProposedQty((q) => q + packStep)}
-                  aria-label="Increase by one pack"
                 >
                   +{packStep}
+                  <span className="sr-only"> increase by one pack</span>
                 </Button>
                 {canModifyQuantity && rec.suggestedOrderQuantity > 0 ? (
                   <Button

@@ -42,7 +42,7 @@ function renderStockoutTimelineCell(item: StockoutRiskItem): React.ReactNode {
           Stocked out now
         </p>
         {item.forecast.safetyStockBreachAt ? (
-          <p className="text-[11px] text-[#64748B]">
+          <p className="text-[11px] text-[#475569]">
             Breached {formatShortUtcDate(item.forecast.safetyStockBreachAt)}
           </p>
         ) : null}
@@ -56,7 +56,7 @@ function renderStockoutTimelineCell(item: StockoutRiskItem): React.ReactNode {
         <p className="text-xs font-medium text-[#475569]">
           Not predicted
         </p>
-        <p className="text-[11px] text-[#64748B]">
+        <p className="text-[11px] text-[#475569]">
           Insufficient history
         </p>
       </div>
@@ -69,7 +69,7 @@ function renderStockoutTimelineCell(item: StockoutRiskItem): React.ReactNode {
         <p className="text-xs font-semibold text-[#854D0E]">
           Breach: {formatUtcDate(item.forecast.safetyStockBreachAt)}
         </p>
-        <p className="text-[11px] text-[#64748B]">
+        <p className="text-[11px] text-[#475569]">
           {item.forecast.projectedStockoutAt
             ? `Depletes ${formatShortUtcDate(item.forecast.projectedStockoutAt)} (outside window)`
             : "No stockout in horizon"}
@@ -86,7 +86,7 @@ function renderStockoutTimelineCell(item: StockoutRiskItem): React.ReactNode {
           : "Not predicted"}
       </p>
       {item.forecast.safetyStockBreachAt ? (
-        <p className="text-[11px] text-[#64748B]">
+        <p className="text-[11px] text-[#475569]">
           Safety breach: {formatShortUtcDate(item.forecast.safetyStockBreachAt)}
         </p>
       ) : null}
@@ -133,7 +133,7 @@ export function StockoutRiskTable({
                 </span>
                 <span className="truncate max-w-[210px]">{row.facility.name}</span>
                 <span className="text-[#94A3B8]">·</span>
-                <span className="mb-mono text-[11px] text-[#64748B]">
+                <span className="mb-mono text-[11px] text-[#475569]">
                   {row.medicine.canonicalCode}
                 </span>
               </div>
@@ -170,7 +170,7 @@ export function StockoutRiskTable({
             <div className="space-y-0.5 text-right">
               <div className="mb-tabular font-semibold text-[#0F172A]">
                 {usable}{" "}
-                <span className="font-normal text-[#64748B]">/ {safety}</span>
+                <span className="font-normal text-[#475569]">/ {safety}</span>
               </div>
               <p
                 className={
@@ -196,7 +196,7 @@ export function StockoutRiskTable({
           if (row.confirmedInboundTotal <= 0) {
             return (
               <div className="text-right">
-                <span className="mb-tabular text-xs text-[#64748B]">0</span>
+                <span className="mb-tabular text-xs text-[#475569]">0</span>
                 {row.unconfirmedSupply.length > 0 ? (
                   <p className="text-[11px] text-[#9A3412]">
                     {row.unconfirmedSupply.length} unconfirmed
@@ -231,10 +231,10 @@ export function StockoutRiskTable({
           if (row.averageDailyUsageDisplay === null) {
             return (
               <div className="text-right">
-                <span className="text-xs font-medium text-[#64748B]">
+                <span className="text-xs font-medium text-[#475569]">
                   Unavailable
                 </span>
-                <p className="text-[11px] text-[#94A3B8]">Sparse history</p>
+                <p className="text-[11px] text-[#475569]">Sparse history</p>
               </div>
             );
           }
@@ -243,8 +243,8 @@ export function StockoutRiskTable({
               <span className="mb-tabular font-semibold text-[#0F172A]">
                 {row.averageDailyUsageDisplay.toFixed(1)}
               </span>{" "}
-              <span className="text-[11px] text-[#64748B]">/ day</span>
-              <p className="text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#475569]">/ day</span>
+              <p className="text-[11px] text-[#475569]">
                 {row.forecast.method === "ROLLING_AVERAGE"
                   ? "Rolling Avg"
                   : "Exp. Smooth"}
@@ -286,7 +286,7 @@ export function StockoutRiskTable({
         renderCell: (row) => (
           <div className="space-y-0.5">
             <DataQualityBadge quality={row.forecast.dataQuality} compact />
-            <p className="mb-tabular text-[11px] text-[#64748B]">
+            <p className="mb-tabular text-[11px] text-[#475569]">
               {row.dataCoverage.observedDays}/{row.dataCoverage.totalWindowDays}d
             </p>
           </div>
@@ -294,7 +294,7 @@ export function StockoutRiskTable({
       },
       {
         id: "action",
-        header: "",
+        header: "Actions",
         align: "right",
         hideable: false,
         renderCell: (row) => (
@@ -370,14 +370,14 @@ export function StockoutRiskTable({
 
           <div className="grid grid-cols-2 gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-xs">
             <div>
-              <p className="text-[11px] text-[#64748B]">Usable / Safety</p>
+              <p className="text-[11px] text-[#475569]">Usable / Safety</p>
               <p className="mb-tabular font-semibold text-[#0F172A]">
                 {row.inventory.usableAvailableQuantity} / {row.safetyStockQuantity}{" "}
                 {row.medicine.unitOfMeasure}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#64748B]">Days Remaining</p>
+              <p className="text-[11px] text-[#475569]">Days Remaining</p>
               <p className="mb-tabular font-semibold text-[#0F172A]">
                 {row.conditionStatus === "ACTUAL_STOCKOUT"
                   ? "0.0 d (Stocked Out)"
@@ -387,7 +387,7 @@ export function StockoutRiskTable({
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#64748B]">Avg Daily Usage</p>
+              <p className="text-[11px] text-[#475569]">Avg Daily Usage</p>
               <p className="mb-tabular font-medium text-[#0F172A]">
                 {row.averageDailyUsageDisplay !== null
                   ? `${row.averageDailyUsageDisplay.toFixed(1)} / day`
@@ -395,7 +395,7 @@ export function StockoutRiskTable({
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#64748B]">Confirmed Supply</p>
+              <p className="text-[11px] text-[#475569]">Confirmed Supply</p>
               <p className="mb-tabular font-medium text-[#075985]">
                 {row.confirmedInboundTotal > 0
                   ? `+${row.confirmedInboundTotal} (${formatShortUtcDate(row.nextConfirmedArrivalAt ?? "")})`

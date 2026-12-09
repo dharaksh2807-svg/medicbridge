@@ -55,6 +55,7 @@ jobs:
       - run: npm run lint
       - run: npm run db:validate
       - run: npm run typecheck
+      - run: npm run backtest
       - run: npm run build
       - name: Run the complete isolated PostgreSQL and HTTP suite once
         run: npm run test:integration -- --coverage

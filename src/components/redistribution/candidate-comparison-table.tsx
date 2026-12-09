@@ -298,7 +298,7 @@ export function CandidateComparisonTable({
                                     <ColdChainBadge requirement="COLD_CHAIN" compact />
                                   ) : null}
                                   {details ? (
-                                    <span className="text-[11px] text-[#64748B]">
+                                    <span className="text-[11px] text-[#475569]">
                                       Post-transfer: {details.donorPostTransferUsable} vs{" "}
                                       {details.donorSafetyStockQuantity} floor
                                     </span>
@@ -325,7 +325,7 @@ export function CandidateComparisonTable({
                                 <p className="text-sm font-bold text-[#0F172A]">
                                   {candidate.transferableQuantity}
                                 </p>
-                                <p className="text-[11px] text-[#64748B]">
+                                <p className="text-[11px] text-[#475569]">
                                   of {requiredQuantity} {unitOfMeasure}
                                 </p>
                                 {candidate.transferableQuantity < requiredQuantity ? (
@@ -342,7 +342,7 @@ export function CandidateComparisonTable({
                             ) : (
                               <div className="space-y-0.5">
                                 <p className="text-sm font-bold text-[#991B1B]">0</p>
-                                <p className="text-[11px] text-[#64748B]">
+                                <p className="text-[11px] text-[#475569]">
                                   Ineligible
                                 </p>
                               </div>
@@ -383,7 +383,7 @@ export function CandidateComparisonTable({
                                   </p>
                                 ))
                               ) : (
-                                <span className="text-[11px] text-[#64748B]">
+                                <span className="text-[11px] text-[#475569]">
                                   {candidate.feasible && candidate.transferableQuantity > 0
                                     ? "Cross-facility batch IDs redacted"
                                     : "No eligible FEFO allocation"}
@@ -415,7 +415,7 @@ export function CandidateComparisonTable({
                                   ? `${candidate.route.roadDistanceKm.toFixed(1)} km road`
                                   : "Road Unknown"}
                               </p>
-                              <p className="text-[11px] text-[#64748B]">
+                              <p className="text-[11px] text-[#475569]">
                                 {candidate.route.straightLineDistanceKm !== null
                                   ? `${candidate.route.straightLineDistanceKm.toFixed(2)} km straight`
                                   : "Straight-line N/A"}
@@ -469,7 +469,7 @@ export function CandidateComparisonTable({
                                   candidate.cost.currency,
                                 )}
                               </p>
-                              <p className="text-[11px] text-[#64748B]">
+                              <p className="text-[11px] text-[#475569]">
                                 {candidate.cost.costPerUnitMinor !== null
                                   ? `${formatMinorCurrency(candidate.cost.costPerUnitMinor, candidate.cost.currency)}/unit`
                                   : "Per-unit N/A"}

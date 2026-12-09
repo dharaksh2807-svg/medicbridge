@@ -444,6 +444,10 @@ export function FacilityDirectoryView({
                 </span>
               </div>
               <div
+                role="progressbar"
+                aria-valuenow={scoreUnavailable ? 0 : row.healthScore}
+                aria-valuemin={0}
+                aria-valuemax={100}
                 aria-label={
                   scoreUnavailable
                     ? "Health score unavailable"

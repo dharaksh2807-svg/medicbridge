@@ -204,8 +204,12 @@ export function LogisticsMapWorkspace({
       if (byQuery) return byQuery;
     }
     return payload.shortages[0] ?? null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [
+    initialMedicineId,
+    initialQueryFacilityId,
+    initialRecipientFacilityId,
+    payload.shortages,
+  ]);
 
   const [selectedShortageId, setSelectedShortageId] = React.useState<string | null>(
     () => initialShortage?.recommendation.id ?? null,
