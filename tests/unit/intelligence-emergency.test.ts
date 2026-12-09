@@ -261,6 +261,7 @@ describe("Emergency Intelligence API client", () => {
           data: {
             asOf: SEEDED_SCENARIO_AS_OF,
             currency: "INR",
+            dataSource: "api",
             routingHealth: "OSRM_LIVE",
             alerts: [MOCK_EMERGENCY_ALERTS[5], MOCK_EMERGENCY_ALERTS[0]],
           },

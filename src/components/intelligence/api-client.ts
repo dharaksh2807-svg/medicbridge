@@ -1,5 +1,11 @@
 import { transferProposalSchema } from "@/contracts/transfers";
-import type { TransferDTO } from "@/contracts/dto";
+import { apiSuccessResponseSchema } from "@/contracts/api-responses";
+import {
+  expiryIntelligenceResponseSchema,
+  emergencyIntelligenceResponseSchema,
+  recalculationResponseSchema,
+} from "@/contracts/intelligence-responses";
+import { transferResponseSchema } from "@/contracts/transfer-responses";
 import type { UrgencyTier } from "@/components/shared/types";
 import {
   asNullableNumber,
@@ -11,6 +17,7 @@ import {
   defaultApiErrorMessage,
   isUnmountedEndpointResponse,
   readApiError,
+  readApiResponse,
 } from "@/lib/api-response";
 import type {
   ActorScopeContext,
@@ -44,6 +51,15 @@ const URGENCY_TIER_RANK: Record<UrgencyTier, number> = {
   MODERATE: 2,
   LOW: 3,
 };
+
+function invalidIntelligenceResponse(requestId?: string): IntelligenceApiError {
+  return new IntelligenceApiError(
+    502,
+    "INVALID_INTELLIGENCE_RESPONSE",
+    "Invalid database-backed intelligence response.",
+    requestId,
+  );
+}
 
 export function sortEmergencyAlertsDeterministically(
   alerts: EmergencyAlertItem[],
@@ -442,21 +458,17 @@ export async function fetchExpiryIntelligence(params: {
     throw await parseErrorResponse(response);
   }
 
+  if (!allowFallback) {
+    const payload = await readApiResponse(
+      response,
+      apiSuccessResponseSchema(expiryIntelligenceResponseSchema),
+      invalidIntelligenceResponse,
+    );
+    return payload.data;
+  }
   const json = (await response.json()) as { data?: unknown };
   const envelopeData = json.data;
   const dataObj = asRecord(envelopeData);
-  if (
-    !allowFallback &&
-    (!Array.isArray(dataObj.batches) ||
-      (dataObj.dataSource !== undefined && dataObj.dataSource !== "api") ||
-      typeof dataObj.asOf !== "string")
-  ) {
-    throw new IntelligenceApiError(
-      502,
-      "INVALID_INTELLIGENCE_RESPONSE",
-      "Database-backed expiry response is unavailable.",
-    );
-  }
   const rawList = Array.isArray(envelopeData)
     ? envelopeData
     : Array.isArray(dataObj.batches)
@@ -517,21 +529,20 @@ export async function fetchEmergencyIntelligence(params: {
     throw await parseErrorResponse(response);
   }
 
+  if (!allowFallback) {
+    const payload = await readApiResponse(
+      response,
+      apiSuccessResponseSchema(emergencyIntelligenceResponseSchema),
+      invalidIntelligenceResponse,
+    );
+    return {
+      ...payload.data,
+      alerts: sortEmergencyAlertsDeterministically(payload.data.alerts),
+    };
+  }
   const json = (await response.json()) as { data?: unknown };
   const envelopeData = json.data;
   const dataObj = asRecord(envelopeData);
-  if (
-    !allowFallback &&
-    (!Array.isArray(dataObj.alerts) ||
-      (dataObj.dataSource !== undefined && dataObj.dataSource !== "api") ||
-      typeof dataObj.asOf !== "string")
-  ) {
-    throw new IntelligenceApiError(
-      502,
-      "INVALID_INTELLIGENCE_RESPONSE",
-      "Database-backed emergency response is unavailable.",
-    );
-  }
   const rawList = Array.isArray(envelopeData)
     ? envelopeData
     : Array.isArray(dataObj.alerts)
@@ -570,11 +581,7 @@ export async function triggerIntelligenceRecalculate(params: {
     }),
   });
 
-  if (
-    response.status === 404 ||
-    response.status === 405 ||
-    response.status === 501
-  ) {
+  if (await isUnmountedEndpointResponse(response)) {
     return {
       status: "endpoint_unavailable",
       message:
@@ -586,6 +593,11 @@ export async function triggerIntelligenceRecalculate(params: {
     throw await parseErrorResponse(response);
   }
 
+  await readApiResponse(
+    response,
+    apiSuccessResponseSchema(recalculationResponseSchema),
+    invalidIntelligenceResponse,
+  );
   return {
     status: "completed",
     message: "Deterministic intelligence snapshots recalculated.",
@@ -623,11 +635,7 @@ export async function submitRedistributionProposal(params: {
     body: JSON.stringify(validated),
   });
 
-  if (
-    response.status === 404 ||
-    response.status === 405 ||
-    response.status === 501
-  ) {
+  if (await isUnmountedEndpointResponse(response)) {
     return {
       status: "endpoint_unavailable",
       message:
@@ -639,12 +647,14 @@ export async function submitRedistributionProposal(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: TransferDTO };
+  const json = await readApiResponse(
+    response,
+    apiSuccessResponseSchema(transferResponseSchema),
+    invalidIntelligenceResponse,
+  );
   return {
     status: "created",
     transfer: json.data,
-    message: json.data?.code
-      ? `Transfer proposal ${json.data.code} created in PROPOSED status.`
-      : "Transfer proposal created in PROPOSED status.",
+    message: `Transfer proposal ${json.data.code} returned in ${json.data.status} status.`,
   };
 }

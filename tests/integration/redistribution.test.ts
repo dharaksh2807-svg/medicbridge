@@ -10,6 +10,13 @@ import {
   logisticsNetworkResponseSchema,
   recommendationRecordSchema,
 } from "@/contracts/phase-three-responses";
+import { z } from "zod";
+import { apiSuccessResponseSchema, paginatedResponseSchema } from "@/contracts/api-responses";
+import { batchResponseSchema, inventoryPositionResponseSchema, ledgerEntryResponseSchema } from "@/contracts/inventory-responses";
+import { purchaseOrderResponseSchema } from "@/contracts/procurement-responses";
+import { transferRecordResponseSchema } from "@/contracts/transfer-responses";
+import { stockoutListResponseSchema, stockoutDetailResponseSchema, expiryIntelligenceResponseSchema, emergencyIntelligenceResponseSchema } from "@/contracts/intelligence-responses";
+import { fetchProcurementRecommendations } from "@/components/procurement/api-client";
 
 const connection = process.env.TEST_DATABASE_URL;
 const schema = connection
@@ -295,6 +302,35 @@ afterAll(async () => {
 });
 
 describe.skipIf(!db || !baseUrl)("Phase 3H database-backed logistics & redistribution HTTP integration", () => {
+  it("accepts real operational and intelligence serializers through the runtime response contracts", async () => {
+    const request = await authenticatedClient("platform_admin");
+    const facilityId = facilityByCode["DEMO-A"];
+    const responses: Array<{ path: string; schema: z.ZodType }> = [
+      { path: `/api/v1/facilities/${facilityId}/inventory`, schema: paginatedResponseSchema(inventoryPositionResponseSchema) },
+      { path: `/api/v1/facilities/${facilityId}/ledger`, schema: paginatedResponseSchema(ledgerEntryResponseSchema) },
+      { path: `/api/v1/facilities/${facilityId}/medicines/${med02Id}/batches`, schema: apiSuccessResponseSchema(z.array(batchResponseSchema)) },
+      { path: "/api/v1/transfers", schema: paginatedResponseSchema(transferRecordResponseSchema) },
+      { path: "/api/v1/purchase-orders", schema: paginatedResponseSchema(purchaseOrderResponseSchema) },
+      { path: "/api/v1/intelligence/stockout", schema: stockoutListResponseSchema },
+      { path: `/api/v1/intelligence/stockout/${facilityId}/${med02Id}`, schema: apiSuccessResponseSchema(stockoutDetailResponseSchema) },
+      { path: "/api/v1/intelligence/expiry", schema: apiSuccessResponseSchema(expiryIntelligenceResponseSchema) },
+      { path: "/api/v1/intelligence/emergency", schema: apiSuccessResponseSchema(emergencyIntelligenceResponseSchema) },
+    ];
+    for (const { path, schema } of responses) {
+      const response = await request(path);
+      expect(response.status, path).toBe(200);
+      const payload: unknown = await response.json();
+      expect(() => schema.parse(payload), path).not.toThrow();
+    }
+    const procurement = await fetchProcurementRecommendations({
+      scope: { userId: randomUUID(), roles: ["PLATFORM_ADMIN"], facilityIds: [], isAdmin: true, scenarioAsOf: asOf },
+      facilityId,
+      fetchImpl: (path) => request(String(path)),
+    });
+    expect(procurement.dataSource).toBe("api");
+    expect(procurement.recommendations.length).toBeGreaterThan(0);
+  });
+
   it("reconciles the flagship against arrival need, complete ETA and inclusive expiry", async () => {
     const medicine = await db!.medicine.findUniqueOrThrow({
       where: { canonicalCode: "DEMO-X" },

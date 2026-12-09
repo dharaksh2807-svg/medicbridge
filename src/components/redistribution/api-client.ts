@@ -2,6 +2,8 @@ import { z } from "zod";
 import { facilityResponseSchema, medicineResponseSchema } from "@/contracts/catalogue-responses";
 import { explanationOutputSchema } from "@/contracts/explanations";
 import { scalarFactsSchema } from "@/contracts/common";
+import { apiSuccessResponseSchema } from "@/contracts/api-responses";
+import { transferResponseSchema } from "@/contracts/transfer-responses";
 import {
   asRecord,
   asString,
@@ -9,8 +11,10 @@ import {
   asNullableNumber,
   asNullableString,
   readApiError,
+  readApiResponse,
   isUnmountedEndpointResponse,
   createIdempotencyKey,
+  deriveIdempotencyKey,
   defaultApiErrorCode,
   defaultApiErrorMessage,
 } from "@/lib/api-response";
@@ -52,6 +56,15 @@ export class RedistributionApiError extends Error {
     super(message);
     this.name = "RedistributionApiError";
   }
+}
+
+function invalidRedistributionResponse(requestId?: string): RedistributionApiError {
+  return new RedistributionApiError(
+    502,
+    "INVALID_RESPONSE",
+    "Invalid redistribution API response.",
+    requestId,
+  );
 }
 
 async function parseErrorResponse(
@@ -398,16 +411,15 @@ export async function fetchRedistributionRecommendations(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
   if (!params.previewFixtures) {
-    if (!redistributionResponseSchema.safeParse(json.data).success)
-      throw new RedistributionApiError(
-        502,
-        "INVALID_RESPONSE",
-        "Invalid redistribution API response.",
-      );
-    return json.data as RedistributionListPayload;
+    const json = await readApiResponse(
+      response,
+      apiSuccessResponseSchema(redistributionResponseSchema),
+      invalidRedistributionResponse,
+    );
+    return json.data;
   }
+  const json = asRecord(await response.json());
   const envelopeData = json.data;
   const dataObj = asRecord(envelopeData);
   const rawList = Array.isArray(envelopeData)
@@ -479,19 +491,13 @@ export async function fetchRedistributionRecommendationDetail(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
-  if (
-    !params.previewFixtures &&
-    !recommendationRecordSchema.safeParse(json.data).success
-  )
-    throw new RedistributionApiError(
-      502,
-      "INVALID_RESPONSE",
-      "Invalid recommendation API response.",
-    );
   const record = params.previewFixtures
-    ? normalizeApiRecommendation(json.data)
-    : (json.data as RedistributionRecommendationRecord);
+    ? normalizeApiRecommendation(asRecord(await response.json()).data)
+    : (await readApiResponse(
+        response,
+        apiSuccessResponseSchema(recommendationRecordSchema),
+        invalidRedistributionResponse,
+      )).data;
 
   const hasProviderRoute = record.recommendation.candidates.some(
     (c) =>
@@ -552,10 +558,14 @@ export async function refreshRedistributionRecommendation(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
+  const json = await readApiResponse(
+    response,
+    apiSuccessResponseSchema(recommendationRecordSchema),
+    invalidRedistributionResponse,
+  );
   return {
     status: "refreshed",
-    record: normalizeApiRecommendation(readRecommendationField(recommendationRecordSchema, json.data)),
+    record: json.data,
     message:
       "Recommendation refreshed against live backend stock and route state.",
   };
@@ -701,6 +711,10 @@ export async function submitRecommendationForApproval(params: {
   });
 
   const fetchFn = params.fetchImpl ?? fetch;
+  const submitIdempotencyKey = await deriveIdempotencyKey(
+    validated.idempotencyKey,
+    "submit",
+  );
   const createResp = await fetchFn("/api/v1/transfers", {
     method: "POST",
     headers: {
@@ -741,13 +755,22 @@ export async function submitRecommendationForApproval(params: {
     throw await parseErrorResponse(createResp);
   }
 
-  const createdJson = (await createResp.json()) as { data: TransferDTO };
-  const createdTransfer = createdJson.data;
-
-  const submitIdempotencyKey = `${validated.idempotencyKey}-submit`.slice(
-    0,
-    128,
+  const createdJson = await readApiResponse(
+    createResp,
+    apiSuccessResponseSchema(transferResponseSchema),
+    invalidRedistributionResponse,
   );
+  const createdTransfer = createdJson.data;
+  if (createdTransfer.status !== "PROPOSED") {
+    return {
+      status: "submitted",
+      transfer: createdTransfer,
+      idempotencyKey: validated.idempotencyKey,
+      reason: validated.reason,
+      message: `Transfer ${createdTransfer.code} is already ${createdTransfer.status}.`,
+    };
+  }
+
   const submitResp = await fetchFn(
     `/api/v1/transfers/${encodeURIComponent(createdTransfer.id)}/submit`,
     {
@@ -762,31 +785,32 @@ export async function submitRecommendationForApproval(params: {
   );
 
   if (await isUnmountedEndpointResponse(submitResp)) {
-    return {
-      status: "submitted",
-      transfer: { ...createdTransfer, status: "PENDING_APPROVAL" },
-      idempotencyKey: validated.idempotencyKey,
-      reason: validated.reason,
-      message: `Transfer ${createdTransfer.code} created in PROPOSED status (submit endpoint awaiting mount).`,
-    };
+    throw new RedistributionApiError(
+      submitResp.status,
+      "TRANSFER_SUBMISSION_UNAVAILABLE",
+      `Transfer ${createdTransfer.code} was saved in ${createdTransfer.status} status. Submission is unavailable. Review the saved proposal before retrying.`,
+      undefined,
+      { transferId: createdTransfer.id },
+    );
   }
 
   if (!submitResp.ok) {
     throw await parseErrorResponse(submitResp);
   }
 
-  const submittedJson = (await submitResp.json()) as { data?: TransferDTO };
-  const finalTransfer = submittedJson.data ?? {
-    ...createdTransfer,
-    status: "PENDING_APPROVAL" as const,
-  };
+  const submittedJson = await readApiResponse(
+    submitResp,
+    apiSuccessResponseSchema(transferResponseSchema),
+    invalidRedistributionResponse,
+  );
+  const finalTransfer = submittedJson.data;
 
   return {
     status: "submitted",
     transfer: finalTransfer,
     idempotencyKey: validated.idempotencyKey,
     reason: validated.reason,
-    message: `Transfer ${finalTransfer.code} submitted for approval (PENDING_APPROVAL). Donor Facility Manager approval is required to reserve FEFO batches.`,
+    message: `Transfer ${finalTransfer.code} returned in ${finalTransfer.status} status. Donor Facility Manager approval is required to reserve FEFO batches.`,
   };
 }
 
@@ -856,7 +880,11 @@ export async function rejectRecommendationOrTransfer(params: {
       if (!response.ok) {
         throw await parseErrorResponse(response);
       }
-      const json = (await response.json()) as { data?: TransferDTO };
+      const json = await readApiResponse(
+        response,
+        apiSuccessResponseSchema(transferResponseSchema),
+        invalidRedistributionResponse,
+      );
       return {
         status: "transfer_rejected",
         transfer: json.data,

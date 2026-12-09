@@ -382,9 +382,9 @@ function makeProcurementFixtures(): {
       recommendations: [rec],
       dataSource: "api",
     },
-    poDraft: makePoView("po-draft-1", "PO-001", "DRAFT", USER_ADMIN_ID),
-    poSubmitted: makePoView("po-sub-1", "PO-002", "SUBMITTED", USER_OTHER_ID),
-    poApproved: makePoView("po-app-1", "PO-003", "APPROVED", USER_OTHER_ID),
+    poDraft: makePoView("10000000-0000-4000-8000-000000000001", "PO-001", "DRAFT", USER_ADMIN_ID),
+    poSubmitted: makePoView("10000000-0000-4000-8000-000000000002", "PO-002", "SUBMITTED", USER_OTHER_ID),
+    poApproved: makePoView("10000000-0000-4000-8000-000000000003", "PO-003", "APPROVED", USER_OTHER_ID),
   };
 }
 
@@ -542,10 +542,10 @@ describe("Procurement, Transfers, Redistribution, and Navigation UI interactions
       scenarioAsOf: AS_OF,
     };
 
-    const proposed = makeTransferView("trf-1", "TRF-001", "PROPOSED", USER_ADMIN_ID);
-    const pending = makeTransferView("trf-2", "TRF-002", "PENDING_APPROVAL", USER_OTHER_ID);
-    const reserved = makeTransferView("trf-3", "TRF-003", "RESERVED", USER_OTHER_ID);
-    const inTransit = makeTransferView("trf-4", "TRF-004", "IN_TRANSIT", USER_OTHER_ID);
+    const proposed = makeTransferView("10000000-0000-4000-8000-000000000004", "TRF-001", "PROPOSED", USER_ADMIN_ID);
+    const pending = makeTransferView("10000000-0000-4000-8000-000000000005", "TRF-002", "PENDING_APPROVAL", USER_OTHER_ID);
+    const reserved = makeTransferView("10000000-0000-4000-8000-000000000006", "TRF-003", "RESERVED", USER_OTHER_ID);
+    const inTransit = makeTransferView("10000000-0000-4000-8000-000000000007", "TRF-004", "IN_TRANSIT", USER_OTHER_ID);
 
     const payload: TransferListPayload = {
       transfers: [proposed, pending, reserved, inTransit],
@@ -564,13 +564,13 @@ describe("Procurement, Transfers, Redistribution, and Navigation UI interactions
         return jsonRes({ data: inTransit.transfer });
       }
       if (url.includes("/api/v1/transfers/") && url.endsWith("/receive")) {
-        return jsonRes({ data: makeTransferView("trf-4", "TRF-004", "COMPLETED").transfer });
+        return jsonRes({ data: makeTransferView("10000000-0000-4000-8000-000000000007", "TRF-004", "COMPLETED").transfer });
       }
       if (url.includes("/api/v1/transfers/") && url.endsWith("/submit")) {
         return jsonRes({ data: pending.transfer });
       }
       if (url.includes("/api/v1/transfers/") && url.endsWith("/reject")) {
-        return jsonRes({ data: makeTransferView("trf-2", "TRF-002", "REJECTED").transfer });
+        return jsonRes({ data: makeTransferView("10000000-0000-4000-8000-000000000005", "TRF-002", "REJECTED").transfer });
       }
       return jsonRes({ data: { transfers: payload.transfers } });
     });
@@ -945,8 +945,8 @@ describe("Procurement, Transfers, Redistribution, and Navigation UI interactions
       isAdmin: true,
       scenarioAsOf: AS_OF,
     };
-    const pendingView = makeTransferView("trf-det-1", "TRF-DET-1", "PENDING_APPROVAL", USER_OTHER_ID);
-    const reservedView = makeTransferView("trf-det-1", "TRF-DET-1", "RESERVED", USER_OTHER_ID);
+    const pendingView = makeTransferView("10000000-0000-4000-8000-000000000008", "TRF-DET-1", "PENDING_APPROVAL", USER_OTHER_ID);
+    const reservedView = makeTransferView("10000000-0000-4000-8000-000000000008", "TRF-DET-1", "RESERVED", USER_OTHER_ID);
 
     const mockFetch: typeof fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input.toString();

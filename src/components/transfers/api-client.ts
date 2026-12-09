@@ -1,4 +1,6 @@
 import {
+  readApiResponse,
+  parseApiResponse,
   asRecord,
   asString,
   asNumber,
@@ -10,6 +12,12 @@ import {
   defaultApiErrorCode,
   defaultApiErrorMessage,
 } from "@/lib/api-response";
+import { z } from "zod";
+import {
+  apiSuccessResponseSchema,
+  responsePaginationSchema,
+} from "@/contracts/api-responses";
+import { transferRecordResponseSchema } from "@/contracts/transfer-responses";
 import { uuidSchema } from "@/contracts/common";
 import {
   transferExceptionSchema,
@@ -605,6 +613,54 @@ function recordNeedsLookup(raw: unknown): boolean {
   return !hasDonor || !hasRecip || !hasMed;
 }
 
+const transferListResponseSchema = z
+  .object({
+    data: z.union([
+      z.array(transferRecordResponseSchema),
+      z
+        .object({
+          items: z.array(transferRecordResponseSchema),
+          pagination: responsePaginationSchema.optional(),
+        })
+        .passthrough(),
+      z
+        .object({
+          transfers: z.array(transferRecordResponseSchema),
+          pagination: responsePaginationSchema.optional(),
+        })
+        .passthrough()
+        // Extraction prefers an items array, so another branch cannot bypass its validation.
+        .refine((value) => !Array.isArray(value.items)),
+    ]),
+    pagination: responsePaginationSchema.optional(),
+  })
+  .passthrough();
+
+function invalidTransferResponse(requestId?: string): TransferApiError {
+  return new TransferApiError(
+    502,
+    "INVALID_RESPONSE",
+    "Invalid transfer API response.",
+    requestId,
+  );
+}
+
+async function readTransferResponse(response: Response) {
+  const payload: unknown = await response.json().catch(() => null);
+  if ("data" in asRecord(payload)) {
+    return parseApiResponse(
+      payload,
+      apiSuccessResponseSchema(transferRecordResponseSchema),
+      invalidTransferResponse,
+    ).data;
+  }
+  return parseApiResponse(
+    payload,
+    transferRecordResponseSchema,
+    invalidTransferResponse,
+  );
+}
+
 export async function fetchTransfers(params: {
   facilityId?: string | null;
   status?: TransferStatus | null;
@@ -631,18 +687,19 @@ export async function fetchTransfers(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as {
-    data?: unknown;
-    pagination?: { page?: number; pageSize?: number; total?: number };
-    meta?: { requestId?: string };
-  };
+  const json = await readApiResponse(
+    response,
+    transferListResponseSchema,
+    invalidTransferResponse,
+  );
 
+  const dataObj = asRecord(json.data);
   const rawArray = Array.isArray(json.data)
     ? json.data
-    : Array.isArray(asRecord(json.data).items)
-      ? (asRecord(json.data).items as unknown[])
-      : Array.isArray(asRecord(json.data).transfers)
-        ? (asRecord(json.data).transfers as unknown[])
+    : Array.isArray(dataObj.items)
+      ? dataObj.items
+      : Array.isArray(dataObj.transfers)
+        ? dataObj.transfers
         : [];
 
   const needsLookups = rawArray.some(recordNeedsLookup);
@@ -653,7 +710,6 @@ export async function fetchTransfers(params: {
   const transfers = rawArray.map((item) =>
     normalizeTransferRecord(item, lookups),
   );
-  const dataObj = asRecord(json.data);
   const paginationObj = json.pagination ?? asRecord(dataObj.pagination);
 
   return {
@@ -698,8 +754,7 @@ export async function fetchTransferDetail(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
-  const rawData = json.data ?? json;
+  const rawData = await readTransferResponse(response);
 
   const lookups = recordNeedsLookup(rawData)
     ? await fetchMetadataLookups(fetchFn)
@@ -726,8 +781,7 @@ export async function fetchTransferDetail(params: {
         } | null;
         const parsed = recommendationRecordSchema.safeParse(recJson?.data);
         if (parsed.success) {
-          recommendationDetail =
-            normalizeApiRecommendation(parsed.data);
+          recommendationDetail = normalizeApiRecommendation(parsed.data);
           const matchingCand =
             recommendationDetail.recommendation.candidates.find(
               (c) => c.donorFacility.id === transfer.transfer.donorFacilityId,
@@ -793,8 +847,7 @@ async function postTransferAction(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
-  const rawData = json.data ?? json;
+  const rawData = await readTransferResponse(response);
   return normalizeTransferRecord(rawData);
 }
 

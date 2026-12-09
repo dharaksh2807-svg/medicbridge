@@ -12,16 +12,27 @@ import {
 import {
   asRecord,
   asString,
-  asNumber,
   asNullableNumber,
   asNullableString,
+  readApiResponse,
+  parseApiResponse,
   readApiError,
   isUnmountedEndpointResponse,
   createIdempotencyKey,
+  deriveIdempotencyKey,
   defaultApiErrorCode,
   defaultApiErrorMessage,
 } from "@/lib/api-response";
-import type { Paginated } from "@/contracts/common";
+import {
+  apiSuccessResponseSchema,
+  responsePaginationSchema,
+} from "@/contracts/api-responses";
+import { stockoutListResponseSchema } from "@/contracts/intelligence-responses";
+import {
+  purchaseOrderResponseSchema,
+  supplierResponseSchema,
+  procurementRecommendationResponseSchema,
+} from "@/contracts/procurement-responses";
 import type {
   FacilityDTO,
   MedicineDTO,
@@ -48,6 +59,8 @@ export class ProcurementApiError extends Error {
     message: string,
     public readonly requestId?: string,
     public readonly details?: unknown,
+    /** Last confirmed creation snapshot. A lost submit response may have committed. */
+    public readonly savedPurchaseOrder?: PurchaseOrderDTO,
   ) {
     super(message);
     this.name = "ProcurementApiError";
@@ -79,6 +92,26 @@ async function parseErrorResponse(
     asNullableString(errorObj.requestId) ?? undefined,
     errorObj.details,
   );
+}
+
+function invalidProcurementResponse(requestId?: string): ProcurementApiError {
+  return new ProcurementApiError(
+    502,
+    "INVALID_RESPONSE",
+    "Invalid procurement API response.",
+    requestId,
+  );
+}
+
+async function readPurchaseOrderResponse(
+  response: Response,
+): Promise<PurchaseOrderDTO> {
+  const payload = await readApiResponse(
+    response,
+    apiSuccessResponseSchema(purchaseOrderResponseSchema),
+    invalidProcurementResponse,
+  );
+  return payload.data;
 }
 
 export function createProcurementIdempotencyKey(prefix = "po"): string {
@@ -257,6 +290,7 @@ export function validateOrderQuantityAgainstOffer(
 async function fetchPaginatedAll<T>(
   path: string,
   fetchFn: typeof fetch,
+  itemSchema: z.ZodType<T>,
 ): Promise<T[]> {
   const response = await fetchFn(path, {
     method: "GET",
@@ -264,23 +298,18 @@ async function fetchPaginatedAll<T>(
     cache: "no-store",
   });
   if (!response.ok) {
-    if (
-      response.status === 401 ||
-      response.status === 403 ||
-      response.status >= 500
-    ) {
-      throw await parseErrorResponse(response);
-    }
-    return [];
+    throw await parseErrorResponse(response);
   }
-  const json = (await response.json()) as Partial<Paginated<T>>;
-  if (!Array.isArray(json.data)) {
-    throw new ProcurementApiError(
-      502,
-      "INVALID_RESPONSE",
-      `Invalid paginated catalogue payload from ${path}.`,
-    );
-  }
+  const json = await readApiResponse(
+    response,
+    z
+      .object({
+        data: z.array(itemSchema),
+        pagination: responsePaginationSchema.optional(),
+      })
+      .passthrough(),
+    invalidProcurementResponse,
+  );
   return json.data;
 }
 
@@ -293,9 +322,21 @@ export async function fetchProcurementCatalogue(
 }> {
   const fetchFn = fetchImpl ?? fetch;
   const [facilities, medicines, suppliers] = await Promise.all([
-    fetchPaginatedAll<FacilityDTO>("/api/v1/facilities?pageSize=100", fetchFn),
-    fetchPaginatedAll<MedicineDTO>("/api/v1/medicines?pageSize=100", fetchFn),
-    fetchPaginatedAll<SupplierDTO>("/api/v1/suppliers?pageSize=100", fetchFn),
+    fetchPaginatedAll(
+      "/api/v1/facilities?pageSize=100",
+      fetchFn,
+      facilityResponseSchema,
+    ),
+    fetchPaginatedAll(
+      "/api/v1/medicines?pageSize=100",
+      fetchFn,
+      medicineResponseSchema,
+    ),
+    fetchPaginatedAll(
+      "/api/v1/suppliers?pageSize=100",
+      fetchFn,
+      supplierResponseSchema,
+    ),
   ]);
   return { facilities, medicines, suppliers };
 }
@@ -311,18 +352,15 @@ async function fetchStockoutContextMap(
     cache: "no-store",
   });
   if (!response.ok) {
-    if (
-      response.status === 401 ||
-      response.status === 403 ||
-      response.status >= 500
-    ) {
-      throw await parseErrorResponse(response);
-    }
-    return new Map();
+    throw await parseErrorResponse(response);
   }
-  const json = (await response.json()) as { data?: StockoutRiskItem[] };
+  const json = await readApiResponse(
+    response,
+    stockoutListResponseSchema,
+    invalidProcurementResponse,
+  );
   const map = new Map<string, StockoutRiskItem>();
-  for (const item of json.data ?? []) {
+  for (const item of json.data) {
     map.set(`${item.facility.id}:${item.medicine.id}`, item);
   }
   return map;
@@ -386,41 +424,40 @@ export function normalizeProcurementRecommendation(
 ): ProcurementRecommendationRecord {
   const obj = asRecord(raw);
   const dtoSource = obj.recommendation ? asRecord(obj.recommendation) : obj;
-  const recommendation: ProcurementRecommendationDTO = {
-    facilityId: asString(dtoSource.facilityId),
-    medicineId: asString(dtoSource.medicineId),
-    usableAvailableQuantity: asNumber(dtoSource.usableAvailableQuantity, 0),
-    projectedDemandDuringLeadTime: asNumber(
-      dtoSource.projectedDemandDuringLeadTime,
-      0,
-    ),
-    confirmedInboundQuantity: asNumber(dtoSource.confirmedInboundQuantity, 0),
-    safetyStockQuantity: asNumber(dtoSource.safetyStockQuantity, 0),
-    suggestedOrderQuantity: asNumber(dtoSource.suggestedOrderQuantity, 0),
-    supplierId: asNullableString(dtoSource.supplierId),
-    estimatedCostMinor: asNullableNumber(dtoSource.estimatedCostMinor),
-    currency: asNullableString(dtoSource.currency),
-    reasonCodes: Array.isArray(dtoSource.reasonCodes)
-      ? dtoSource.reasonCodes.filter((c): c is string => typeof c === "string")
-      : [],
-  };
+  const recommendation: ProcurementRecommendationDTO = parseApiResponse(
+    dtoSource,
+    procurementRecommendationResponseSchema,
+    invalidProcurementResponse,
+  );
 
   const facility =
     (obj.facility == null
       ? undefined
-      : facilityResponseSchema.parse(obj.facility)) ??
+      : parseApiResponse(
+          obj.facility,
+          facilityResponseSchema,
+          invalidProcurementResponse,
+        )) ??
     findFallbackFacility(recommendation.facilityId, context?.facilities);
   const medicine =
     (obj.medicine == null
       ? undefined
-      : medicineResponseSchema.parse(obj.medicine)) ??
+      : parseApiResponse(
+          obj.medicine,
+          medicineResponseSchema,
+          invalidProcurementResponse,
+        )) ??
     findFallbackMedicine(recommendation.medicineId, context?.medicines);
 
   const pairKey = `${recommendation.facilityId}:${recommendation.medicineId}`;
   const stockoutItem = context?.stockoutMap?.get(pairKey);
 
   const supplierOptionsFromPayload = Array.isArray(obj.supplierOptions)
-    ? z.array(supplierOptionSchema).parse(obj.supplierOptions)
+    ? parseApiResponse(
+        obj.supplierOptions,
+        z.array(supplierOptionSchema),
+        invalidProcurementResponse,
+      )
     : null;
   const supplierOptions =
     supplierOptionsFromPayload && supplierOptionsFromPayload.length > 0
@@ -534,7 +571,11 @@ export function normalizeProcurementRecommendation(
       ),
       facts:
         Object.keys(asRecord(rawExplanation.facts)).length > 0
-          ? scalarFactsSchema.parse(rawExplanation.facts)
+          ? parseApiResponse(
+              rawExplanation.facts,
+              scalarFactsSchema,
+              invalidProcurementResponse,
+            )
           : {
               facilityCode: facility.code,
               medicineCode: medicine.canonicalCode,
@@ -551,6 +592,12 @@ export function normalizeProcurementRecommendation(
     dataSource: "api",
   };
 }
+
+const recommendationListDataSchema = z.union([
+  z.array(z.unknown()),
+  z.object({ recommendations: z.array(z.unknown()) }).passthrough(),
+  z.object({ items: z.array(z.unknown()) }).passthrough(),
+]);
 
 export async function fetchProcurementRecommendations(params: {
   scope: ProcurementActorScope;
@@ -571,9 +618,8 @@ export async function fetchProcurementRecommendations(params: {
   });
 
   if (allowFallback && (await isUnmountedEndpointResponse(response))) {
-    const { buildScopedProcurementFallback } = await import(
-      "./mock-procurement-fixtures"
-    );
+    const { buildScopedProcurementFallback } =
+      await import("./mock-procurement-fixtures");
     return buildScopedProcurementFallback(params.scope, params.facilityId);
   }
 
@@ -581,7 +627,11 @@ export async function fetchProcurementRecommendations(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
+  const json = await readApiResponse(
+    response,
+    apiSuccessResponseSchema(recommendationListDataSchema),
+    invalidProcurementResponse,
+  );
   const envelope = asRecord(json.data);
   const rawList = Array.isArray(json.data)
     ? json.data
@@ -640,9 +690,8 @@ export async function generateProcurementRecommendations(params: {
   );
 
   if (allowFallback && (await isUnmountedEndpointResponse(response))) {
-    const { buildScopedProcurementFallback } = await import(
-      "./mock-procurement-fixtures"
-    );
+    const { buildScopedProcurementFallback } =
+      await import("./mock-procurement-fixtures");
     const preview = buildScopedProcurementFallback(
       params.scope,
       params.facilityId,
@@ -658,7 +707,16 @@ export async function generateProcurementRecommendations(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: unknown };
+  const json = await readApiResponse(
+    response,
+    apiSuccessResponseSchema(
+      z.union([
+        recommendationListDataSchema,
+        procurementRecommendationResponseSchema,
+      ]),
+    ),
+    invalidProcurementResponse,
+  );
   const envelope = asRecord(json.data);
   const rawList = Array.isArray(json.data)
     ? json.data
@@ -709,8 +767,7 @@ export function toPurchaseOrderView(
 
   const lines = order.lines.map((line) => ({
     ...line,
-    medicine:
-      context?.medicines?.find((m) => m.id === line.medicineId) ?? null,
+    medicine: context?.medicines?.find((m) => m.id === line.medicineId) ?? null,
     remainingQuantity: Math.max(
       0,
       line.quantityOrdered - line.quantityReceived,
@@ -773,14 +830,16 @@ export async function fetchPurchaseOrders(params: {
     throw await parseErrorResponse(poRes);
   }
 
-  const json = (await poRes.json()) as Partial<Paginated<PurchaseOrderDTO>>;
-  if (!Array.isArray(json.data)) {
-    throw new ProcurementApiError(
-      502,
-      "INVALID_RESPONSE",
-      "Invalid purchase orders payload returned by API.",
-    );
-  }
+  const json = await readApiResponse(
+    poRes,
+    z
+      .object({
+        data: z.array(purchaseOrderResponseSchema),
+        pagination: responsePaginationSchema.optional(),
+      })
+      .passthrough(),
+    invalidProcurementResponse,
+  );
   return {
     orders: json.data.map((po) => toPurchaseOrderView(po, catalogue)),
     pagination: json.pagination ?? { page: 1, pageSize: 50, total: 0 },
@@ -797,6 +856,7 @@ export async function fetchProcurementDetail(params: {
   const fetchFn = params.fetchImpl ?? fetch;
   const allowFallback = params.allowPreviewFallback ?? false;
 
+  let recommendationResponse: Response | undefined;
   if (params.preferredKind === "recommendation") {
     const recResDirect = await fetchFn(
       `/api/v1/procurement/recommendations/${encodeURIComponent(params.id)}`,
@@ -806,6 +866,7 @@ export async function fetchProcurementDetail(params: {
         cache: "no-store",
       },
     );
+    recommendationResponse = recResDirect;
     if (
       recResDirect.status === 401 ||
       recResDirect.status === 403 ||
@@ -814,7 +875,11 @@ export async function fetchProcurementDetail(params: {
       throw await parseErrorResponse(recResDirect);
     }
     if (recResDirect.ok) {
-      const json = (await recResDirect.json()) as { data?: unknown };
+      const json = await readApiResponse(
+        recResDirect,
+        apiSuccessResponseSchema(z.record(z.string(), z.unknown())),
+        invalidProcurementResponse,
+      );
       const [catalogue, stockoutMap] = await Promise.all([
         fetchProcurementCatalogue(fetchFn),
         fetchStockoutContextMap(fetchFn),
@@ -848,8 +913,7 @@ export async function fetchProcurementDetail(params: {
   }
 
   if (poRes.ok) {
-    const json = (await poRes.json()) as { data: PurchaseOrderDTO };
-    const po = json.data;
+    const po = await readPurchaseOrderResponse(poRes);
     const [catalogue, stockoutMap] = await Promise.all([
       fetchProcurementCatalogue(fetchFn),
       fetchStockoutContextMap(fetchFn, po.facilityId),
@@ -891,21 +955,27 @@ export async function fetchProcurementDetail(params: {
   }
 
   // 2. Otherwise inspect procurement recommendation detail or list
-  const recRes = await fetchFn(
-    `/api/v1/procurement/recommendations/${encodeURIComponent(params.id)}`,
-    {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    },
-  );
+  const recRes =
+    recommendationResponse ??
+    (await fetchFn(
+      `/api/v1/procurement/recommendations/${encodeURIComponent(params.id)}`,
+      {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      },
+    ));
 
   if (recRes.status === 401 || recRes.status === 403 || recRes.status >= 500) {
     throw await parseErrorResponse(recRes);
   }
 
   if (recRes.ok) {
-    const json = (await recRes.json()) as { data?: unknown };
+    const json = await readApiResponse(
+      recRes,
+      apiSuccessResponseSchema(z.record(z.string(), z.unknown())),
+      invalidProcurementResponse,
+    );
     const [catalogue, stockoutMap] = await Promise.all([
       fetchProcurementCatalogue(fetchFn),
       fetchStockoutContextMap(fetchFn),
@@ -924,9 +994,8 @@ export async function fetchProcurementDetail(params: {
   }
 
   if (allowFallback && (await isUnmountedEndpointResponse(recRes))) {
-    const { buildScopedProcurementDetailFallback } = await import(
-      "./mock-procurement-fixtures"
-    );
+    const { buildScopedProcurementDetailFallback } =
+      await import("./mock-procurement-fixtures");
     const fallback = buildScopedProcurementDetailFallback(
       params.id,
       params.scope,
@@ -974,6 +1043,9 @@ export async function createPurchaseOrderRequest(params: {
   message: string;
 }> {
   const fetchFn = params.fetchImpl ?? fetch;
+  const submitKey = params.submitImmediately
+    ? await deriveIdempotencyKey(params.idempotencyKey, "submit")
+    : undefined;
   const createResp = await fetchFn("/api/v1/purchase-orders", {
     method: "POST",
     headers: {
@@ -1003,8 +1075,7 @@ export async function createPurchaseOrderRequest(params: {
     throw await parseErrorResponse(createResp);
   }
 
-  const created = ((await createResp.json()) as { data: PurchaseOrderDTO })
-    .data;
+  const created = await readPurchaseOrderResponse(createResp);
   if (!params.submitImmediately) {
     return {
       purchaseOrder: created,
@@ -1012,34 +1083,55 @@ export async function createPurchaseOrderRequest(params: {
       message: `Draft purchase order PO-${created.id.slice(0, 8).toUpperCase()} saved (DRAFT — excluded from confirmed inbound until approved).`,
     };
   }
-
-  const submitKey = `${params.idempotencyKey}-submit`.slice(0, 128);
-  const submitResp = await fetchFn(
-    `/api/v1/purchase-orders/${encodeURIComponent(created.id)}/submit`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        reason: params.reason.trim(),
-        idempotencyKey: submitKey,
-      }),
-    },
-  );
-
-  if (!submitResp.ok) {
-    throw await parseErrorResponse(submitResp);
+  if (created.status !== "DRAFT") {
+    return {
+      purchaseOrder: created,
+      submitted: true,
+      message: `Purchase order PO-${created.id.slice(0, 8).toUpperCase()} is already ${created.status}.`,
+    };
   }
 
-  const submitted = ((await submitResp.json()) as { data: PurchaseOrderDTO })
-    .data;
-  return {
-    purchaseOrder: submitted,
-    submitted: true,
-    message: `Purchase request PO-${submitted.id.slice(0, 8).toUpperCase()} submitted for independent approval (SUBMITTED — awaiting approval).`,
-  };
+  try {
+    const submitResp = await fetchFn(
+      `/api/v1/purchase-orders/${encodeURIComponent(created.id)}/submit`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          reason: params.reason.trim(),
+          idempotencyKey: submitKey,
+        }),
+      },
+    );
+
+    if (!submitResp.ok) throw await parseErrorResponse(submitResp);
+    const submitted = await readPurchaseOrderResponse(submitResp);
+    return {
+      purchaseOrder: submitted,
+      submitted: true,
+      message: `Purchase request PO-${submitted.id.slice(0, 8).toUpperCase()} submitted for independent approval (SUBMITTED — awaiting approval).`,
+    };
+  } catch (error) {
+    const failure =
+      error instanceof ProcurementApiError
+        ? error
+        : new ProcurementApiError(
+            0,
+            "NETWORK_ERROR",
+            "Unable to reach the submission endpoint.",
+          );
+    throw new ProcurementApiError(
+      failure.status,
+      failure.code,
+      `Purchase order ${created.id} was saved. Submission could not be confirmed. Review the saved order before creating another request. ${failure.message}`,
+      failure.requestId,
+      failure.details,
+      created,
+    );
+  }
 }
 
 export async function transitionPurchaseOrderRequest(params: {
@@ -1068,7 +1160,7 @@ export async function transitionPurchaseOrderRequest(params: {
   if (!response.ok) {
     throw await parseErrorResponse(response);
   }
-  return ((await response.json()) as { data: PurchaseOrderDTO }).data;
+  return readPurchaseOrderResponse(response);
 }
 
 export async function rejectPurchaseOrderRequest(params: {
@@ -1109,10 +1201,10 @@ export async function rejectPurchaseOrderRequest(params: {
     throw await parseErrorResponse(response);
   }
 
-  const json = (await response.json()) as { data?: PurchaseOrderDTO };
+  const purchaseOrder = await readPurchaseOrderResponse(response);
   return {
     status: "rejected",
-    purchaseOrder: json.data,
+    purchaseOrder,
     message: "Purchase order rejected.",
   };
 }
@@ -1150,7 +1242,7 @@ export async function receivePurchaseOrderLines(params: {
     throw await parseErrorResponse(response);
   }
 
-  return ((await response.json()) as { data: PurchaseOrderDTO }).data;
+  return readPurchaseOrderResponse(response);
 }
 
 // ---------------------------------------------------------------------------

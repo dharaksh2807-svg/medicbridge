@@ -97,8 +97,13 @@ describe.skipIf(!db)("Extended server services, RBAC boundaries, and error paths
     ]);
 
     facilities = facs;
-    inScopeFacId = facilities[0].id;
-    outOfScopeFacId = facilities[facilities.length - 1].id;
+    // Other integration files add active facilities without stock policies.
+    // Scope assertions need seeded facilities with authoritative health data.
+    const recipient = facilities.find((facility) => facility.code === "DEMO-A");
+    const outside = facilities.find((facility) => facility.code === "DEMO-J");
+    if (!recipient || !outside) throw new Error("Seeded facility fixtures are missing.");
+    inScopeFacId = recipient.id;
+    outOfScopeFacId = outside.id;
     sampleMedicineId = med?.id;
     sampleTransferId = trf?.id;
 
@@ -416,14 +421,14 @@ describe.skipIf(!db)("Extended server services, RBAC boundaries, and error paths
     expect(scopedHealth!.byFacilityId[inScopeFacId]).toBeDefined();
     expect(scopedHealth!.byFacilityId[outOfScopeFacId]).toBeUndefined();
 
-    const detail = await loadFacilityDetailSafe(adminActor, facilities[0].code);
+    const detail = await loadFacilityDetailSafe(adminActor, "DEMO-A");
     expect(detail).not.toBeNull();
-    expect(detail!.summary.facility.id).toBe(facilities[0].id);
+    expect(detail!.summary.facility.id).toBe(inScopeFacId);
     expect(detail!.stockSummary.length).toBeGreaterThan(0);
 
     const deniedDetail = await loadFacilityDetailSafe(
       scopedAuditorActor,
-      facilities[facilities.length - 1].code,
+      outOfScopeFacId,
     );
     expect(deniedDetail).toBeNull();
   });

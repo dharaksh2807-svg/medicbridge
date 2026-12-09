@@ -1,8 +1,25 @@
-import type {
-  ApiError,
-  ApiSuccess,
-  Paginated,
-} from "@/contracts/common";
+import { z } from "zod";
+import {
+  apiSuccessResponseSchema,
+  paginatedResponseSchema,
+  responsePaginationSchema,
+} from "@/contracts/api-responses";
+import {
+  facilityResponseSchema,
+  medicineResponseSchema,
+} from "@/contracts/catalogue-responses";
+import {
+  batchResponseSchema,
+  consumptionResponseSchema,
+  inventoryPositionResponseSchema,
+  ledgerEntryResponseSchema,
+} from "@/contracts/inventory-responses";
+import {
+  readApiError,
+  readApiResponse,
+  defaultApiErrorCode,
+} from "@/lib/api-response";
+import type { ApiError, ApiSuccess, Paginated } from "@/contracts/common";
 import type {
   BatchDTO,
   FacilityDTO,
@@ -92,7 +109,9 @@ export type QuarantineMutationInput = {
   idempotencyKey: string;
 };
 
-function buildQuery(params: Record<string, string | number | undefined>): string {
+function buildQuery(
+  params: Record<string, string | number | undefined>,
+): string {
   const sp = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && String(value).trim() !== "") {
@@ -103,18 +122,9 @@ function buildQuery(params: Record<string, string | number | undefined>): string
   return qs ? `?${qs}` : "";
 }
 
-function isStructuredApiError(payload: unknown): payload is ApiError {
-  if (!payload || typeof payload !== "object") return false;
-  const err = (payload as { error?: unknown }).error;
-  if (!err || typeof err !== "object") return false;
-  return (
-    typeof (err as { code?: unknown }).code === "string" &&
-    typeof (err as { message?: unknown }).message === "string"
-  );
-}
-
 async function requestJson<T>(
   url: string,
+  schema: z.ZodType<T>,
   init?: RequestInit,
 ): Promise<ApiCallResult<T>> {
   let response: Response;
@@ -140,31 +150,47 @@ async function requestJson<T>(
     };
   }
 
-  let parsed: unknown = null;
-  const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("application/json")) {
+  if (response.ok) {
     try {
-      parsed = await response.json();
-    } catch {
-      parsed = null;
+      const data = await readApiResponse(
+        response,
+        schema,
+        (requestId) =>
+          new ApiClientError(
+            502,
+            "INVALID_RESPONSE",
+            "Invalid inventory API response.",
+            requestId,
+          ),
+      );
+      return { ok: true, status: response.status, data, source: "LIVE_API" };
+    } catch (error) {
+      if (!(error instanceof ApiClientError)) throw error;
+      return {
+        ok: false,
+        status: error.status,
+        unmountedRoute: false,
+        error: {
+          code: error.code,
+          message: error.message,
+          requestId: error.requestId ?? "client-invalid-response",
+        },
+      };
     }
   }
 
-  if (response.ok) {
-    return {
-      ok: true,
-      status: response.status,
-      data: parsed as T,
-      source: "LIVE_API",
-    };
-  }
-
-  if (isStructuredApiError(parsed)) {
+  const error = await readApiError(response);
+  if (error.code !== undefined && error.message !== undefined) {
     return {
       ok: false,
       status: response.status,
       unmountedRoute: false,
-      error: parsed.error,
+      error: {
+        ...error,
+        code: error.code,
+        message: error.message,
+        requestId: error.requestId ?? `http-${response.status}`,
+      },
     };
   }
 
@@ -175,14 +201,9 @@ async function requestJson<T>(
     status: response.status,
     unmountedRoute: isUnmounted,
     error: {
-      code:
-        response.status === 401
-          ? "UNAUTHENTICATED"
-          : response.status === 403
-            ? "FORBIDDEN"
-            : isUnmounted
-              ? "ROUTE_NOT_MOUNTED"
-              : "INTERNAL_ERROR",
+      code: isUnmounted
+        ? "ROUTE_NOT_MOUNTED"
+        : defaultApiErrorCode(response.status),
       message: isUnmounted
         ? `Approved API endpoint (${url.split("?")[0]}) is not yet mounted in this branch.`
         : `Request failed with HTTP ${response.status}.`,
@@ -201,28 +222,37 @@ export async function fetchMedicines(
     category: params.category,
     criticality: params.criticality,
   });
-  return requestJson<Paginated<MedicineDTO>>(`/api/v1/medicines${query}`);
+  return requestJson(
+    `/api/v1/medicines${query}`,
+    paginatedResponseSchema(medicineResponseSchema),
+  );
 }
 
 export async function fetchMedicineById(
   medicineId: string,
 ): Promise<ApiCallResult<ApiSuccess<MedicineDTO>>> {
-  return requestJson<ApiSuccess<MedicineDTO>>(
+  return requestJson(
     `/api/v1/medicines/${encodeURIComponent(medicineId)}`,
+    apiSuccessResponseSchema(medicineResponseSchema),
   );
 }
 
-export async function fetchFacilities(params: {
-  page?: number;
-  pageSize?: number;
-  q?: string;
-} = {}): Promise<ApiCallResult<Paginated<FacilityDTO>>> {
+export async function fetchFacilities(
+  params: {
+    page?: number;
+    pageSize?: number;
+    q?: string;
+  } = {},
+): Promise<ApiCallResult<Paginated<FacilityDTO>>> {
   const query = buildQuery({
     page: params.page ?? 1,
     pageSize: params.pageSize ?? 50,
     q: params.q,
   });
-  return requestJson<Paginated<FacilityDTO>>(`/api/v1/facilities${query}`);
+  return requestJson(
+    `/api/v1/facilities${query}`,
+    paginatedResponseSchema(facilityResponseSchema),
+  );
 }
 
 export async function fetchFacilityInventory(
@@ -235,8 +265,9 @@ export async function fetchFacilityInventory(
     page: params.page ?? 1,
     pageSize: params.pageSize ?? 50,
   });
-  return requestJson<Paginated<InventoryPositionDTO>>(
+  return requestJson(
     `/api/v1/facilities/${encodeURIComponent(facilityId)}/inventory${query}`,
+    paginatedResponseSchema(inventoryPositionResponseSchema),
   );
 }
 
@@ -244,16 +275,20 @@ export async function fetchFacilityMedicineBatches(
   facilityId: string,
   medicineId: string,
 ): Promise<ApiCallResult<ApiSuccess<BatchDTO[]> | Paginated<BatchDTO>>> {
-  return requestJson<ApiSuccess<BatchDTO[]> | Paginated<BatchDTO>>(
+  return requestJson(
     `/api/v1/facilities/${encodeURIComponent(facilityId)}/medicines/${encodeURIComponent(medicineId)}/batches`,
+    apiSuccessResponseSchema(z.array(batchResponseSchema)).extend({
+      pagination: responsePaginationSchema.optional(),
+    }),
   );
 }
 
 export async function fetchBatchById(
   batchId: string,
 ): Promise<ApiCallResult<ApiSuccess<BatchDTO>>> {
-  return requestJson<ApiSuccess<BatchDTO>>(
+  return requestJson(
     `/api/v1/batches/${encodeURIComponent(batchId)}`,
+    apiSuccessResponseSchema(batchResponseSchema),
   );
 }
 
@@ -268,44 +303,58 @@ export async function fetchFacilityLedger(
     medicineId: params.medicineId,
     eventType: params.eventType,
   });
-  return requestJson<Paginated<LedgerEntryDTO>>(
+  return requestJson(
     `/api/v1/facilities/${encodeURIComponent(facilityId)}/ledger${query}`,
+    paginatedResponseSchema(ledgerEntryResponseSchema),
   );
 }
 
 export async function postInventoryReceipt(
   body: ReceiptMutationInput,
 ): Promise<ApiCallResult<ApiSuccess<unknown>>> {
-  return requestJson<ApiSuccess<unknown>>("/api/v1/inventory/receipts", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  return requestJson(
+    "/api/v1/inventory/receipts",
+    apiSuccessResponseSchema(batchResponseSchema),
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export async function postInventoryConsumption(
   body: ConsumptionMutationInput,
 ): Promise<ApiCallResult<ApiSuccess<unknown>>> {
-  return requestJson<ApiSuccess<unknown>>("/api/v1/inventory/consumption", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  return requestJson(
+    "/api/v1/inventory/consumption",
+    apiSuccessResponseSchema(consumptionResponseSchema),
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export async function postInventoryAdjustment(
   body: AdjustmentMutationInput,
 ): Promise<ApiCallResult<ApiSuccess<unknown>>> {
-  return requestJson<ApiSuccess<unknown>>("/api/v1/inventory/adjustments", {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  return requestJson(
+    "/api/v1/inventory/adjustments",
+    apiSuccessResponseSchema(batchResponseSchema),
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 export async function postBatchQuarantine(
   batchId: string,
   body: QuarantineMutationInput,
 ): Promise<ApiCallResult<ApiSuccess<BatchDTO>>> {
-  return requestJson<ApiSuccess<BatchDTO>>(
+  return requestJson(
     `/api/v1/batches/${encodeURIComponent(batchId)}/quarantine`,
+    apiSuccessResponseSchema(batchResponseSchema),
     {
       method: "POST",
       body: JSON.stringify(body),
@@ -317,8 +366,9 @@ export async function postBatchReleaseQuarantine(
   batchId: string,
   body: QuarantineMutationInput,
 ): Promise<ApiCallResult<ApiSuccess<BatchDTO>>> {
-  return requestJson<ApiSuccess<BatchDTO>>(
+  return requestJson(
     `/api/v1/batches/${encodeURIComponent(batchId)}/release-quarantine`,
+    apiSuccessResponseSchema(batchResponseSchema),
     {
       method: "POST",
       body: JSON.stringify(body),

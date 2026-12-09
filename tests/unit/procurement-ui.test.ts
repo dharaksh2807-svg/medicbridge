@@ -715,11 +715,10 @@ describe("procurement response validation", () => {
     (enrichment) => {
       expect(() =>
         normalizeProcurementRecommendation({
-          facilityId: PROCUREMENT_FACILITY_IDS["DEMO-A"],
-          medicineId: PROCUREMENT_MEDICINE_IDS["SYN-MED-02"],
+          ...MOCK_PROCUREMENT_RECORDS[0].recommendation,
           ...enrichment,
         }),
-      ).toThrow();
+      ).toThrow(ProcurementApiError);
     },
   );
 

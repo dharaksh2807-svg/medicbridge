@@ -29,6 +29,7 @@ import { ExpiryWorkspace } from "@/components/intelligence/expiry-workspace";
 import { EmergencyWorkspace } from "@/components/intelligence/emergency-workspace";
 import { StockoutDashboard } from "@/components/intelligence/stockout/stockout-dashboard";
 import { MOCK_STOCKOUT_DETAILS } from "@/components/intelligence/stockout/mock-stockout-data";
+import { MOCK_EXPIRY_BATCHES } from "@/components/intelligence/mock-intelligence-fixtures";
 import {
   DataTable,
   type DataTableColumn,
@@ -223,6 +224,7 @@ describe("Facilities, Logistics, Stockout Dashboard, and DataTable UI interactio
               asOf: "2026-12-06T00:00:00.000Z",
             },
           ],
+          pagination: { page: 1, pageSize: 100, total: 1 },
         });
       }
       if (url.includes("/api/v1/facilities")) {
@@ -234,7 +236,7 @@ describe("Facilities, Logistics, Stockout Dashboard, and DataTable UI interactio
       if (url.includes("/api/v1/intelligence/stockout")) {
         return jsonRes({
           asOf: "2026-12-06T00:00:00.000Z",
-          data: [{ ...sampleStockout, facility: FAC_0 }],
+          data: [{ ...sampleStockout, facility: FAC_0, isMockFixture: false }],
         });
       }
       if (url.includes("/api/v1/intelligence/expiry")) {
@@ -242,8 +244,12 @@ describe("Facilities, Logistics, Stockout Dashboard, and DataTable UI interactio
           data: {
             dataSource: "api",
             asOf: "2026-12-06T00:00:00.000Z",
+            currency: "INR",
+            horizonSummaries: [],
+            hasMissingConsumptionFallback: false,
             batches: [
               {
+                ...MOCK_EXPIRY_BATCHES[0],
                 batchId: "b-exp-1",
                 facilityId: FAC_0.id,
                 facilityCode: FAC_0.code,
@@ -258,7 +264,7 @@ describe("Facilities, Logistics, Stockout Dashboard, and DataTable UI interactio
                 batchNumber: "EXP-12",
                 expiryDate: "2026-12-18",
                 daysUntilExpiry: 12,
-                expiryWindow: "WITHIN_30_DAYS",
+                expiryWindow: "15D",
                 qualityStatus: "RELEASED",
                 physicalQuantity: 80,
                 reservedQuantity: 0,
@@ -516,7 +522,7 @@ describe("Facilities, Logistics, Stockout Dashboard, and DataTable UI interactio
       void _fs;
       void _pi;
       void _mv;
-      return risk;
+      return { ...risk, isMockFixture: false };
     });
 
     vi.stubGlobal(
@@ -532,7 +538,7 @@ describe("Facilities, Logistics, Stockout Dashboard, and DataTable UI interactio
           });
         }
         if (url.includes("/api/v1/intelligence/stockout/")) {
-          return jsonRes({ data: MOCK_STOCKOUT_DETAILS[0] });
+          return jsonRes({ data: { ...MOCK_STOCKOUT_DETAILS[0], isMockFixture: false } });
         }
         return jsonRes({
           asOf: "2026-12-06T00:00:00.000Z",

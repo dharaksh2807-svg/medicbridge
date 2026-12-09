@@ -191,6 +191,15 @@ Credentialed verification confirmed this model is available and generated an app
 
 ## Verification and judging evidence
 
+Database-independent development requires no private environment file or database connection.
+
+```sh
+npm ci
+npm test
+```
+
+`npm test` generates the Prisma client before test discovery. Database/HTTP tests skip when their opt-in environment is absent. `npm run test:coverage` uses the same generation step.
+
 Build before running the complete database/HTTP suite. Explicitly set `TEST_DATABASE_URL` to isolated local PostgreSQL with create-schema permission.
 
 ```sh
@@ -203,9 +212,7 @@ npm run build
 MEDIBRIDGE_AI_EXPLANATIONS_ENABLED=false npm run test:integration -- --coverage
 ```
 
-The integration runner creates a unique `medibridge_test_*` schema, applies all migrations, seeds synthetic fixtures, starts the built app on port 3187, runs the entire suite and removes its schema. `DIRECT_URL` is a fallback connection, so explicitly supply the local test URL. Keep port 3187 available.
-
-`npm test` and `npm run test:coverage` support database-independent development. Database/HTTP tests skip when their opt-in environment is absent.
+The integration runner creates a unique `medibridge_test_*` schema, applies all migrations, seeds synthetic fixtures, starts the built app on port 3187, runs the entire suite and removes its schema. `TEST_DATABASE_URL` is mandatory. The runner rejects a target matching the configured application `DATABASE_URL` or `DIRECT_URL`. Keep port 3187 available.
 
 | Judging criterion | Actual evidence and scope |
 | --- | --- |

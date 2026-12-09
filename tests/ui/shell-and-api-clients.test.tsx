@@ -327,6 +327,7 @@ describe("ShellProvider state orchestration, procurement inspector, and API clie
         const url = typeof input === "string" ? input : input.toString();
         if (url.includes("/api/v1/facilities")) return jsonRes({ data: [FAC_0, FAC_1] });
         if (url.includes("/api/v1/medicines")) return jsonRes({ data: [SAMPLE_MED] });
+        if (url.includes("/api/v1/intelligence/stockout")) return jsonRes({ data: [] });
         if (url.includes("/api/v1/suppliers")) {
           return jsonRes({
             data: [
@@ -481,8 +482,14 @@ describe("ShellProvider state orchestration, procurement inspector, and API clie
       estimatedArrivalAt: null,
     };
 
-    const fetchMock: typeof fetch = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchMock: typeof fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/transfers" && init?.method === "POST") {
+        return jsonRes({ data: trfDto }, 201);
+      }
+      if (url.endsWith("/submit")) {
+        return jsonRes({ data: { ...trfDto, status: "PENDING_APPROVAL" } });
+      }
       if (url.includes("/api/v1/explanations")) {
         return jsonRes({
           data: {

@@ -1,5 +1,6 @@
 import { logisticsNetworkResponseSchema, routeResponseSchema } from "@/contracts/phase-three-responses";
 import {
+  readApiResponse,
   asNullableNumber,
   asNullableString,
   asNumber,
@@ -9,6 +10,7 @@ import {
   defaultApiErrorMessage,
   readApiError,
 } from "@/lib/api-response";
+import { apiSuccessResponseSchema } from "@/contracts/api-responses";
 import type {
   CostEstimateDTO,
   DonorCandidateDTO,
@@ -55,6 +57,15 @@ export class LogisticsApiError extends Error {
     super(message);
     this.name = "LogisticsApiError";
   }
+}
+
+function invalidLogisticsResponse(requestId?: string): LogisticsApiError {
+  return new LogisticsApiError(
+    502,
+    "INVALID_RESPONSE",
+    "Invalid logistics API response.",
+    requestId,
+  );
 }
 
 async function parseApiError(response: Response): Promise<LogisticsApiError> {
@@ -218,10 +229,12 @@ export async function fetchLogisticsNetworkSnapshot(params: {
     try {
       const response = await fetcher("/api/v1/logistics/network", { cache: "no-store", headers: { Accept: "application/json" } });
       if (!response.ok) throw await parseApiError(response);
-      const json = asRecord(await response.json());
-      if (!logisticsNetworkResponseSchema.safeParse(json.data).success)
-        throw new LogisticsApiError(502, "INVALID_RESPONSE", "Invalid logistics API response.");
-      return json.data as LogisticsNetworkPayload;
+      const json = await readApiResponse(
+        response,
+        apiSuccessResponseSchema(logisticsNetworkResponseSchema),
+        invalidLogisticsResponse,
+      );
+      return json.data;
     } catch (error) {
       if (error instanceof LogisticsApiError) throw error;
       throw new LogisticsApiError(503, "NETWORK_UNAVAILABLE", "Logistics service is unavailable.");
@@ -352,9 +365,12 @@ export async function evaluateCorridorRoute(params: {
       body: JSON.stringify({ originFacilityId: origin.id, destinationFacilityId: destination.id }),
     });
     if (!response.ok) throw await parseApiError(response);
-    const json = asRecord(await response.json());
-    if (!routeResponseSchema.safeParse(json.data).success) throw new LogisticsApiError(502, "INVALID_RESPONSE", "Invalid route API response.");
-    const route = json.data as RouteDTO & { waypoints?: Array<[number, number]> };
+    const json = await readApiResponse(
+      response,
+      apiSuccessResponseSchema(routeResponseSchema),
+      invalidLogisticsResponse,
+    );
+    const route = json.data;
     return { ...route, id: `route-${origin.id}-${destination.id}`, originCode: origin.code, destinationCode: destination.code, notes: "Server-calculated route. Road geometry unavailable unless supplied by provider or fixture.", waypoints: route.waypoints ?? [] };
   }
   const fetcher = params.fetchImpl ?? fetch;

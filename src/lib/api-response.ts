@@ -1,3 +1,5 @@
+import type { z } from "zod";
+
 /** Untrusted API error envelopes are decoded once before domain-specific mapping. */
 export interface ApiErrorFields {
   code?: string;
@@ -47,6 +49,31 @@ export async function readApiError(
   };
 }
 
+/** Decode a success body once, preserving each adapter's public error type. */
+export async function readApiResponse<T>(
+  response: Response,
+  schema: z.ZodType<T>,
+  invalidResponse: (requestId?: string) => Error,
+): Promise<T> {
+  const payload: unknown = await response.json().catch(() => null);
+  return parseApiResponse(payload, schema, invalidResponse);
+}
+
+export function parseApiResponse<T>(
+  payload: unknown,
+  schema: z.ZodType<T>,
+  invalidResponse: (requestId?: string) => Error,
+): T {
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) {
+    const requestId = asRecord(asRecord(payload).meta).requestId;
+    throw invalidResponse(
+      typeof requestId === "string" ? requestId : undefined,
+    );
+  }
+  return parsed.data;
+}
+
 /** A structured 404 is an application error. Preserve its body for the caller. */
 export async function isUnmountedEndpointResponse(
   response: Response,
@@ -66,6 +93,22 @@ export function createIdempotencyKey(prefix: string): string {
     return `${prefix}-${crypto.randomUUID()}`;
   }
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** Derive a retry-stable action key without truncating distinct request identities. */
+export async function deriveIdempotencyKey(
+  key: string,
+  action: string,
+): Promise<string> {
+  const combined = `${key}-${action}`;
+  if (combined.length <= 128) return combined;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify([key, action])),
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 const commonErrorCodes: Readonly<Record<number, string>> = {

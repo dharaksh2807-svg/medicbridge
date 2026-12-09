@@ -183,6 +183,7 @@ describe("Phase 2L production intelligence boundaries", () => {
           data: {
             asOf: scope.scenarioAsOf,
             dataSource: "api",
+            currency: "INR",
             alerts: [
               {
                 ...MOCK_EMERGENCY_ALERTS[0],

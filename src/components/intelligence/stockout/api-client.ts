@@ -1,11 +1,17 @@
-import type { ApiSuccess, Paginated } from "@/contracts/common";
-import type { FacilityDTO, ForecastDTO, MedicineDTO } from "@/contracts/dto";
+import { apiSuccessResponseSchema } from "@/contracts/api-responses";
+import {
+  stockoutListResponseSchema,
+  stockoutDetailResponseSchema,
+  recalculationResponseSchema,
+} from "@/contracts/intelligence-responses";
+import type { FacilityDTO, MedicineDTO } from "@/contracts/dto";
 import {
   asNullableString,
   defaultApiErrorCode,
   defaultApiErrorMessage,
   isUnmountedEndpointResponse,
   readApiError,
+  readApiResponse,
 } from "@/lib/api-response";
 import type {
   StockoutConditionStatus,
@@ -237,60 +243,13 @@ async function parseApiError(response: Response): Promise<StockoutApiError> {
   );
 }
 
-function isLiveStockoutItemShape(raw: unknown): raw is StockoutRiskItem {
-  if (!raw || typeof raw !== "object") return false;
-  const candidate = raw as Record<string, unknown>;
-  return (
-    typeof candidate.id === "string" &&
-    typeof candidate.facility === "object" &&
-    typeof candidate.medicine === "object" &&
-    typeof candidate.forecast === "object" &&
-    typeof candidate.conditionStatus === "string"
+function invalidStockoutResponse(requestId?: string): StockoutApiError {
+  return new StockoutApiError(
+    502,
+    "INVALID_INTELLIGENCE_RESPONSE",
+    "Invalid database-backed stockout response.",
+    requestId,
   );
-}
-
-function normalizeForecastListResponse(
-  payload: ApiSuccess<unknown> | Paginated<unknown>,
-  fallbackById: Map<string, StockoutRiskItem>,
-): StockoutRiskItem[] {
-  const rawList = Array.isArray(payload?.data) ? payload.data : [];
-  const normalized: StockoutRiskItem[] = [];
-
-  for (const entry of rawList) {
-    if (isLiveStockoutItemShape(entry)) {
-      normalized.push({ ...entry, isMockFixture: false });
-      continue;
-    }
-    const forecast = entry as Partial<ForecastDTO>;
-    if (forecast.facilityId && forecast.medicineId) {
-      const key = `${forecast.facilityId}:${forecast.medicineId}`;
-      const base = fallbackById.get(key);
-      if (base) {
-        const conditionStatus: StockoutConditionStatus =
-          base.inventory.usableAvailableQuantity === 0
-            ? "ACTUAL_STOCKOUT"
-            : forecast.dataQuality === "INSUFFICIENT"
-              ? "INSUFFICIENT_DATA"
-              : forecast.projectedStockoutAt
-                ? "PREDICTED_STOCKOUT"
-                : forecast.safetyStockBreachAt
-                  ? "SAFETY_STOCK_BREACH"
-                  : "HEALTHY";
-        normalized.push({
-          ...base,
-          forecast: { ...base.forecast, ...forecast },
-          averageDailyUsageDisplay:
-            forecast.dataQuality === "INSUFFICIENT"
-              ? null
-              : (forecast.averageDailyUsage ?? base.averageDailyUsageDisplay),
-          conditionStatus,
-          isMockFixture: false,
-          provenance: "ESTIMATED",
-        });
-      }
-    }
-  }
-  return sortStockoutRiskItems(normalized);
 }
 
 export async function fetchStockoutRisks(
@@ -335,33 +294,21 @@ export async function fetchStockoutRisks(
       throw await parseApiError(response);
     }
 
-    const body = (await response.json()) as
-      | ApiSuccess<unknown>
-      | Paginated<unknown>;
-    if (!Array.isArray(body?.data) || !body.data.every(isLiveStockoutItemShape)) {
-      throw new StockoutApiError(
-        502,
-        "INVALID_INTELLIGENCE_RESPONSE",
-        "Database-backed stockout response is unavailable.",
-      );
-    }
-    const metadata = body as typeof body & {
-      asOf?: string;
-      unavailable?: unknown[];
-    };
-    const items = filterStockoutRisks(
-      normalizeForecastListResponse(body, new Map()),
-      filters,
+    const body = await readApiResponse(
+      response,
+      stockoutListResponseSchema,
+      invalidStockoutResponse,
     );
+    const items = filterStockoutRisks(body.data, filters);
 
     return {
       items,
       meta: {
         source: "LIVE_API",
-        asOf: metadata.asOf ?? items[0]?.asOf ?? "",
+        asOf: body.asOf ?? items[0]?.asOf ?? "",
         totalCount: items.length,
-        notice: metadata.unavailable?.length
-          ? `${metadata.unavailable.length} facility-medicine pairs are unavailable because configuration is missing or inactive.`
+        notice: body.unavailable?.length
+          ? `${body.unavailable.length} facility-medicine pairs are unavailable because configuration is missing or inactive.`
           : undefined,
       },
     };
@@ -411,18 +358,13 @@ export async function fetchStockoutDetail(
       throw await parseApiError(response);
     }
 
-    const body = (await response.json()) as ApiSuccess<StockoutDetailPayload>;
-    if (body?.data && "historicalConsumption" in body.data) {
-      return { detail: { ...body.data, isMockFixture: false }, source: "LIVE_API" };
-    }
-    if (!allowFallback) {
-      throw new StockoutApiError(
-        502,
-        "INVALID_INTELLIGENCE_RESPONSE",
-        "Database-backed forecast detail is unavailable.",
-      );
-    }
-    return { detail: fallbackDetail, source: "MOCK_PREVIEW" };
+    const body = await readApiResponse(
+      response,
+      apiSuccessResponseSchema(stockoutDetailResponseSchema),
+      invalidStockoutResponse,
+    );
+    return { detail: body.data, source: "LIVE_API" };
+
   } catch (error) {
     if (!allowFallback || error instanceof StockoutApiError) throw error;
     return { detail: fallbackDetail, source: "MOCK_PREVIEW" };
@@ -444,7 +386,7 @@ export async function recalculateStockoutForecasts(params: {
       body: JSON.stringify(params),
     });
 
-    if (response.status === 404 || response.status === 501) {
+    if (await isUnmountedEndpointResponse(response)) {
       return {
         status: "UNAVAILABLE",
         message:
@@ -456,10 +398,11 @@ export async function recalculateStockoutForecasts(params: {
       throw await parseApiError(response);
     }
 
-    const body = (await response.json()) as ApiSuccess<{
-      jobStatus: string;
-      calculatedAt: string;
-    }>;
+    const body = await readApiResponse(
+      response,
+      apiSuccessResponseSchema(recalculationResponseSchema),
+      invalidStockoutResponse,
+    );
     return {
       status: "COMPLETED",
       calculatedAt: body.data?.calculatedAt,
