@@ -4,7 +4,7 @@ import {
   fetchStockoutDetail,
   recalculateStockoutForecasts,
 } from "@/components/intelligence/stockout/api-client";
-import { MOCK_STOCKOUT_RISK_ITEMS } from "@/components/intelligence/stockout/mock-stockout-data";
+import { MOCK_STOCKOUT_RISK_ITEMS } from "../fixtures/stockout-mock-data";
 import {
   fetchExpiryIntelligence,
   fetchEmergencyIntelligence,

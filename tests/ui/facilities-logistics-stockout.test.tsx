@@ -19,7 +19,7 @@ import {
   fetchLiveFacilitiesDirectoryFromApi,
   fetchLiveFacilityDetailPatch,
 } from "@/components/facilities/live-hydration";
-import { FALLBACK_FACILITIES } from "@/components/facilities/mock-facilities-data";
+import { FALLBACK_FACILITIES } from "../fixtures/facilities-mock-data";
 import { LogisticsMapWorkspace } from "@/components/logistics/logistics-map-workspace";
 import {
   FALLBACK_LOGISTICS_FACILITIES,
@@ -28,7 +28,7 @@ import {
 import { ExpiryWorkspace } from "@/components/intelligence/expiry-workspace";
 import { EmergencyWorkspace } from "@/components/intelligence/emergency-workspace";
 import { StockoutDashboard } from "@/components/intelligence/stockout/stockout-dashboard";
-import { MOCK_STOCKOUT_DETAILS } from "@/components/intelligence/stockout/mock-stockout-data";
+import { MOCK_STOCKOUT_DETAILS } from "../fixtures/stockout-mock-data";
 import { MOCK_EXPIRY_BATCHES } from "@/components/intelligence/mock-intelligence-fixtures";
 import {
   DataTable,

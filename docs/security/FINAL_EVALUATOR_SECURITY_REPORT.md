@@ -130,7 +130,7 @@ No implementation blocker remains in this local candidate. Release activation, p
 ### Created files
 
 - `docs/security/EVALUATOR_PROVISIONING.md`
-- `docs/security/FINAL_EVALUATOR_SECURITY_PLAN.md`
+- `docs/security/FINAL_EVALUATOR_SECURITY_PLAN.md` *(superseded by this report and removed in final hygiene)*
 - `docs/security/FINAL_EVALUATOR_SECURITY_REPORT.md`
 - `docs/security/SECURITY_CONTRACT_DECISION.md`
 - `scripts/database-target.ts`

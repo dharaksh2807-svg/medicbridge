@@ -142,7 +142,7 @@ The next step is owner review of this exact local diff, followed by approval for
 - `docs/CODE_QUALITY_HARDENING.md`
 - `docs/EVALUATOR_GUIDE.md`
 - `docs/FINAL_EXCELLENCE.md`
-- `docs/RELEASE_HANDOFF.md`
+- `docs/RELEASE_HANDOFF.md` *(historical handoff, removed in final hygiene)*
 - `docs/SECOND_SUBMISSION_INTEGRATION.md`
 - `docs/SUBMISSION_VERIFICATION.md`
 - `src/components/facilities/live-hydration.ts`

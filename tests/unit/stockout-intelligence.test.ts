@@ -33,16 +33,18 @@ vi.mock("@/components/navigation/shell-context", () => ({
 
 import StockoutIntelligencePage from "@/app/(dashboard)/intelligence/stockout/page";
 import {
-  MOCK_STOCKOUT_DETAILS,
-  MOCK_STOCKOUT_RISK_ITEMS,
   StockoutApiError,
   StockoutDashboard,
   StockoutPredictionDetail,
-  alignMockDetailsWithScope,
   fetchStockoutRisks,
   filterStockoutRisks,
   summarizeStockoutCounts,
 } from "@/components/intelligence/stockout";
+import {
+  MOCK_STOCKOUT_DETAILS,
+  MOCK_STOCKOUT_RISK_ITEMS,
+  alignMockDetailsWithScope,
+} from "../fixtures/stockout-mock-data";
 
 beforeEach(() => {
   vi.resetAllMocks();

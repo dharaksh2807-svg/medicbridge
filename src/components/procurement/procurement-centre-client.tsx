@@ -1282,6 +1282,7 @@ export function ProcurementCentreClient({
         suppliers={state.catalogue.suppliers}
         defaultFacilityId={shellFacilityId}
         defaultMedicineId={medicineFilter}
+        withShellParams={withShellParams}
         onCreated={() => {
           setActiveTab("orders");
           reloadData();

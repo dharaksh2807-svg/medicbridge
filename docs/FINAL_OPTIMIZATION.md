@@ -133,8 +133,8 @@ No authorized local `GEMINI_API_KEY` was available, so live provider/model avail
 - `docs/DEMO_SCENARIO.md`
 - `docs/FINAL_OPTIMIZATION.md`
 - `docs/PHASE_1A_FOUNDATION.md`
-- `docs/PROGRESS.md`
-- `docs/SUBMISSION_ARTIFACT_MANIFEST.md`
+- `docs/PROGRESS.md` *(removed in submission packaging)*
+- `docs/SUBMISSION_ARTIFACT_MANIFEST.md` *(removed in final hygiene)*
 - `next.config.ts`
 - `package-lock.json`
 - `package.json`

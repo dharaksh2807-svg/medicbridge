@@ -17,9 +17,9 @@ vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 
 vi.mock("@/server/services/executive-dashboard", async () => {
   const { buildDashboardSnapshot } =
-    await import("@/components/dashboard/mock-dashboard-data");
+    await import("../fixtures/dashboard-mock-data");
   const { FALLBACK_FACILITIES } =
-    await import("@/components/facilities/mock-facilities-data");
+    await import("../fixtures/facilities-mock-data");
   return {
     executiveDashboard: vi.fn(async (ctx, query) =>
       buildDashboardSnapshot(FALLBACK_FACILITIES, {
@@ -34,8 +34,8 @@ vi.mock("@/server/services/executive-dashboard", async () => {
   };
 });
 import Dashboard from "@/app/(dashboard)/dashboard/page";
-import { buildDashboardSnapshot } from "@/components/dashboard/mock-dashboard-data";
-import { FALLBACK_FACILITIES } from "@/components/facilities/mock-facilities-data";
+import { buildDashboardSnapshot } from "../fixtures/dashboard-mock-data";
+import { FALLBACK_FACILITIES } from "../fixtures/facilities-mock-data";
 
 beforeEach(() => {
   vi.resetAllMocks();

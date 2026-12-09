@@ -26,8 +26,8 @@ import { ErrorBanner } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { StatusBadge, UrgencyTierBadge } from "@/components/shared/status-badge";
 import type { UrgencyTier } from "@/components/shared/types";
+import { useRetainedIdempotencyKey } from "@/components/shared/use-retained-idempotency-key";
 import {
-  createTransferIdempotencyKey,
   createTransfer,
   submitTransfer,
   TransferApiError,
@@ -94,6 +94,10 @@ export function NewTransferClient({
   const [submittingMode, setSubmittingMode] = React.useState<
     "draft" | "submit" | null
   >(null);
+  const { getKey: getCreateKey, clearKey: clearCreateKey } =
+    useRetainedIdempotencyKey("trf-create");
+  const { getKey: getSubmitKey, clearKey: clearSubmitKey } =
+    useRetainedIdempotencyKey("trf-submit");
   const [formError, setFormError] = React.useState<string | null>(null);
   const [createdTransferId, setCreatedTransferId] = React.useState<string | null>(
     null,
@@ -158,6 +162,19 @@ export function NewTransferClient({
       : undefined;
 
     setSubmittingMode(mode);
+    const requestSignature = JSON.stringify({
+      recommendationId: validRecId ?? null,
+      donorFacilityId,
+      recipientFacilityId,
+      medicineId,
+      proposedQuantity: qty,
+      requiredBy: requiredByIso ?? null,
+      reason: trimmedReason,
+      mode,
+    });
+    const createKey = getCreateKey(requestSignature);
+    const submitKey =
+      mode === "submit" ? getSubmitKey(requestSignature) : undefined;
     try {
       const created = await createTransfer({
         recommendationId: validRecId,
@@ -167,17 +184,17 @@ export function NewTransferClient({
         proposedQuantity: qty,
         requiredBy: requiredByIso,
         reason: trimmedReason,
-        idempotencyKey: createTransferIdempotencyKey("trf-create"),
+        idempotencyKey: createKey,
       });
 
       setCreatedTransferId(created.transfer.id);
       setCreatedTransferCode(created.transfer.code);
 
-      if (mode === "submit") {
+      if (mode === "submit" && created.transfer.status === "PROPOSED") {
         try {
           await submitTransfer({
             id: created.transfer.id,
-            idempotencyKey: createTransferIdempotencyKey("trf-submit"),
+            idempotencyKey: submitKey!,
           });
         } catch (submitErr) {
           const message =
@@ -194,6 +211,8 @@ export function NewTransferClient({
         }
       }
 
+      clearCreateKey();
+      clearSubmitKey();
       router.push(withShellParams(`/transfers/${created.transfer.id}`));
     } catch (err) {
       if (err instanceof TransferApiError) {

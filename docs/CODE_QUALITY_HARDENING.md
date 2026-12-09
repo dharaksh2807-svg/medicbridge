@@ -166,7 +166,7 @@ The local diff is ready for owner review. Remote main remains the first-submissi
 - `src/components/facilities/facility-kpis.tsx`
 - `src/components/facilities/facility-operational-cards.tsx`
 - `src/components/facilities/facility-overview.tsx`
-- `src/components/facilities/mock-facilities-data.ts`
+- `src/components/facilities/mock-facilities-data.ts` *(relocated to `tests/fixtures/facilities-mock-data.ts` in final hygiene)*
 - `src/components/facilities/types.ts`
 - `src/components/intelligence/stockout/stockout-filter-bar.tsx`
 - `src/components/logistics/network-list-view.tsx`

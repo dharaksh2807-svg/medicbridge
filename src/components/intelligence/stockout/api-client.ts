@@ -22,6 +22,8 @@ import type {
   StockoutRiskLevel,
 } from "./types";
 
+const STOCKOUT_MOCK_AS_OF = "2026-12-06T00:00:00.000Z";
+
 export class StockoutApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -276,7 +278,6 @@ export async function fetchStockoutRisks(
       allowFallback &&
       (await isUnmountedEndpointResponse(response))
     ) {
-      const { STOCKOUT_MOCK_AS_OF } = await import("./mock-stockout-data");
       const filtered = filterStockoutRisks(scopedFixtures, filters);
       return {
         items: filtered,
@@ -316,7 +317,6 @@ export async function fetchStockoutRisks(
     if (!allowFallback || error instanceof StockoutApiError) {
       throw error;
     }
-    const { STOCKOUT_MOCK_AS_OF } = await import("./mock-stockout-data");
     const filtered = filterStockoutRisks(scopedFixtures, filters);
     return {
       items: filtered,

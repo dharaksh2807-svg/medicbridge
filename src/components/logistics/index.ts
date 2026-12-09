@@ -55,14 +55,16 @@ export {
   MOCK_TRANSPORT_PROFILES,
   SEEDED_LOGISTICS_FACILITY_IDS,
   SEEDED_LOGISTICS_MEDICINE_IDS,
-  areValidCoordinates,
   buildMapFacilityNodes,
-  buildProfileVariantForCandidate,
   buildScopedLogisticsNetworkFallback,
+} from "./mock-logistics-data";
+export {
+  areValidCoordinates,
+  buildProfileVariantForCandidate,
   computeHaversineKm,
   isMetroClusterCoordinate,
   resolveFacilityMarkerShape,
-} from "./mock-logistics-data";
+} from "./helpers";
 export {
   BASEMAP_TILE_PROVIDERS,
   LEAFLET_CDN_SOURCES,

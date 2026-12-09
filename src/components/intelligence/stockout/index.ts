@@ -45,10 +45,4 @@ export {
   summarizeStockoutCounts,
   type StockoutSummaryCounts,
 } from "./api-client";
-export {
-  MOCK_STOCKOUT_DETAILS,
-  MOCK_STOCKOUT_RISK_ITEMS,
-  STOCKOUT_MOCK_AS_OF,
-  alignMockDetailsWithScope,
-} from "./mock-stockout-data";
 export type * from "./types";

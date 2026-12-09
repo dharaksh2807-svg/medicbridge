@@ -5,7 +5,7 @@ import { FacilityKpis } from "@/components/facilities/facility-kpis";
 import {
   FALLBACK_FACILITIES,
   mergeFacilitiesWithMetrics,
-} from "@/components/facilities/mock-facilities-data";
+} from "../fixtures/facilities-mock-data";
 
 const summary = mergeFacilitiesWithMetrics([FALLBACK_FACILITIES[0]], {
   globalScope: true,

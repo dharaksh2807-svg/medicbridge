@@ -34,11 +34,11 @@ import {
   StatusBadge,
 } from "@/components/shared/status-badge";
 import { cn, formatMinorCurrency } from "@/components/shared/utils";
+import { useRetainedIdempotencyKey } from "@/components/shared/use-retained-idempotency-key";
 import {
   canActorApprovePO,
   canActorCreateOrSubmitPO,
   canActorReceivePO,
-  createProcurementIdempotencyKey,
   formatUtcDateTime,
   ProcurementApiError,
   receivePurchaseOrderLines,
@@ -142,6 +142,8 @@ export function PurchaseOrderDetailPanel({
     >
   >({});
   const [busy, setBusy] = React.useState(false);
+  const { getKey: getActionKey, clearKey: clearActionKey } =
+    useRetainedIdempotencyKey("po-action");
   const modalRef = React.useRef<HTMLDivElement>(null);
   useDialogFocus({
     open: modalMode !== null,
@@ -197,18 +199,47 @@ export function PurchaseOrderDetailPanel({
   async function handleConfirmModal(e: React.FormEvent) {
     e.preventDefault();
     if (!modalMode || !actionReason.trim()) return;
+    const trimmedReason = actionReason.trim();
+    const selectedLines =
+      modalMode === "receive"
+        ? Object.entries(receiptLines)
+            .filter(([, val]) => val.include && val.quantity > 0)
+            .map(([lineId, val]) => ({
+              lineId,
+              quantity: val.quantity,
+              batchNumber: val.batchNumber.trim(),
+              expiryDate: val.expiryDate,
+            }))
+        : [];
+    if (modalMode === "receive" && selectedLines.length === 0) {
+      setBanner({
+        tone: "critical",
+        title: "No receipt lines selected",
+        message: "Select at least one open order line with quantity > 0.",
+      });
+      return;
+    }
+
     setBusy(true);
     setBanner(null);
-    const idempotencyKey = createProcurementIdempotencyKey(`po-${modalMode}`);
+    const idempotencyKey = getActionKey(
+      JSON.stringify({
+        orderId: order.id,
+        modalMode,
+        reason: trimmedReason,
+        lines: selectedLines,
+      }),
+    );
 
     try {
       if (modalMode === "submit" || modalMode === "approve") {
         const updated = await transitionPurchaseOrderRequest({
           id: order.id,
           action: modalMode,
-          reason: actionReason.trim(),
+          reason: trimmedReason,
           idempotencyKey,
         });
+        clearActionKey();
         onUpdated(updated);
         setBanner({
           tone: "caution",
@@ -222,29 +253,13 @@ export function PurchaseOrderDetailPanel({
               : `${view.code} is now APPROVED and counted as confirmed incoming supply.`,
         });
       } else if (modalMode === "receive") {
-        const selectedLines = Object.entries(receiptLines)
-          .filter(([, val]) => val.include && val.quantity > 0)
-          .map(([lineId, val]) => ({
-            lineId,
-            quantity: val.quantity,
-            batchNumber: val.batchNumber.trim(),
-            expiryDate: val.expiryDate,
-          }));
-        if (selectedLines.length === 0) {
-          setBanner({
-            tone: "critical",
-            title: "No receipt lines selected",
-            message: "Select at least one open order line with quantity > 0.",
-          });
-          setBusy(false);
-          return;
-        }
         const updated = await receivePurchaseOrderLines({
           id: order.id,
           lines: selectedLines,
-          reason: actionReason.trim(),
+          reason: trimmedReason,
           idempotencyKey,
         });
+        clearActionKey();
         onUpdated(updated);
         setBanner({
           tone: "caution",

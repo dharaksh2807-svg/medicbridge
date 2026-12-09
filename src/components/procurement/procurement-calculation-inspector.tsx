@@ -27,6 +27,7 @@ import {
 } from "@/components/shared/card";
 import { ErrorBanner } from "@/components/shared/error-state";
 import { useDialogFocus } from "@/components/shared/use-dialog-focus";
+import { useRetainedIdempotencyKey } from "@/components/shared/use-retained-idempotency-key";
 import {
   ColdChainBadge,
   CriticalityBadge,
@@ -38,7 +39,6 @@ import { cn, formatMinorCurrency } from "@/components/shared/utils";
 import {
   canActorCreateOrSubmitPO,
   canActorModifyProposedQuantity,
-  createProcurementIdempotencyKey,
   createPurchaseOrderRequest,
   explainProcurementReasonCode,
   formatUtcDateOnly,
@@ -112,6 +112,7 @@ export function ProcurementCalculationInspector({
   const [submittingAction, setSubmittingAction] = React.useState<
     "draft" | "submit" | null
   >(null);
+  const { getKey, clearKey } = useRetainedIdempotencyKey("po-rec");
   const [actionResult, setActionResult] = React.useState<{
     kind: "success" | "error";
     message: string;
@@ -172,7 +173,20 @@ export function ProcurementCalculationInspector({
 
     setSubmittingAction(submitImmediately ? "submit" : "draft");
     setActionResult(null);
-    const idempotencyKey = createProcurementIdempotencyKey("po-rec");
+    const trimmedReason = reasonInput.trim();
+    const idempotencyKey = getKey(
+      JSON.stringify({
+        recommendationId: record.id,
+        facilityId: record.facility.id,
+        supplierId: activeSupplier.supplierId,
+        medicineId: record.medicine.id,
+        quantity: proposedQty,
+        unitCostMinor: activeSupplier.unitCostMinor,
+        expectedDeliveryAt: expectedDeliveryIso,
+        reason: trimmedReason,
+        submitImmediately,
+      }),
+    );
 
     try {
       const result = await createPurchaseOrderRequest({
@@ -182,10 +196,11 @@ export function ProcurementCalculationInspector({
         quantity: proposedQty,
         unitCostMinor: activeSupplier.unitCostMinor,
         expectedDeliveryAt: expectedDeliveryIso,
-        reason: reasonInput.trim(),
+        reason: trimmedReason,
         idempotencyKey,
         submitImmediately,
       });
+      clearKey();
       setActionResult({
         kind: "success",
         message: result.message,
@@ -199,6 +214,7 @@ export function ProcurementCalculationInspector({
           code: error.code,
           message: error.message,
           requestId: error.requestId,
+          createdPoId: error.savedPurchaseOrder?.id,
         });
       } else {
         setActionResult({
@@ -877,7 +893,9 @@ export function ProcurementCalculationInspector({
                           `/procurement/${actionResult.createdPoId}?kind=po`,
                         )}
                       >
-                        Track Purchase Order
+                        {actionResult.kind === "success"
+                          ? "Track Purchase Order"
+                          : "Review Saved Purchase Order"}
                       </Link>
                     </Button>
                   ) : undefined

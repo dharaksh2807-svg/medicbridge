@@ -3,7 +3,7 @@ import type {
   ForecastMethod,
   StockoutDetailPayload,
   StockoutRiskItem,
-} from "./types";
+} from "@/components/intelligence/stockout/types";
 
 /**
  * STATIC DETERMINISTIC MOCK FIXTURES FOR PHASE 2D STOCKOUT INTELLIGENCE

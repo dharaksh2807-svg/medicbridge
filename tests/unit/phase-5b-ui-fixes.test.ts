@@ -29,7 +29,7 @@ import { ShellProvider } from "@/components/navigation/shell-context";
 import { ShelfLifeEligibilityBadge } from "@/components/redistribution/redistribution-badges";
 import { SimulatorClient } from "@/components/simulation/simulator-client";
 import { applyLiveHealthToRecord } from "@/components/facilities/live-hydration";
-import { FALLBACK_FACILITIES, mergeFacilitiesWithMetrics } from "@/components/facilities/mock-facilities-data";
+import { FALLBACK_FACILITIES, mergeFacilitiesWithMetrics } from "../fixtures/facilities-mock-data";
 
 beforeEach(() => vi.resetAllMocks());
 

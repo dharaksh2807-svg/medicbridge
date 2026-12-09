@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FALLBACK_FACILITIES } from "@/components/facilities/mock-facilities-data";
+import { FALLBACK_FACILITIES } from "../fixtures/facilities-mock-data";
 import { AppSidebar } from "@/components/navigation/app-sidebar";
 import { FacilitySelector } from "@/components/navigation/facility-selector";
 import { NotificationIndicator } from "@/components/navigation/notification-indicator";
@@ -1021,5 +1021,65 @@ describe("Procurement, Transfers, Redistribution, and Navigation UI interactions
         expect.objectContaining({ method: "POST" }),
       );
     });
+  });
+
+  it("retains idempotency keys across unchanged ManualRequisitionModal retries and exposes saved PO links", async () => {
+    const { scope, poDraft, poSubmitted } = makeProcurementFixtures();
+    const createKeys: string[] = [];
+    const submitKeys: string[] = [];
+    let submitAttempts = 0;
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        const body = init?.body ? JSON.parse(String(init.body)) : {};
+        if (url === "/api/v1/purchase-orders" && init?.method === "POST") {
+          createKeys.push(String(body.idempotencyKey));
+          return jsonRes({ data: poDraft.order }, 201);
+        }
+        if (url.endsWith("/submit") && init?.method === "POST") {
+          submitAttempts += 1;
+          submitKeys.push(String(body.idempotencyKey));
+          if (submitAttempts === 1) {
+            return jsonRes(
+              { error: { code: "SUBMIT_FAILED", message: "Submit gateway timeout", requestId: "req-po-1" } },
+              503,
+            );
+          }
+          return jsonRes({ data: poSubmitted.order }, 200);
+        }
+        return jsonRes({ error: { code: "NOT_FOUND" } }, 404);
+      }),
+    );
+
+    const onCreated = vi.fn();
+    render(
+      <ManualRequisitionModal
+        open={true}
+        onClose={NOOP}
+        scope={scope}
+        facilities={STABLE_FACILITIES}
+        medicines={[SAMPLE_MED]}
+        suppliers={[SAMPLE_SUPPLIER]}
+        defaultFacilityId={FAC_0.id}
+        defaultMedicineId={MED_ID}
+        withShellParams={WITH_SHELL_PARAMS}
+        onCreated={onCreated}
+      />,
+    );
+
+    const submitBtn = screen.getByRole("button", { name: /Create & Submit Request/i });
+    fireEvent.click(submitBtn);
+    const savedLink = await screen.findByRole("link", { name: /Review Saved Purchase Order/i });
+    expect(savedLink.getAttribute("href")).toBe(`/procurement/${poDraft.order.id}?kind=po`);
+    expect(onCreated).not.toHaveBeenCalled();
+
+    fireEvent.click(submitBtn);
+    await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(1));
+    expect(createKeys).toHaveLength(2);
+    expect(createKeys[1]).toBe(createKeys[0]);
+    expect(submitKeys).toHaveLength(2);
+    expect(submitKeys[1]).toBe(submitKeys[0]);
   });
 });

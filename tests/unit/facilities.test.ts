@@ -32,7 +32,7 @@ vi.mock("@/components/facilities/server-facilities", async () => {
 
 import FacilitiesPage from "@/app/(dashboard)/facilities/page";
 import FacilityDetailPage from "@/app/(dashboard)/facilities/[id]/page";
-import { FALLBACK_FACILITIES } from "@/components/facilities/mock-facilities-data";
+import { FALLBACK_FACILITIES } from "../fixtures/facilities-mock-data";
 import type { FacilityOperationalDetail } from "@/components/facilities/types";
 
 beforeEach(() => {
@@ -511,7 +511,7 @@ describe("/facilities/[id] detail route", () => {
       "@/components/facilities/facility-network-plot"
     );
     const { mergeFacilitiesWithMetrics } = await import(
-      "@/components/facilities/mock-facilities-data"
+      "../fixtures/facilities-mock-data"
     );
     const records = mergeFacilitiesWithMetrics(FALLBACK_FACILITIES, {
       roles: ["PLATFORM_ADMIN"],

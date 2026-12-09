@@ -7,9 +7,10 @@ import { Button } from "@/components/shared/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/shared/card";
 import { ErrorBanner } from "@/components/shared/error-state";
 import { useDialogFocus } from "@/components/shared/use-dialog-focus";
+import { useRetainedIdempotencyKey } from "@/components/shared/use-retained-idempotency-key";
 import { ColdChainBadge, CriticalityBadge, DataQualityBadge, ProvenanceBadge, TransferStatusBadge, UrgencyTierBadge } from "@/components/shared/status-badge";
 import { formatMinorCurrency } from "@/components/shared/utils";
-import { canActorRejectPendingTransfer, canActorRejectRecommendation, canActorSubmitRecommendation, createRedistributionIdempotencyKey, formatUtcTimestamp, getModifiableQuantityBounds, getRecommendedCandidate, RedistributionApiError, refreshRedistributionRecommendation, rejectRecommendationOrTransfer, submitRecommendationForApproval } from "./api-client";
+import { canActorRejectPendingTransfer, canActorRejectRecommendation, canActorSubmitRecommendation, formatUtcTimestamp, getModifiableQuantityBounds, getRecommendedCandidate, RedistributionApiError, refreshRedistributionRecommendation, rejectRecommendationOrTransfer, submitRecommendationForApproval } from "./api-client";
 import { RecommendationExplanationPanel } from "./recommendation-explanation-panel";
 import { SelectedDonorCard } from "./selected-donor-card";
 import { CandidateComparisonTable } from "./candidate-comparison-table";
@@ -100,10 +101,15 @@ export function RecommendationInspector({
 
 
   const [submitting, setSubmitting] = React.useState(false);
+  const { getKey: getSubmitKey, clearKey: clearSubmitKey } =
+    useRetainedIdempotencyKey("redist-submit");
+  const { getKey: getRejectKey, clearKey: clearRejectKey } =
+    useRetainedIdempotencyKey("redist-reject");
   const [actionError, setActionError] = React.useState<{
     code: string;
     message: string;
     requestId?: string;
+    savedTransferId?: string;
   } | null>(null);
   const [submitMessage, setSubmitMessage] = React.useState<string | null>(null);
 
@@ -247,7 +253,19 @@ export function RecommendationInspector({
     setSubmitMessage(null);
 
     try {
-      const idempotencyKey = createRedistributionIdempotencyKey("redist-submit");
+      const trimmedReason = reason.trim();
+      const idempotencyKey = getSubmitKey(
+        JSON.stringify({
+          recommendationId: recommendation.id,
+          donorFacilityId: selectedCandidate.donorFacility.id,
+          recipientFacilityId: recommendation.recipientFacilityId,
+          medicineId: recommendation.medicineId,
+          proposedQuantity,
+          requiredBy: recipientContext.deliveryDeadlineAt ?? null,
+          reason: trimmedReason,
+          estimatedArrivalAt: selectedCandidate.transport.expectedArrivalAt ?? null,
+        }),
+      );
       const result = await submitRecommendationForApproval({
         previewFixtures: record.dataSource === "mock_preview",
         recommendationId: recommendation.id,
@@ -256,7 +274,7 @@ export function RecommendationInspector({
         medicineId: recommendation.medicineId,
         proposedQuantity,
         requiredBy: recipientContext.deliveryDeadlineAt,
-        reason: reason.trim(),
+        reason: trimmedReason,
         idempotencyKey,
         estimatedArrivalAt: selectedCandidate.transport.expectedArrivalAt,
       });
@@ -270,6 +288,7 @@ export function RecommendationInspector({
         isMockPreview: result.status === "endpoint_unavailable",
       };
 
+      clearSubmitKey();
       setSubmitMessage(result.message);
       onRecordUpdated({
         ...record,
@@ -278,10 +297,19 @@ export function RecommendationInspector({
       });
     } catch (error) {
       if (error instanceof RedistributionApiError) {
+        const savedTransferId =
+          typeof error.details === "object" &&
+          error.details !== null &&
+          "transferId" in error.details &&
+          typeof (error.details as { transferId?: unknown }).transferId ===
+            "string"
+            ? (error.details as { transferId: string }).transferId
+            : undefined;
         setActionError({
           code: error.code,
           message: error.message,
           requestId: error.requestId,
+          savedTransferId,
         });
       } else {
         setActionError({
@@ -305,12 +333,20 @@ export function RecommendationInspector({
     setActionError(null);
 
     try {
-      const idempotencyKey = createRedistributionIdempotencyKey("redist-reject");
+      const trimmedRejectReason = rejectReason.trim();
+      const idempotencyKey = getRejectKey(
+        JSON.stringify({
+          recommendationId: recommendation.id,
+          rejectCategory,
+          reason: trimmedRejectReason,
+          transferId: record.submittedTransfer?.transfer.id ?? null,
+        }),
+      );
       const result = await rejectRecommendationOrTransfer({
         previewFixtures: record.dataSource === "mock_preview",
         recommendationId: recommendation.id,
         actorUserId: scope.userId,
-        reason: `[${rejectCategory}] ${rejectReason.trim()}`,
+        reason: `[${rejectCategory}] ${trimmedRejectReason}`,
         category: rejectCategory,
         idempotencyKey,
         linkedTransfer: record.submittedTransfer
@@ -327,6 +363,7 @@ export function RecommendationInspector({
       const rejectionRecord: RejectedRecommendationRecord =
         result.rejectionRecord;
 
+      clearRejectKey();
       setRejectModalOpen(false);
       setSubmitMessage(result.message);
       onRecordUpdated({
@@ -697,6 +734,20 @@ export function RecommendationInspector({
               title={`Action Failed (${actionError.code})`}
               message={actionError.message}
               requestId={actionError.requestId}
+              action={
+                actionError.savedTransferId ? (
+                  <Button variant="outline" size="xs" asChild>
+                    <Link
+                      href={withShellParams(
+                        `/transfers/${actionError.savedTransferId}`,
+                      )}
+                      prefetch={false}
+                    >
+                      Inspect Saved Proposal
+                    </Link>
+                  </Button>
+                ) : undefined
+              }
             />
           ) : null}
 

@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Package, Send, ShieldAlert, X } from "lucide-react";
 import { Button } from "@/components/shared/button";
 import { ErrorBanner } from "@/components/shared/error-state";
 import { ProvenanceBadge } from "@/components/shared/status-badge";
 import { useDialogFocus } from "@/components/shared/use-dialog-focus";
+import { useRetainedIdempotencyKey } from "@/components/shared/use-retained-idempotency-key";
 import { formatMinorCurrency } from "@/components/shared/utils";
 import {
   buildSupplierOptionsForMedicine,
-  createProcurementIdempotencyKey,
   createPurchaseOrderRequest,
   ProcurementApiError,
   validateOrderQuantityAgainstOffer,
@@ -31,6 +32,7 @@ export interface ManualRequisitionModalProps {
   suppliers: SupplierDTO[];
   defaultFacilityId?: string | null;
   defaultMedicineId?: string | null;
+  withShellParams?: (href: string) => string;
   onCreated: (po: PurchaseOrderDTO, submitted: boolean) => void;
 }
 
@@ -48,6 +50,7 @@ function ManualRequisitionForm({
   suppliers,
   defaultFacilityId = null,
   defaultMedicineId = null,
+  withShellParams = (href) => href,
   onCreated,
 }: ManualRequisitionModalProps) {
   const authorizedFacilities = React.useMemo(
@@ -100,7 +103,9 @@ function ManualRequisitionForm({
     code: string;
     message: string;
     requestId?: string;
+    savedPurchaseOrderId?: string;
   } | null>(null);
+  const { getKey, clearKey } = useRetainedIdempotencyKey("po-manual");
 
   const activeOffer =
     supplierOptions.find((s) => s.supplierId === supplierId) ??
@@ -130,13 +135,25 @@ function ManualRequisitionForm({
 
     setBusyMode(submitImmediately ? "submit" : "draft");
     setErrorState(null);
-    const idempotencyKey = createProcurementIdempotencyKey("po-manual");
     const baseMs = Date.parse(scope.scenarioAsOf);
     const expectedDeliveryAt = Number.isNaN(baseMs)
       ? null
       : new Date(
           baseMs + activeOffer.leadTimeDays * 86_400_000,
         ).toISOString();
+    const trimmedReason = reason.trim();
+    const idempotencyKey = getKey(
+      JSON.stringify({
+        facilityId,
+        supplierId: activeOffer.supplierId,
+        medicineId,
+        quantity,
+        unitCostMinor: activeOffer.unitCostMinor,
+        expectedDeliveryAt,
+        reason: trimmedReason,
+        submitImmediately,
+      }),
+    );
 
     try {
       const res = await createPurchaseOrderRequest({
@@ -146,10 +163,11 @@ function ManualRequisitionForm({
         quantity,
         unitCostMinor: activeOffer.unitCostMinor,
         expectedDeliveryAt,
-        reason: reason.trim(),
+        reason: trimmedReason,
         idempotencyKey,
         submitImmediately,
       });
+      clearKey();
       onCreated(res.purchaseOrder, res.submitted);
       onClose();
     } catch (error) {
@@ -158,6 +176,7 @@ function ManualRequisitionForm({
           code: error.code,
           message: error.message,
           requestId: error.requestId,
+          savedPurchaseOrderId: error.savedPurchaseOrder?.id,
         });
       } else {
         setErrorState({
@@ -211,6 +230,19 @@ function ManualRequisitionForm({
             title={`Request Failed (${errorState.code})`}
             message={errorState.message}
             requestId={errorState.requestId}
+            action={
+              errorState.savedPurchaseOrderId ? (
+                <Button variant="outline" size="xs" asChild>
+                  <Link
+                    href={withShellParams(
+                      `/procurement/${errorState.savedPurchaseOrderId}?kind=po`,
+                    )}
+                  >
+                    Review Saved Purchase Order
+                  </Link>
+                </Button>
+              ) : undefined
+            }
           />
         ) : null}
 

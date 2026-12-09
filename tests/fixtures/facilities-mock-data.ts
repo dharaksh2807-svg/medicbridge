@@ -5,7 +5,7 @@ import type {
   FacilityTransferRow,
   MedicineDTO,
   PrincipalViewScope,
-} from "./types";
+} from "@/components/facilities/types";
 
 /**
  * Fixed demonstration clock aligned to `scripts/seed/ids.ts` & `EXPECTED_OUTPUTS.md`.
@@ -832,4 +832,4 @@ export function mergeFacilitiesWithMetrics(
  * Queries the approved Phase 1 `GET /api/v1/facilities` endpoint and falls back
  * transparently to synthetic fixtures when unbacked or in offline unit renders.
  */
-export { fetchLiveFacilitiesDirectoryFromApi as fetchFacilitiesDirectoryFromApi } from "./live-hydration";
+export { fetchLiveFacilitiesDirectoryFromApi as fetchFacilitiesDirectoryFromApi } from "@/components/facilities/live-hydration";

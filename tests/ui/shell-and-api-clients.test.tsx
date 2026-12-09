@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ExecutiveDashboard } from "@/components/dashboard/executive-dashboard";
 import type { DashboardDatasetSnapshot } from "@/components/dashboard/types";
-import { FALLBACK_FACILITIES } from "@/components/facilities/mock-facilities-data";
+import { FALLBACK_FACILITIES } from "../fixtures/facilities-mock-data";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorBanner, ErrorState } from "@/components/shared/error-state";
 import {
@@ -456,6 +456,52 @@ describe("ShellProvider state orchestration, procurement inspector, and API clie
     await expect(
       fetchProcurementRecommendations({ scope, allowPreviewFallback: false }),
     ).rejects.toBeInstanceOf(ProcurementApiError);
+
+    const createdPoKeys: string[] = [];
+    const submittedPoKeys: string[] = [];
+    let recSubmitAttempt = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        const body = init?.body ? JSON.parse(String(init.body)) : {};
+        if (url === "/api/v1/purchase-orders" && init?.method === "POST") {
+          createdPoKeys.push(String(body.idempotencyKey));
+          return jsonRes({ data: poDto }, 201);
+        }
+        if (url.endsWith("/submit") && init?.method === "POST") {
+          recSubmitAttempt += 1;
+          submittedPoKeys.push(String(body.idempotencyKey));
+          if (recSubmitAttempt <= 2) {
+            return jsonRes(
+              { error: { code: "SUBMIT_TIMEOUT", message: "Submission confirmation timed out" } },
+              503,
+            );
+          }
+          return jsonRes({ data: { ...poDto, status: "SUBMITTED" } }, 200);
+        }
+        return jsonRes({ error: { code: "NOT_FOUND", message: "missing" } }, 404);
+      }),
+    );
+
+    const recSubmitBtn = screen.getByRole("button", { name: /Submit Purchase Request/i });
+    fireEvent.click(recSubmitBtn);
+    const reviewSavedLink = await screen.findByRole("link", {
+      name: /Review Saved Purchase Order/i,
+    });
+    expect(reviewSavedLink.getAttribute("href")).toBe(`/procurement/${PO_ID}?kind=po`);
+
+    fireEvent.click(recSubmitBtn);
+    await waitFor(() => expect(createdPoKeys).toHaveLength(2));
+    expect(createdPoKeys[1]).toBe(createdPoKeys[0]);
+    expect(submittedPoKeys[1]).toBe(submittedPoKeys[0]);
+
+    fireEvent.change(screen.getByLabelText(/Proposed Order Quantity/i), {
+      target: { value: "70" },
+    });
+    fireEvent.click(recSubmitBtn);
+    await waitFor(() => expect(onCreated).toHaveBeenCalledTimes(2));
+    expect(createdPoKeys[2]).not.toBe(createdPoKeys[0]);
   });
 
   it("exercises redistribution and transfer API clients against live envelopes, 404/403, and mutations", async () => {

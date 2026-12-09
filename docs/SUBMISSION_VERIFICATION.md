@@ -117,19 +117,15 @@ The full methodology, raw timing samples, coverage caveats, security checks and 
 | Accessibility | Eight representative accepted-source axe/viewport states, keyboard/focus checks and map list alternative |
 | Problem Statement Alignment | Stockout prediction, expiry rescue, constrained redistribution, procurement planning and advisory AI explanations tied to a reproducible flagship |
 
-## Hosted acceptance and limitations
+## Historical hosted acceptance context
 
-Read-only inspection confirmed existing production liveness/readiness at HTTP 200. The current production release uses a prior source commit and lacks Gemini environment configuration. Its rollback target is recorded in the handoff. Native Git connection, production Gemini configuration, exact submission deployment, live screens/mobile acceptance, GitHub deployment association and evaluator-access handoff require owner approval.
+Read-only inspection at the time of that initial packaging check confirmed prior production liveness/readiness while pending full Gemini configuration; subsequent hosted acceptance was completed and is recorded in [README.md](../README.md#distinction-between-local-acceptance-and-hosted-verification) and [Evaluator guide](EVALUATOR_GUIDE.md).
 
-The current verdict is **CONDITIONAL** until approved hosted acceptance and private evaluator access finish. No Hack2Skill submission has been performed. [Release handoff](RELEASE_HANDOFF.md)
-
-## File manifest relative to the accepted source
+## Historical file manifest relative to `a389585`
 
 - Runtime edits in `src/server/providers/gemini-explanation-provider.ts`, `src/domain/explanations/verifier.ts` and `src/server/services/explanations.ts`.
 - Regression additions in `tests/unit/explanations.test.ts` and new `tests/integration/explanation-facts.test.ts`.
 - Configuration example update in `.env.example`.
-- Evaluator documentation in `README.md`, new `SECURITY.md`, `docs/EVALUATOR_GUIDE.md`, `docs/API_OPERATIONS.md`, `docs/SUBMISSION_VERIFICATION.md` and `docs/RELEASE_HANDOFF.md`.
-- Packaging/reference reconciliation in `docs/SUBMISSION_ARTIFACT_MANIFEST.md`, `docs/API_CONTRACTS.md`, `docs/DECISIONS.md`, `docs/AGENT_TASKS.md` and `docs/DEVELOPMENT_PLAN.md`.
-- Twenty-four excluded historical reports, one redundant progress log and one compressed documentation archive, as recorded in the manifest.
-
-Next recommended task is owner-approved native Git production integration and exact-commit hosted acceptance, followed by private evaluator-access delivery.
+- Evaluator documentation in `README.md`, `SECURITY.md`, `docs/EVALUATOR_GUIDE.md`, `docs/API_OPERATIONS.md`, and `docs/SUBMISSION_VERIFICATION.md`.
+- Superseded planning/handoff artifacts (`docs/SUBMISSION_ARTIFACT_MANIFEST.md`, `docs/RELEASE_HANDOFF.md`, `docs/AGENT_TASKS.md`, `docs/DEVELOPMENT_PLAN.md`) were later consolidated and removed during final repository hygiene cleanup.
+- Twenty-four excluded historical phase reports, one redundant progress log and one compressed documentation archive.

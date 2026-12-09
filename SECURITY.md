@@ -28,4 +28,4 @@ Throttles apply per process. AI checks use bounded numeric and pattern-based ver
 
 Use separate local, preview and production databases and authentication secrets. Migrations use the direct Neon connection. Runtime uses its pooled TLS connection. Provision synthetic users only in a fresh explicitly designated demo database. The seed rejects production and preserves existing marked data on repeat execution.
 
-The production shared privileged password stays private. Evaluator credential provisioning requires owner authorization and must preserve production inventory and history. [Release handoff](docs/RELEASE_HANDOFF.md)
+The production shared privileged password stays private. Evaluator credential provisioning requires owner authorization and must preserve production inventory and history. [Evaluator provisioning](docs/security/EVALUATOR_PROVISIONING.md) · [Evaluator guide](docs/EVALUATOR_GUIDE.md)

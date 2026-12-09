@@ -26,7 +26,7 @@ Transfer proposal/submit: facility manager or inventory officer at donor or reci
 
 ## Suggested initial structure and shared contracts
 
-Follow `ARCHITECTURE.md` and `AGENT_TASKS.md`: `src/app` for routes and app shell, `src/components` for UI, `src/domain` for pure calculations, `src/server` for services, persistence and permissions, `src/contracts` for shared DTOs and validation, `prisma` for schema/seed, and `tests` for unit and integration coverage. This is a proposed directory layout, not existing code.
+Follow `ARCHITECTURE.md` and `AGENTS.md`: `src/app` for routes and app shell, `src/components` for UI, `src/domain` for pure calculations, `src/server` for services, persistence and permissions, `src/contracts` for shared DTOs and validation, `prisma` for schema/seed, and `tests` for unit and integration coverage. This is a proposed directory layout, not existing code.
 
 Codex lead defines shared TypeScript/Zod contracts for session identity and permissions, API success/errors and pagination, facilities, medicines, batches and inventory positions, consumption, forecasts, routes, transport and cost, recommendations, transfer state/allocations/receipts, procurement, simulation and audit. Reconcile DTOs with approved contract amendments before parallel consumers depend on them. Do not invent APIs to fill UI gaps without documented approval.
 

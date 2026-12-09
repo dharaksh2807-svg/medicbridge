@@ -4,7 +4,7 @@ import {
   mergeFacilitiesWithMetrics,
   MOCK_MEDICINES,
   MOCK_SCENARIO_AS_OF,
-} from "@/components/facilities/mock-facilities-data";
+} from "./facilities-mock-data";
 import type {
   FacilityDirectoryRecord,
   FacilityDTO,
@@ -17,7 +17,7 @@ import type {
   ExpiryDistributionBucket,
   ProcurementAlertItem,
   StockoutTrendPoint,
-} from "./types";
+} from "@/components/dashboard/types";
 
 const MEDICINE_COUNTS_BY_FACILITY: Record<string, number> = {
   "DEMO-A": 28,

@@ -185,6 +185,7 @@ Define `RoutingProvider` interface:
 - OSRM-compatible provider is optional.
 - Deterministic fixture provider is default for demo.
 - Straight-line Haversine is a separate field and never substitutes silently for road distance.
+- Map UI uses Leaflet with CARTO Positron base tiles, falls back cleanly to a coordinate-grid overlay or `SchematicNetworkFallback` when CDN/tiles are unavailable, and provides an accessible `NetworkListView` alternative.
 
 ### AI explanations
 Define `ExplanationProvider` interface:

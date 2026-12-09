@@ -15,7 +15,7 @@ import {
   IntelligenceApiError,
   sortEmergencyAlertsDeterministically,
 } from "@/components/intelligence/api-client";
-import { MOCK_STOCKOUT_RISK_ITEMS } from "@/components/intelligence/stockout/mock-stockout-data";
+import { MOCK_STOCKOUT_RISK_ITEMS } from "../fixtures/stockout-mock-data";
 import { MOCK_EMERGENCY_ALERTS } from "@/components/intelligence/mock-intelligence-fixtures";
 import {
   getIntelligenceSnapshot,

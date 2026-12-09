@@ -19,7 +19,7 @@ import {
   MOCK_SCENARIO_AS_OF,
   buildAllTransfers,
   mergeFacilitiesWithMetrics,
-} from "@/components/facilities/mock-facilities-data";
+} from "./facilities-mock-data";
 const MOCK_SCENARIO_DATE = "2026-12-06";
 function makeSeries(
   daysCount: number,

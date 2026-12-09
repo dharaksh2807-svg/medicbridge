@@ -1,4 +1,4 @@
-import { FALLBACK_FACILITIES } from "@/components/facilities/mock-facilities-data";
+import { FALLBACK_FACILITIES } from "./facilities-mock-data";
 import type { MedicineDTO } from "@/contracts/dto";
 import type { TransferRecordView } from "@/components/transfers/types";
 
