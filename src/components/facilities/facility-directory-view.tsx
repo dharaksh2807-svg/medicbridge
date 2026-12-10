@@ -376,7 +376,7 @@ export function FacilityDirectoryView({
               <Link
                 href={`/facilities/${row.facility.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+                className="mb-mono font-semibold text-[#0F766E] hover:underline"
               >
                 {row.facility.code}
               </Link>
@@ -559,7 +559,7 @@ export function FacilityDirectoryView({
           <Link
             href={`/facilities/${row.facility.id}`}
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#1E40AF] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <span>View</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -751,7 +751,7 @@ export function FacilityDirectoryView({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Code, facility name, region, capability..."
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
             </div>
@@ -769,7 +769,7 @@ export function FacilityDirectoryView({
                 name="facilityType"
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <option value="ALL">All Types ({records.length})</option>
                 {availableTypes.map((type) => (
@@ -793,7 +793,7 @@ export function FacilityDirectoryView({
                 name="facilityRegion"
                 value={regionFilter}
                 onChange={(e) => setRegionFilter(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <option value="ALL">All Locations</option>
                 {availableRegions.map((region) => (
@@ -819,7 +819,7 @@ export function FacilityDirectoryView({
                 onChange={(e) =>
                   setHealthFilter(parseHealthFilter(e.target.value))
                 }
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <option value="ALL">All Health Tiers</option>
                 <option value="CRITICAL">Critical Shortage</option>
@@ -856,9 +856,9 @@ export function FacilityDirectoryView({
                     aria-pressed={active}
                     onClick={() => setIndicatorFilter(pill.id)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                       active
-                        ? "border-[#2563EB] bg-[#EFF6FF] text-[#1E40AF]"
+                        ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                         : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
                     )}
                   >
@@ -1019,7 +1019,7 @@ function FacilityMobileCard({ row }: { row: FacilityDirectoryRecord }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mb-mono text-xs font-bold text-[#1E40AF]">
+            <span className="mb-mono text-xs font-bold text-[#0F766E]">
               {row.facility.code}
             </span>
             <FacilityTypeBadge type={row.facility.type} compact />
@@ -1083,7 +1083,7 @@ function FacilityMobileCard({ row }: { row: FacilityDirectoryRecord }) {
         </span>
         <Link
           href={`/facilities/${row.facility.id}`}
-          className="inline-flex items-center gap-1 font-semibold text-[#1E40AF]"
+          className="inline-flex items-center gap-1 font-semibold text-[#0F766E]"
         >
           <span>Inspect Facility</span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />

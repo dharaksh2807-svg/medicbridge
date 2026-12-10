@@ -141,27 +141,27 @@ export default async function EvaluatorGuide() {
     <div className="mb-shell-root min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0F172A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#3B82F6]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0B1220] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#14B8A6]"
       >
         Skip to main content
       </a>
 
       {/* Header */}
-      <header className="border-b border-[#E2E8F0] bg-white">
+      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <Link
               href="/"
-              className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#1E40AF] text-white">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#0B1220] text-[#14B8A6]">
                 <ShieldPlus className="size-4.5" aria-hidden="true" />
               </span>
               <span className="text-sm font-semibold tracking-tight text-[#0F172A]">
                 MediBridge
               </span>
             </Link>
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#075985]">
+            <span className="inline-flex items-center gap-1 rounded-[5px] border border-[#99F6E4] bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0F766E]">
               <FlaskConical className="size-3" aria-hidden="true" />
               READ-ONLY SYNTHETIC DEMONSTRATION
             </span>
@@ -170,13 +170,13 @@ export default async function EvaluatorGuide() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/evaluator/simulator"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               Stateless Simulator
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#1E40AF] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#0F766E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <LayoutDashboard className="size-3.5" aria-hidden="true" />
               Open Dashboard
@@ -191,13 +191,13 @@ export default async function EvaluatorGuide() {
         className="mx-auto max-w-6xl space-y-6 px-4 py-7 focus:outline-none sm:px-6 lg:px-8"
       >
         {/* Walkthrough Intro & Scope */}
-        <section className="rounded-lg border border-[#E2E8F0] bg-white p-6">
+        <section className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#1E40AF]">
+              <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#0F766E]">
                 READ-ONLY SYNTHETIC DEMONSTRATION
               </p>
-              <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+              <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#0F172A] sm:text-3xl">
                 Evaluator walkthrough
               </h1>
               <p className="max-w-3xl text-sm leading-6 text-[#475569]">
@@ -208,9 +208,9 @@ export default async function EvaluatorGuide() {
               </p>
             </div>
 
-            <div className="shrink-0 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs lg:max-w-xs">
+            <div className="shrink-0 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs lg:max-w-xs">
               <div className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
-                <Lock className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                <Lock className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                 <span>Server-Enforced Read-Only Scope</span>
               </div>
               <p className="mt-1.5 leading-5 text-[#475569]">
@@ -244,23 +244,23 @@ export default async function EvaluatorGuide() {
               return (
                 <li
                   key={cap.title}
-                  className="rounded-lg border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#CBD5E1]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-[#CBD5E1]"
                 >
                   <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#1E40AF]">
+                        <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#0F766E]">
                           <Icon className="size-3.5" aria-hidden="true" />
                           {cap.step}
                         </span>
-                        <span className="rounded-full border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.04em] text-[#334155]">
+                        <span className="rounded-[5px] border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-semibold tracking-[0.04em] text-[#334155]">
                           {cap.provenance}
                         </span>
                       </div>
 
                       <h3 className="text-base font-semibold text-[#0F172A]">
                         <Link
-                          className="hover:text-[#1E40AF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          className="hover:text-[#0F766E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                           href={cap.href}
                         >
                           {cap.title}
@@ -279,7 +279,7 @@ export default async function EvaluatorGuide() {
                     <div className="shrink-0">
                       <Link
                         href={cap.href}
-                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#1E40AF] hover:bg-[#EFF6FF] hover:text-[#1E40AF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] md:w-auto"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] md:w-auto"
                       >
                         <span>{cap.cta}</span>
                         <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -359,21 +359,21 @@ export default async function EvaluatorGuide() {
             className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           >
             <Link
-              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#1E40AF]/30 bg-[#EFF6FF] px-4 py-2.5 text-xs font-semibold text-[#1E40AF] transition-colors hover:bg-[#DBEAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2.5 text-xs font-semibold text-[#0F766E] transition-colors hover:bg-[#CCFBF1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               href="/evaluator/simulator"
             >
               <span>Inspect stateless demand-surge simulation</span>
               <FlaskConical className="size-4 shrink-0" aria-hidden="true" />
             </Link>
             <Link
-              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               href="/logistics/map"
             >
               <span>Inspect logistics map</span>
               <Map className="size-4 shrink-0 text-[#475569]" aria-hidden="true" />
             </Link>
             <Link
-              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               href="/dashboard"
             >
               <span>Open dashboard</span>
@@ -383,7 +383,7 @@ export default async function EvaluatorGuide() {
               />
             </Link>
             <Link
-              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               href="/login"
             >
               <span>Ordinary account sign-in</span>

@@ -98,7 +98,7 @@ export function StockoutFilterBar({
                 facilityId: e.target.value ? e.target.value : null,
               })
             }
-            className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] disabled:bg-[#F8FAFC] disabled:text-[#64748B] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] disabled:bg-[#F8FAFC] disabled:text-[#64748B] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             {!lockSingleFacility ? (
               <option value="">All Accessible Facilities ({facilities.length})</option>
@@ -128,7 +128,7 @@ export function StockoutFilterBar({
                 medicineId: e.target.value ? e.target.value : null,
               })
             }
-            className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <option value="">All Monitored Medicines ({medicines.length})</option>
             {medicines.map((medicine) => (
@@ -157,7 +157,7 @@ export function StockoutFilterBar({
                   priority: e.target.value as StockoutRiskLevel | "ALL",
                 })
               }
-              className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <option value="ALL">All Risks</option>
               <option value="CRITICAL">Critical</option>
@@ -185,9 +185,9 @@ export function StockoutFilterBar({
                     aria-pressed={active}
                     onClick={() => onChangeFilters({ horizon: days })}
                     className={cn(
-                      "rounded text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                      "rounded text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                       active
-                        ? "bg-[#2563EB] text-white"
+                        ? "bg-[#0F172A] text-white"
                         : "text-[#475569] hover:text-[#0F172A]",
                     )}
                   >

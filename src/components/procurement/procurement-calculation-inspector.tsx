@@ -389,17 +389,17 @@ export function ProcurementCalculationInspector({
               </p>
             </div>
 
-            <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#1E40AF]">
+            <div className="rounded-md border border-[#99F6E4] bg-[#F0FDFA] p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0F766E]">
                 Suggested Order Qty
               </p>
-              <p className="mb-tabular mt-1 text-lg font-bold text-[#1E40AF]">
+              <p className="mb-tabular mt-1 text-lg font-bold text-[#0F766E]">
                 {rec.suggestedOrderQuantity.toLocaleString("en-US")}{" "}
                 <span className="text-xs font-medium">
                   {record.medicine.unitOfMeasure}
                 </span>
               </p>
-              <p className="mt-0.5 text-[11px] text-[#1E40AF]">
+              <p className="mt-0.5 text-[11px] text-[#0F766E]">
                 {formatMinorCurrency(
                   rec.estimatedCostMinor,
                   rec.currency ?? "INR",
@@ -413,7 +413,7 @@ export function ProcurementCalculationInspector({
                 Suggested Procurement Date
               </p>
               <p className="mb-tabular mt-1 flex items-center gap-1.5 text-base font-bold text-[#0F172A]">
-                <Calendar className="size-4 text-[#2563EB]" aria-hidden="true" />
+                <Calendar className="size-4 text-[#0F766E]" aria-hidden="true" />
                 <span>
                   {record.suggestedProcurementDate
                     ? formatUtcDateOnly(record.suggestedProcurementDate)
@@ -550,10 +550,10 @@ export function ProcurementCalculationInspector({
               type="button"
               onClick={() => setShowCalculationFormula((v) => !v)}
               aria-expanded={showCalculationFormula}
-              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <span className="flex items-center gap-2">
-                <Calculator className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <Calculator className="size-4 text-[#0F766E]" aria-hidden="true" />
                 <span>Inspect Deterministic Calculation Breakdown</span>
               </span>
               {showCalculationFormula ? (
@@ -677,7 +677,7 @@ export function ProcurementCalculationInspector({
                       className={cn(
                         "flex cursor-pointer flex-col gap-2 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center sm:justify-between",
                         selected
-                          ? "border-[#2563EB] bg-[#EFF6FF]/60"
+                          ? "border-[#0F766E] bg-[#F0FDFA]/60"
                           : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]",
                       )}
                     >
@@ -688,7 +688,7 @@ export function ProcurementCalculationInspector({
                           value={offer.supplierId}
                           checked={selected}
                           onChange={() => setSelectedSupplierId(offer.supplierId)}
-                          className="mt-1 size-4 accent-[#2563EB]"
+                          className="mt-1 size-4 accent-[#0F766E]"
                         />
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -790,7 +790,7 @@ export function ProcurementCalculationInspector({
                     const parsed = Number.parseInt(e.target.value, 10);
                     setProposedQty(Number.isNaN(parsed) ? 0 : parsed);
                   }}
-                  className="mb-tabular h-9 w-28 rounded-md border border-[#CBD5E1] bg-white px-3 text-right text-sm font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#475569]"
+                  className="mb-tabular h-9 w-28 rounded-md border border-[#CBD5E1] bg-white px-3 text-right text-sm font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:bg-[#F1F5F9] disabled:text-[#475569]"
                 />
                 <Button
                   variant="outline"
@@ -870,7 +870,7 @@ export function ProcurementCalculationInspector({
                 disabled={!canCreateOrSubmit}
                 value={reasonInput}
                 onChange={(e) => setReasonInput(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                className="mt-1.5 w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                 placeholder="Document replenishment rationale for PO audit trail..."
               />
             </div>

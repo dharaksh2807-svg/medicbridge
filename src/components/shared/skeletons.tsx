@@ -166,7 +166,7 @@ export function MapSkeleton({
       )}
     >
       <div className="flex flex-col items-center gap-2 px-4 text-center">
-        <div className="size-6 animate-spin rounded-full border-2 border-[#CBD5E1] border-t-[#2563EB]" />
+        <div className="size-6 animate-spin rounded-full border-2 border-[#CBD5E1] border-t-[#0F766E]" />
         <span>{label}</span>
       </div>
     </div>

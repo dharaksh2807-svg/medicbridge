@@ -1,28 +1,50 @@
-/* MediBridge Enterprise Healthcare Design System Tokens
- * Source: docs/UI_SPECIFICATION.md (§1.2–1.4, §3.3) & Phase 0C.2 Addendum
- */
+/* MediBridge Enterprise Healthcare Supply Chain Design Tokens */
 
 :root {
   /* Surface & Chrome */
   --surface-canvas: #f8fafc;
   --surface-card: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --chrome-navy: #0f172a;
-  --chrome-navy-hover: #1e293b;
-  --chrome-navy-border: #1e3a5f;
+  --surface-subtle: #f8fafc;
+  --surface-sunken: #f1f5f9;
+  --chrome-navy: #0b1220;
+  --chrome-navy-elevated: #111a2e;
+  --chrome-navy-hover: #172338;
+  --chrome-navy-border: #1e293b;
 
-  /* Brand & Interactive */
-  --brand-primary: #1e40af;
-  --brand-action: #2563eb;
-  --brand-action-hover: #1d4ed8;
-  --brand-active-indicator: #3b82f6;
+  /* Brand & Interactive — Clinical Teal + Deep Slate */
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #115e59;
+  --brand-primary-tint: #f0fdfa;
+  --brand-primary-border: #99f6e4;
+  --brand-action: #0f766e;
+  --brand-action-hover: #115e59;
+  --brand-active-indicator: #14b8a6;
+
+  /* Typography */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+    system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI",
+    system-ui, sans-serif;
+  --font-mono:
+    "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 
   /* Borders & Text */
   --border-default: #e2e8f0;
   --border-strong: #cbd5e1;
+  --border-hover: #94a3b8;
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated:
+    0 10px 25px -5px rgba(15, 23, 42, 0.08),
+    0 4px 10px -3px rgba(15, 23, 42, 0.04);
 
   /* Semantic Status & Clinical Risk Palette */
   --status-critical-text: #991b1b;
@@ -41,9 +63,9 @@
   --status-healthy-bg: #f0fdf4;
   --status-healthy-border: #bbf7d0;
 
-  --status-surplus-text: #075985;
-  --status-surplus-bg: #f0f9ff;
-  --status-surplus-border: #bae6fd;
+  --status-surplus-text: #0f766e;
+  --status-surplus-bg: #f0fdfa;
+  --status-surplus-border: #99f6e4;
 
   --status-ai-text: #3730a3;
   --status-ai-bg: #eef2ff;
@@ -58,7 +80,7 @@
   --radius-control: 0.375rem;
   --radius-pill: 9999px;
   --shell-header-height: 3.5rem;
-  --shell-sidebar-width: 16rem;
+  --shell-sidebar-width: 15.5rem;
   --shell-rail-width: 4.25rem;
 }
 
@@ -66,7 +88,11 @@
 .mb-shell-root {
   background-color: var(--surface-canvas);
   color: var(--text-primary);
+  font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .mb-tabular {
@@ -74,23 +100,22 @@
 }
 
 .mb-mono {
-  font-family:
-    var(--font-mono, "JetBrains Mono"),
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Monaco,
-    Consolas,
-    monospace;
+  font-family: var(--font-mono);
 }
 
-/* Standardized WCAG 2.1 AA focus ring */
+/* Prevent horizontal box expansion inside flex/grid items at compact widths */
+.mb-shell-root :where(select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Standardized WCAG 2.2 AA focus ring */
 .mb-focus-ring:focus-visible {
   outline: 2px solid var(--brand-action);
   outline-offset: 2px;
 }
 
-/* Custom subtle scrollbars for deep navy sidebar & dense tables */
+/* Custom subtle scrollbars for deep slate sidebar & dense tables */
 .mb-navy-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -100,15 +125,15 @@
 }
 
 .mb-navy-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.24);
   border-radius: 9999px;
 }
 
 .mb-navy-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(148, 163, 184, 0.42);
 }
 
-/* Reduced motion preference (UI_SPECIFICATION.md §3.3) */
+/* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .mb-shell-root *,
   .mb-shell-root *::before,

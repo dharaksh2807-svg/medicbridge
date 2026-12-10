@@ -207,7 +207,7 @@ export function SelectedDonorCard({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
                     <PackageCheck
-                      className="size-3.5 text-[#1E40AF]"
+                      className="size-3.5 text-[#0F766E]"
                       aria-hidden="true"
                     />
                     FEFO Batch Allocation
@@ -235,7 +235,7 @@ export function SelectedDonorCard({
                         className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#F8FAFC] px-2 py-1.5 text-[11px]"
                       >
                         <div>
-                          <span className="mb-mono font-semibold text-[#1E40AF]">
+                          <span className="mb-mono font-semibold text-[#0F766E]">
                             {b.batchNumber}
                           </span>
                           <span className="ml-2 text-[#475569]">

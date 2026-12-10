@@ -13,7 +13,7 @@ export function Card({
     <div
       data-slot="card"
       className={cn(
-        "min-w-0 rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A]",
+        "min-w-0 rounded-lg border border-[#E2E8F0] bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
         className,
       )}
       {...props}
@@ -29,7 +29,7 @@ export function CardHeader({
     <div
       data-slot="card-header"
       className={cn(
-        "flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4",
+        "flex items-start justify-between gap-3 border-b border-[#F1F5F9] px-5 py-3.5",
         className,
       )}
       {...props}
@@ -44,7 +44,7 @@ export function CardTitle({
   return (
     <h2
       data-slot="card-title"
-      className={cn("text-[15px] leading-[22px] font-semibold text-[#0F172A]", className)}
+      className={cn("text-[15px] leading-[22px] font-semibold tracking-[-0.015em] text-[#0F172A]", className)}
       {...props}
     />
   );
@@ -134,39 +134,44 @@ export function KpiStatCard({
   href,
   className,
 }: KpiStatCardProps) {
-  const accentRing: Record<SemanticTone, string> = {
-    critical: "border-t-2 border-t-[#DC2626]",
-    warning: "border-t-2 border-t-[#D97706]",
-    caution: "border-t-2 border-t-[#CA8A04]",
-    healthy: "border-t-2 border-t-[#16A34A]",
-    surplus: "border-t-2 border-t-[#0284C7]",
-    ai: "border-t-2 border-t-[#4F46E5]",
-    neutral: "",
+  const dotColor: Record<SemanticTone, string | null> = {
+    critical: "bg-[#DC2626]",
+    warning: "bg-[#D97706]",
+    caution: "bg-[#CA8A04]",
+    healthy: "bg-[#15803D]",
+    surplus: "bg-[#0F766E]",
+    ai: "bg-[#4338CA]",
+    neutral: null,
   };
 
   const body = (
     <Card
       className={cn(
-        "flex h-full flex-col justify-between p-5 transition-colors",
-        accentRing[tone],
+        "flex h-full flex-col justify-between p-4 sm:p-5 transition-[border-color,box-shadow,background-color] duration-150",
         href &&
-          "hover:border-[#CBD5E1] hover:bg-[#F8FAFC] focus-within:ring-2 focus-within:ring-[#2563EB]",
+          "hover:border-[#CBD5E1] hover:bg-[#FAFBFC] hover:shadow-[0_2px_8px_rgba(15,23,42,0.05)] focus-within:ring-2 focus-within:ring-[#0F766E]",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.04em] text-[#475569]">
-          {label}
+        <span className="inline-flex items-center gap-1.5 text-[11px] leading-4 font-semibold uppercase tracking-[0.05em] text-[#475569]">
+          {dotColor[tone] ? (
+            <span
+              className={cn("size-1.5 shrink-0 rounded-full", dotColor[tone])}
+              aria-hidden="true"
+            />
+          ) : null}
+          <span>{label}</span>
         </span>
         {Icon ? (
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
-            <Icon className="size-4" aria-hidden="true" />
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
+            <Icon className="size-3.5" aria-hidden="true" />
           </span>
         ) : null}
       </div>
 
-      <div className="mt-3 flex items-baseline gap-1.5">
-        <span className="mb-tabular text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#0F172A]">
+      <div className="mt-2.5 flex items-baseline gap-1.5">
+        <span className="mb-tabular text-[26px] leading-[32px] font-semibold tracking-[-0.025em] text-[#0F172A]">
           {value}
         </span>
         {unit ? (
@@ -174,12 +179,12 @@ export function KpiStatCard({
         ) : null}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           {statusLabel ? (
             <StatusBadge tone={tone} label={statusLabel} compact />
           ) : sublabel ? (
-            <span className="text-xs text-[#64748B]">{sublabel}</span>
+            <span className="text-xs leading-4 text-[#475569]">{sublabel}</span>
           ) : null}
         </div>
         <div className="flex items-center gap-1.5">
@@ -198,7 +203,7 @@ export function KpiStatCard({
     return (
       <Link
         href={href}
-        className="block h-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+        className="block h-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
       >
         {body}
       </Link>
@@ -234,17 +239,17 @@ export function AiAdvisoryCard({
     <section
       aria-label={title}
       className={cn(
-        "rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] text-[#0F172A]",
+        "overflow-hidden rounded-lg border border-[#C7D2FE] bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-3 border-b border-[#C7D2FE] px-4 py-3">
+      <div className="flex items-start justify-between gap-3 border-b border-[#E0E7FF] bg-[#EEF2FF]/70 px-4 py-3">
         <div className="flex items-center gap-2">
           <Sparkles className="size-4 shrink-0 text-[#3730A3]" aria-hidden="true" />
           <div>
-            <Heading className="text-sm font-semibold text-[#3730A3]">{title}</Heading>
+            <Heading className="text-sm font-semibold text-[#1E1B4B]">{title}</Heading>
             {subtitle ? (
-              <p className="text-xs text-[#4338CA]/80">{subtitle}</p>
+              <p className="text-xs text-[#4338CA]">{subtitle}</p>
             ) : null}
           </div>
         </div>
@@ -253,7 +258,7 @@ export function AiAdvisoryCard({
       <div className="px-4 py-3.5 text-sm leading-5 text-[#1E293B]">
         {children}
       </div>
-      <div className="border-t border-[#C7D2FE] bg-white/60 px-4 py-2 text-[11px] leading-4 text-[#4338CA] rounded-b-lg">
+      <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-[11px] leading-4 text-[#475569]">
         {disclaimer}
       </div>
     </section>

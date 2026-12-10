@@ -103,7 +103,7 @@ export function FacilityOverview({
                 <dd className="mt-0.5 text-[#0F172A]">
                   <div className="flex flex-wrap items-center gap-2">
                     <MapPin
-                      className="size-3.5 text-[#1E40AF]"
+                      className="size-3.5 text-[#0F766E]"
                       aria-hidden="true"
                     />
                     <span className="mb-mono font-medium">
@@ -148,7 +148,7 @@ export function FacilityOverview({
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-[#E2E8F0]">
                 <div
-                  className="h-full rounded-full bg-[#1E40AF]"
+                  className="h-full rounded-full bg-[#0F766E]"
                   style={{
                     width:
                       !summary.isInUserScope ||
@@ -167,7 +167,7 @@ export function FacilityOverview({
           <CardHeader>
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Route className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <Route className="size-4 text-[#0F766E]" aria-hidden="true" />
                 <span>Primary Supply Corridors</span>
               </CardTitle>
               <CardDescription>
@@ -213,7 +213,7 @@ export function FacilityOverview({
                       />
                       <Link
                         href={`/facilities/${corridor.partnerCode}`}
-                        className="mb-mono text-xs font-bold text-[#1E40AF] hover:underline"
+                        className="mb-mono text-xs font-bold text-[#0F766E] hover:underline"
                       >
                         {corridor.partnerCode}
                       </Link>
@@ -233,7 +233,7 @@ export function FacilityOverview({
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A]">
                       <Clock
-                        className="size-3.5 text-[#1E40AF]"
+                        className="size-3.5 text-[#0F766E]"
                         aria-hidden="true"
                       />
                       {corridor.etaMinutes} min ETA
@@ -334,7 +334,7 @@ export function FacilityOverview({
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="mb-mono font-bold text-[#1E40AF]">
+                            <span className="mb-mono font-bold text-[#0F766E]">
                               {alert.batch.batchNumber}
                             </span>
                             <StatusBadge
@@ -376,7 +376,7 @@ export function FacilityOverview({
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <Activity
-                      className="size-4 text-[#1E40AF]"
+                      className="size-4 text-[#0F766E]"
                       aria-hidden="true"
                     />
                     <span>Recent Facility Ledger Movements</span>

@@ -22,10 +22,10 @@ export function DashboardShell({
   return (
     <ShellProvider {...providerProps}>
       <div className="mb-shell-root flex min-h-screen w-full bg-[#F8FAFC] text-[#0F172A]">
-        {/* WCAG 2.1 AA Skip Link */}
+        {/* WCAG 2.2 AA Skip Link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0F172A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#3B82F6]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0B1220] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#14B8A6]"
         >
           Skip to main content
         </a>

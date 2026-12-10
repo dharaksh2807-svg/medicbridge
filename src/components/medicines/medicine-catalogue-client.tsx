@@ -362,7 +362,7 @@ export function MedicineCatalogueClient({
           <Link
             href={withShellParams(`/medicines/${row.id}`)}
             onClick={(e) => e.stopPropagation()}
-            className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+            className="mb-mono font-semibold text-[#0F766E] hover:underline"
           >
             {row.canonicalCode}
           </Link>
@@ -379,7 +379,7 @@ export function MedicineCatalogueClient({
             <Link
               href={withShellParams(`/medicines/${row.id}`)}
               onClick={(e) => e.stopPropagation()}
-              className="block font-semibold text-[#0F172A] hover:text-[#1E40AF] hover:underline"
+              className="block font-semibold text-[#0F172A] hover:text-[#0F766E] hover:underline"
             >
               {row.genericName}
             </Link>
@@ -568,8 +568,8 @@ export function MedicineCatalogueClient({
         <CardContent className="space-y-4 p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Search & Category */}
-            <div className="flex flex-1 flex-wrap items-center gap-2.5">
-              <div className="relative min-w-[240px] flex-1 max-w-md">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+              <div className="relative w-full min-w-0 flex-1 sm:min-w-[240px] sm:max-w-md">
                 <Search
                   className="pointer-events-none absolute top-2.5 left-3 size-4 text-[#64748B]"
                   aria-hidden="true"
@@ -581,14 +581,14 @@ export function MedicineCatalogueClient({
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search generic name, code, strength, category..."
                   aria-label="Search medicines"
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
                 <label
                   htmlFor="medicine-category-filter"
-                  className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
+                  className="shrink-0 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
                 >
                   Category
                 </label>
@@ -599,7 +599,7 @@ export function MedicineCatalogueClient({
                     setCategoryFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -640,7 +640,7 @@ export function MedicineCatalogueClient({
                       setPage(1);
                     }}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                       active
                         ? "border-[#0F172A] bg-[#0F172A] text-white"
                         : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
@@ -669,9 +669,9 @@ export function MedicineCatalogueClient({
                         setPage(1);
                       }}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                         active
-                          ? "border-[#1E40AF] bg-[#EFF6FF] text-[#1E40AF]"
+                          ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                           : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
                       )}
                     >
@@ -695,7 +695,7 @@ export function MedicineCatalogueClient({
                       setStockedOnly(e.target.checked);
                       setPage(1);
                     }}
-                    className="size-3.5 rounded border-[#CBD5E1] accent-[#2563EB]"
+                    className="size-3.5 rounded border-[#CBD5E1] accent-[#0F766E]"
                   />
                   <span>Stocked at {selectedFacility.code}</span>
                 </label>
@@ -761,7 +761,7 @@ export function MedicineCatalogueClient({
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+                    <span className="mb-mono text-xs font-semibold text-[#0F766E]">
                       {row.canonicalCode}
                     </span>
                     <p className="text-sm font-semibold text-[#0F172A]">

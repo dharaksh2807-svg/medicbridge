@@ -75,7 +75,7 @@ export function TransferTimeline({
       <CardHeader className="py-3.5">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <History className="size-4 text-[#1E40AF]" aria-hidden="true" />
+            <History className="size-4 text-[#0F766E]" aria-hidden="true" />
             <span>Approval History &amp; Transfer Timeline</span>
           </CardTitle>
           <CardDescription>
@@ -143,7 +143,7 @@ export function TransferTimeline({
             <>
               <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
-                  <Truck className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                  <Truck className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                   Dispatched By
                 </span>
                 <p className="mt-1 text-xs font-semibold text-[#0F172A]">

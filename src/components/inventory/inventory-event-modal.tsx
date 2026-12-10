@@ -372,11 +372,11 @@ function InventoryEventModalContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="inventory-event-modal-title"
-        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#E2E8F0] bg-white shadow-xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[10px] border border-[#E2E8F0] bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.22)]"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-[#CBD5E1] bg-[#EFF6FF] text-[#1E40AF]">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]">
               <Icon className="size-4.5" aria-hidden="true" />
             </span>
             <div>
@@ -397,7 +397,7 @@ function InventoryEventModalContent({
             disabled={submitting}
             onClick={onClose}
             aria-label="Close inventory event modal"
-            className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -416,7 +416,7 @@ function InventoryEventModalContent({
                     touchKey();
                   }}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                    "rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                     active
                       ? "bg-[#0F172A] text-white"
                       : "border border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
@@ -455,7 +455,7 @@ function InventoryEventModalContent({
                   touchKey();
                 }}
                 disabled={medicines.length <= 1}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 required
               >
                 {medicines.map((med) => (
@@ -492,7 +492,7 @@ function InventoryEventModalContent({
                     touchKey();
                   }}
                   disabled={batches.length <= 1}
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                   required
                 >
                   {batches.map((b) => {
@@ -561,7 +561,7 @@ function InventoryEventModalContent({
                   }}
                   placeholder="e.g. LOT-2026-01"
                   required
-                  className="mb-mono h-9 w-full rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mb-mono h-9 w-full rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
 
@@ -581,7 +581,7 @@ function InventoryEventModalContent({
                     touchKey();
                   }}
                   required
-                  className="mb-mono h-9 w-full rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mb-mono h-9 w-full rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
 
@@ -603,7 +603,7 @@ function InventoryEventModalContent({
                     touchKey();
                   }}
                   required
-                  className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
             </div>
@@ -627,7 +627,7 @@ function InventoryEventModalContent({
                     touchKey();
                   }}
                   required
-                  className="mb-mono h-9 w-full max-w-xs rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mb-mono h-9 w-full max-w-xs rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
 
@@ -683,7 +683,7 @@ function InventoryEventModalContent({
                             touchKey();
                           }}
                           placeholder="0"
-                          className="mb-tabular h-8 w-24 rounded border border-[#CBD5E1] px-2 text-right text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          className="mb-tabular h-8 w-24 rounded border border-[#CBD5E1] px-2 text-right text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                         />
                       </div>
                     ))}
@@ -712,7 +712,7 @@ function InventoryEventModalContent({
                     touchKey();
                   }}
                   required
-                  className="mb-tabular mb-mono h-9 w-40 rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mb-tabular mb-mono h-9 w-40 rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
                 <span className="text-xs text-[#64748B]">
                   {Number(quantityDelta) > 0 ? (
@@ -754,7 +754,7 @@ function InventoryEventModalContent({
                   touchKey();
                 }}
                 required
-                className="mb-tabular h-9 w-40 rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="mb-tabular h-9 w-40 rounded-md border border-[#CBD5E1] px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               />
               {eventKind === "QUARANTINE" ? (
                 <p className="text-[11px] text-[#64748B]">
@@ -783,7 +783,7 @@ function InventoryEventModalContent({
               placeholder="Document operational reason for immutable inventory ledger..."
               required
               maxLength={1000}
-              className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="w-full rounded-md border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             />
           </div>
 
@@ -797,7 +797,7 @@ function InventoryEventModalContent({
             <button
               type="button"
               onClick={touchKey}
-              className="font-semibold text-[#2563EB] hover:underline"
+              className="font-semibold text-[#0F766E] hover:underline"
             >
               Rotate key
             </button>

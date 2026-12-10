@@ -193,8 +193,8 @@ export function ErrorState({
         className,
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-full border border-[#E2E8F0] bg-white">
-        <Icon className={cn("size-6", cfg.iconColor)} aria-hidden="true" />
+      <div className="flex size-11 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <Icon className={cn("size-5", cfg.iconColor)} aria-hidden="true" />
       </div>
 
       <Heading className="mt-4 text-[16px] font-semibold text-[#0F172A]">

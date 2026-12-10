@@ -47,7 +47,7 @@ export function GlobalSearchTrigger({ className }: { className?: string }) {
       type="button"
       onClick={() => setSearchOpen(true)}
       className={cn(
-        "flex h-9 items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-xs text-[#64748B] transition-colors hover:border-[#94A3B8] hover:bg-white hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+        "flex h-9 items-center justify-between gap-2 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 text-xs text-[#64748B] transition-colors hover:border-[#94A3B8] hover:bg-white hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
         className,
       )}
     >
@@ -57,7 +57,7 @@ export function GlobalSearchTrigger({ className }: { className?: string }) {
           aria-hidden="true"
         />
         <span className="hidden truncate md:inline">
-          Search facilities, medicines, batches, transfers...
+          Search records, facilities...
         </span>
         <span className="truncate md:hidden">Search...</span>
       </span>
@@ -221,7 +221,7 @@ function GlobalSearchDialogContent() {
         role="dialog"
         aria-modal="true"
         aria-label="Global operational search"
-        className="relative z-10 w-full max-w-2xl overflow-hidden rounded-lg border border-[#E2E8F0] bg-white shadow-lg"
+        className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-white shadow-[0_16px_40px_-10px_rgba(15,23,42,0.16)]"
       >
         {/* Search Input Header */}
         <div className="flex items-center gap-2 border-b border-[#E2E8F0] px-4 py-3">
@@ -247,7 +247,7 @@ function GlobalSearchDialogContent() {
             type="button"
             onClick={() => setSearchOpen(false)}
             aria-label="Close global search"
-            className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -300,20 +300,20 @@ function GlobalSearchDialogContent() {
                             onMouseEnter={() => setActiveIndex(flatIdx)}
                             onClick={() => navigateTo(item)}
                             className={cn(
-                              "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                              "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                               isActive
-                                ? "bg-[#EFF6FF] text-[#0F172A]"
+                                ? "bg-[#F0FDFA] text-[#0F172A]"
                                 : "hover:bg-[#F8FAFC]",
                             )}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
-                              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#1E40AF]">
+                              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#0F766E]">
                                 <Icon className="size-3.5" aria-hidden="true" />
                               </span>
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {item.code ? (
-                                    <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+                                    <span className="mb-mono text-xs font-semibold text-[#0F766E]">
                                       {item.code}
                                     </span>
                                   ) : null}
@@ -338,7 +338,7 @@ function GlobalSearchDialogContent() {
                                 className={cn(
                                   "size-3.5",
                                   isActive
-                                    ? "text-[#2563EB]"
+                                    ? "text-[#0F766E]"
                                     : "text-[#94A3B8]",
                                 )}
                                 aria-hidden="true"

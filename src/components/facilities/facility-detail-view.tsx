@@ -441,9 +441,9 @@ export function FacilityDetailView({
               aria-selected={active}
               onClick={() => selectTab(tab.id)}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                "inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                 active
-                  ? "border-[#2563EB] font-semibold text-[#1E40AF]"
+                  ? "border-[#0F766E] font-semibold text-[#0F766E]"
                   : "border-transparent text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]",
               )}
             >
@@ -451,9 +451,9 @@ export function FacilityDetailView({
               {typeof tab.count === "number" ? (
                 <span
                   className={cn(
-                    "mb-tabular rounded-full px-2 py-0.5 text-[11px] font-semibold",
+                    "mb-tabular rounded-[5px] px-1.5 py-0.5 text-[11px] font-semibold",
                     active
-                      ? "bg-[#EFF6FF] text-[#1E40AF]"
+                      ? "bg-[#F0FDFA] text-[#0F766E]"
                       : "bg-[#F1F5F9] text-[#475569]",
                   )}
                 >
@@ -495,8 +495,8 @@ export function FacilityDetailView({
               getRowId={(r) => r.medicine.id}
               caption={`Medicine stock summary for ${facility.code}`}
               toolbar={
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative">
+                <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+                  <div className="relative w-full min-w-0 sm:w-56">
                     <Search
                       className="pointer-events-none absolute top-2 left-2.5 size-3.5 text-[#64748B]"
                       aria-hidden="true"
@@ -507,7 +507,7 @@ export function FacilityDetailView({
                       value={stockSearch}
                       onChange={(e) => setStockSearch(e.target.value)}
                       placeholder="Filter medicine code or name..."
-                      className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#475569] sm:w-56 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                     />
                   </div>
                   <select
@@ -518,7 +518,7 @@ export function FacilityDetailView({
                         e.target.value as typeof stockStatusFilter,
                       )
                     }
-                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
                   >
                     <option value="ALL">All Statuses</option>
                     <option value="SHORTAGE">Shortage</option>
@@ -621,7 +621,7 @@ export function FacilityDetailView({
                         e.target.value as typeof transferStatusFilter,
                       )
                     }
-                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
                   >
                     <option value="ALL">All Statuses</option>
                     <option value="ACTIVE">Active Pipeline</option>

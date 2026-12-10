@@ -398,9 +398,8 @@ export function SimulatorClient({
       provenance="SIMULATED"
       actions={
         <div className="flex items-center gap-2">
-          <ProvenanceBadge provenance="SIMULATED" />
           <Button
-            variant="secondary"
+            variant="outline"
             size="sm"
             onClick={() => void loadRuns()}
             disabled={loading}
@@ -411,8 +410,8 @@ export function SimulatorClient({
         </div>
       }
     >
-      <div className="mb-4 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-900">
-        <ShieldCheck className="size-4 shrink-0 text-blue-700" aria-hidden="true" />
+      <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-4 py-2.5 text-xs text-[#115E59]">
+        <ShieldCheck className="size-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
         <span>
           <strong>SIMULATED — HYPOTHETICAL WHAT-IF RESULT (NON-OPERATIONAL):</strong>{" "}
           All runs execute on an isolated deep-cloned snapshot of PostgreSQL state and never modify operational inventory.
@@ -439,7 +438,7 @@ export function SimulatorClient({
         <Card className="min-w-0">
           <CardHeader className="flex-col">
             <CardTitle className="flex items-center gap-2 text-base whitespace-normal">
-              <FlaskConical className="size-4 shrink-0 text-blue-700" aria-hidden="true" />
+              <FlaskConical className="size-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
               <span>Configure What-If Scenario</span>
             </CardTitle>
             <CardDescription>
@@ -771,7 +770,7 @@ export function SimulatorClient({
                 <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#334155]">
                   {resolved.appliedMutations.map((mut, idx) => (
                     <li key={`${mut.scenarioType}-${idx}`}>
-                      <span className="mb-mono font-semibold text-[#1E40AF]">
+                      <span className="mb-mono font-semibold text-[#0F766E]">
                         {mut.scenarioType}
                       </span>
                       : {mut.summary}

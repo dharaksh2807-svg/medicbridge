@@ -33,7 +33,7 @@ export const stockColumns: DataTableColumn<FacilityMedicineStockRow>[] = [
     renderCell: (r) => (
       <div className="space-y-0.5 py-0.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+          <span className="mb-mono text-xs font-semibold text-[#0F766E]">
             {r.medicine.canonicalCode}
           </span>
           <CriticalityBadge criticality={r.medicine.criticality} compact />
@@ -164,7 +164,7 @@ export const expiryColumns: DataTableColumn<FacilityExpiryAlert>[] = [
     renderCell: (r) => (
       <div>
         <div className="flex items-center gap-1.5">
-          <span className="mb-mono font-semibold text-[#1E40AF]">
+          <span className="mb-mono font-semibold text-[#0F766E]">
             {r.batch.batchNumber}
           </span>
           <StatusBadge tone="neutral" label={`FEFO #${r.fefoRank}`} compact />
@@ -279,7 +279,7 @@ export const transferColumns: DataTableColumn<FacilityTransferRow>[] = [
     sortValue: (r) => r.transfer.code,
     renderCell: (r) => (
       <div>
-        <span className="mb-mono text-xs font-bold text-[#1E40AF]">
+        <span className="mb-mono text-xs font-bold text-[#0F766E]">
           {r.transfer.code}
         </span>
         <p className="mt-0.5 font-medium text-[#0F172A]">{r.medicineName}</p>
@@ -314,7 +314,7 @@ export const transferColumns: DataTableColumn<FacilityTransferRow>[] = [
             />
             <Link
               href={`/facilities/${counterpartyId}`}
-              className="mb-mono text-xs font-semibold text-[#1E40AF] hover:underline"
+              className="mb-mono text-xs font-semibold text-[#0F766E] hover:underline"
             >
               {r.direction === "INCOMING" ? "From" : "To"} {counterpartyCode}
             </Link>

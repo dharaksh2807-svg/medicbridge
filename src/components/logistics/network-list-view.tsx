@@ -193,7 +193,7 @@ export function NetworkListView({
         <CardHeader className="pb-3">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Building2 className="size-4 text-[#1E40AF]" aria-hidden="true" />
+              <Building2 className="size-4 text-[#0F766E]" aria-hidden="true" />
               <span>Shortage Recipients Requiring Redistribution</span>
             </CardTitle>
             <CardDescription>
@@ -216,7 +216,7 @@ export function NetworkListView({
                 onClick={() => onSelectShortage(item.recommendation.id)}
                 className={`flex flex-col gap-2 rounded-lg border p-3.5 text-left transition-colors ${
                   isSelected
-                    ? "border-[#2563EB] bg-[#EFF6FF]/60 ring-1 ring-[#2563EB]"
+                    ? "border-[#0F766E] bg-[#F0FDFA]/60 ring-1 ring-[#0F766E]"
                     : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]"
                 }`}
               >
@@ -246,7 +246,7 @@ export function NetworkListView({
           <CardHeader className="flex-wrap gap-3 pb-3">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Route className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <Route className="size-4 text-[#0F766E]" aria-hidden="true" />
                 <span>
                   Candidate Donors for {selectedShortage.recipientCode} (
                   {selectedShortage.medicine.canonicalCode})
@@ -273,7 +273,7 @@ export function NetworkListView({
                   key={cand.candidate.donorFacility.id}
                   className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 ${
                     isSelected
-                      ? "border-[#2563EB] bg-[#EFF6FF]/60"
+                      ? "border-[#0F766E] bg-[#F0FDFA]/60"
                       : "border-[#E2E8F0] bg-white"
                   }`}
                 >

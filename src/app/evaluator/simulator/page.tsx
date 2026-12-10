@@ -125,23 +125,23 @@ export default async function EvaluatorSimulator() {
     <div className="mb-shell-root min-h-screen bg-[#F8FAFC] text-[#0F172A]">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0F172A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#3B82F6]"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#0B1220] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#14B8A6]"
       >
         Skip to main content
       </a>
 
       {/* Top Navigation Bar */}
-      <header className="border-b border-[#E2E8F0] bg-white">
+      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/evaluator"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               Return to evaluator walkthrough
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#BAE6FD] bg-[#F0F9FF] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#075985]">
+            <span className="inline-flex items-center gap-1.5 rounded-[5px] border border-dashed border-[#99F6E4] bg-[#F0FDFA] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0F766E]">
               <FlaskConical className="size-3.5" aria-hidden="true" />
               STATELESS SYNTHETIC SIMULATION
             </span>
@@ -150,14 +150,14 @@ export default async function EvaluatorSimulator() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/simulator"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F1F5F9]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
             >
               Operational Simulator
               <ArrowRight className="size-3.5 text-[#475569]" aria-hidden="true" />
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#1E40AF] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#0F766E] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               Open Dashboard
             </Link>
@@ -200,9 +200,9 @@ export default async function EvaluatorSimulator() {
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-3 text-xs leading-5 text-[#075985]">
+          <div className="flex items-start gap-2.5 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-4 py-3 text-xs leading-5 text-[#115E59]">
             <ShieldCheck
-              className="mt-0.5 size-4 shrink-0 text-[#0284C7]"
+              className="mt-0.5 size-4 shrink-0 text-[#0F766E]"
               aria-hidden="true"
             />
             <p>
@@ -220,14 +220,15 @@ export default async function EvaluatorSimulator() {
             Before and after summary
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="border-t-2 border-t-[#0284C7] p-5">
+            <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                  <span className="size-1.5 rounded-full bg-[#0F766E]" aria-hidden="true" />
                   Daily Demand Rate
                 </span>
-                <TrendingDown className="size-4 text-[#0284C7]" aria-hidden="true" />
+                <TrendingDown className="size-4 text-[#0F766E]" aria-hidden="true" />
               </div>
-              <p className="mb-tabular mt-2 text-2xl font-bold text-[#0F172A]">
+              <p className="mb-tabular mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#0F172A]">
                 {baselineDemand} → {simulatedDemand}{" "}
                 <span className="text-xs font-medium text-[#64748B]">
                   units/day
@@ -238,14 +239,15 @@ export default async function EvaluatorSimulator() {
               </p>
             </Card>
 
-            <Card className="border-t-2 border-t-[#D97706] p-5">
+            <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                  <span className="size-1.5 rounded-full bg-[#D97706]" aria-hidden="true" />
                   Days of Supply
                 </span>
                 <CalendarClock className="size-4 text-[#D97706]" aria-hidden="true" />
               </div>
-              <p className="mb-tabular mt-2 text-2xl font-bold text-[#0F172A]">
+              <p className="mb-tabular mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#0F172A]">
                 {baselineDays}d → {simulatedDays}d
               </p>
               <p className="mt-2 text-xs font-medium text-[#9A3412]">
@@ -253,14 +255,15 @@ export default async function EvaluatorSimulator() {
               </p>
             </Card>
 
-            <Card className="border-t-2 border-t-[#DC2626] p-5">
+            <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                  <span className="size-1.5 rounded-full bg-[#DC2626]" aria-hidden="true" />
                   Stockout &amp; Safety Floor
                 </span>
                 <AlertTriangle className="size-4 text-[#DC2626]" aria-hidden="true" />
               </div>
-              <p className="mb-tabular mt-2 text-2xl font-bold text-[#991B1B]">
+              <p className="mb-tabular mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#991B1B]">
                 {simulatedStockoutDate}
               </p>
               <p className="mt-2 text-xs text-[#475569]">
@@ -272,14 +275,15 @@ export default async function EvaluatorSimulator() {
               </p>
             </Card>
 
-            <Card className="border-t-2 border-t-[#1E40AF] p-5">
+            <Card className="p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                  <span className="size-1.5 rounded-full bg-[#0F766E]" aria-hidden="true" />
                   Replenishment Need
                 </span>
-                <ShoppingCart className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <ShoppingCart className="size-4 text-[#0F766E]" aria-hidden="true" />
               </div>
-              <p className="mb-tabular mt-2 text-2xl font-bold text-[#1E40AF]">
+              <p className="mb-tabular mt-2 text-2xl font-semibold tracking-[-0.02em] text-[#0F766E]">
                 0 → {suggestedOrder}{" "}
                 <span className="text-xs font-medium text-[#64748B]">units</span>
               </p>
@@ -518,7 +522,7 @@ export default async function EvaluatorSimulator() {
                   {result.appliedMutations.map((mutation, idx) => (
                     <div
                       key={`${mutation.scenarioType}-${idx}`}
-                      className="rounded-md border border-[#BAE6FD] bg-[#F0F9FF] p-3 text-[#075985]"
+                      className="rounded-md border border-[#99F6E4] bg-[#F0FDFA] p-3 text-[#0F766E]"
                     >
                       <p className="mb-mono font-semibold">
                         {mutation.scenarioType}
@@ -542,7 +546,7 @@ export default async function EvaluatorSimulator() {
                       className="flex items-start gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 text-[#334155]"
                     >
                       <CheckCircle2
-                        className="mt-0.5 size-3.5 shrink-0 text-[#1E40AF]"
+                        className="mt-0.5 size-3.5 shrink-0 text-[#0F766E]"
                         aria-hidden="true"
                       />
                       <span>{assumption}</span>
@@ -558,7 +562,7 @@ export default async function EvaluatorSimulator() {
         <Card>
           <CardContent className="p-5">
             <details className="group">
-              <summary className="cursor-pointer text-sm font-semibold text-[#1E40AF] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]">
+              <summary className="cursor-pointer text-sm font-semibold text-[#0F766E] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">
                 Advanced: Inspect raw structured comparison, metadata &amp;
                 assumptions (JSON)
               </summary>

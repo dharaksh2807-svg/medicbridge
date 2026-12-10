@@ -289,7 +289,7 @@ export function NewTransferClient({
                   <p className="mt-1.5">
                     <Link
                       href={withShellParams(`/transfers/${createdTransferId}`)}
-                      className="font-semibold text-[#1E40AF] underline"
+                      className="font-semibold text-[#0F766E] underline"
                     >
                       Open created transfer {createdTransferCode ?? createdTransferId} →
                     </Link>
@@ -299,7 +299,7 @@ export function NewTransferClient({
             ) : null}
 
             {initialPrefill.recommendationId ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-xs text-[#1E3A8A]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs text-[#1E3A8A]">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                   <span>
@@ -330,7 +330,7 @@ export function NewTransferClient({
                   name="donorFacilityId"
                   value={donorFacilityId}
                   onChange={(e) => setDonorFacilityId(e.target.value)}
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   <option value="">Select donor facility...</option>
                   {facilities.map((facility) => (
@@ -353,7 +353,7 @@ export function NewTransferClient({
                   name="recipientFacilityId"
                   value={recipientFacilityId}
                   onChange={(e) => setRecipientFacilityId(e.target.value)}
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   <option value="">Select recipient facility...</option>
                   {facilities.map((facility) => (
@@ -378,7 +378,7 @@ export function NewTransferClient({
                   name="medicineId"
                   value={medicineId}
                   onChange={(e) => setMedicineId(e.target.value)}
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   <option value="">Select medicine...</option>
                   {medicines.map((med) => (
@@ -406,7 +406,7 @@ export function NewTransferClient({
                   value={proposedQuantityInput}
                   onChange={(e) => setProposedQuantityInput(e.target.value)}
                   placeholder="e.g. 50"
-                  className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
             </div>
@@ -425,7 +425,7 @@ export function NewTransferClient({
                   type="date"
                   value={requiredByDate}
                   onChange={(e) => setRequiredByDate(e.target.value)}
-                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
 
@@ -443,7 +443,7 @@ export function NewTransferClient({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Explain shortage coverage, expiry rescue, or clinical replenishment reason..."
-                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
             </div>
@@ -513,7 +513,7 @@ export function NewTransferClient({
               {selectedMedicine ? (
                 <p>
                   Storage:{" "}
-                  <span className="mb-mono text-[#1E40AF]">
+                  <span className="mb-mono text-[#0F766E]">
                     {selectedMedicine.storageRequirements.join(", ")}
                   </span>
                 </p>

@@ -128,7 +128,7 @@ export function StockoutRiskTable({
                 ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#475569]">
-                <span className="mb-mono rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[11px] font-semibold text-[#1E40AF]">
+                <span className="mb-mono rounded bg-[#F1F5F9] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
                   {row.facility.code}
                 </span>
                 <span className="truncate max-w-[210px]">{row.facility.name}</span>
@@ -207,7 +207,7 @@ export function StockoutRiskTable({
           }
           return (
             <div className="space-y-0.5 text-right">
-              <span className="inline-flex items-center gap-1 font-semibold text-[#075985] mb-tabular">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#0F766E] mb-tabular">
                 <Truck className="size-3.5" aria-hidden="true" />+
                 {row.confirmedInboundTotal}
               </span>
@@ -305,7 +305,7 @@ export function StockoutRiskTable({
               onSelectRow(row);
             }}
             aria-label={`Inspect prediction for ${row.medicine.displayName} at ${row.facility.code}`}
-            className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#1E40AF] transition-colors hover:border-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#0F766E] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <span>Inspect</span>
             <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -354,7 +354,7 @@ export function StockoutRiskTable({
                 {row.medicine.displayName}
               </p>
               <p className="mt-0.5 text-xs text-[#475569]">
-                <span className="mb-mono font-semibold text-[#1E40AF]">
+                <span className="mb-mono font-semibold text-[#0F766E]">
                   {row.facility.code}
                 </span>{" "}
                 · {row.facility.name}
@@ -408,7 +408,7 @@ export function StockoutRiskTable({
             <div className="text-[#475569]">
               {renderStockoutTimelineCell(row)}
             </div>
-            <span className="inline-flex items-center gap-1 font-semibold text-[#2563EB]">
+            <span className="inline-flex items-center gap-1 font-semibold text-[#0F766E]">
               Inspect <ChevronRight className="size-3.5" aria-hidden="true" />
             </span>
           </div>

@@ -135,7 +135,7 @@ export function StockoutKpiStrip({
                 onSelectPriority(isSelected ? "ALL" : card.key)
               }
               aria-pressed={isSelected}
-              className="text-left rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
+              className="text-left rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
             >
               <KpiStatCard
                 label={card.label}
@@ -147,7 +147,7 @@ export function StockoutKpiStrip({
                 icon={card.icon}
                 className={cn(
                   "cursor-pointer transition-shadow",
-                  isSelected && "ring-2 ring-[#2563EB] border-[#2563EB]",
+                  isSelected && "ring-2 ring-[#0F766E] border-[#0F766E]",
                 )}
               />
             </button>
@@ -165,7 +165,7 @@ export function StockoutKpiStrip({
             <button
               type="button"
               onClick={() => onSelectCondition("ALL")}
-              className="text-xs font-medium text-[#2563EB] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded px-1"
+              className="text-xs font-medium text-[#0F766E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded px-1"
             >
               Show all states
             </button>
@@ -189,7 +189,7 @@ export function StockoutKpiStrip({
                   onSelectCondition(isActive ? "ALL" : item.key)
                 }
                 className={cn(
-                  "flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   isActive ? item.activeStyle : item.idleStyle,
                 )}
               >
@@ -199,7 +199,7 @@ export function StockoutKpiStrip({
                     <span className="truncate text-xs font-semibold">
                       {item.label}
                     </span>
-                    <span className="mb-tabular rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold border border-current/15">
+                    <span className="mb-tabular rounded-[5px] bg-white/90 px-1.5 py-0.5 text-[11px] font-bold border border-current/15">
                       {item.count}
                     </span>
                   </div>

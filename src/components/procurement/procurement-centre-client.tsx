@@ -649,7 +649,7 @@ export function ProcurementCentreClient({
           sortValue: (r) => r.recommendation.suggestedOrderQuantity,
           renderCell: (r) => (
             <div>
-              <span className="font-bold text-[#1E40AF]">
+              <span className="font-bold text-[#0F766E]">
                 {r.recommendation.suggestedOrderQuantity.toLocaleString("en-US")}{" "}
                 {r.medicine.unitOfMeasure}
               </span>
@@ -695,7 +695,7 @@ export function ProcurementCentreClient({
               <Link
                 href={withShellParams(`/procurement/${r.id}?kind=recommendation`)}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#0F766E] hover:underline"
               >
                 <span>Detail</span>
                 <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -718,7 +718,7 @@ export function ProcurementCentreClient({
         renderCell: (o) => (
           <Link
             href={withShellParams(`/procurement/${o.order.id}?kind=po`)}
-            className="font-semibold text-[#2563EB] hover:underline"
+            className="font-semibold text-[#0F766E] hover:underline"
           >
             {o.code}
           </Link>
@@ -985,7 +985,7 @@ export function ProcurementCentreClient({
                 className={cn(
                   "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
                   activeTab === "recommendations"
-                    ? "bg-[#1E40AF] text-white"
+                    ? "bg-[#0F766E] text-white"
                     : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]",
                 )}
               >
@@ -1003,7 +1003,7 @@ export function ProcurementCentreClient({
                 className={cn(
                   "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
                   activeTab === "orders"
-                    ? "bg-[#1E40AF] text-white"
+                    ? "bg-[#0F766E] text-white"
                     : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F8FAFC]",
                 )}
               >
@@ -1031,7 +1031,7 @@ export function ProcurementCentreClient({
                     value={recSearchQuery}
                     onChange={(e) => setRecSearchQuery(e.target.value)}
                     placeholder="Search medicine, facility, supplier, or reason..."
-                    className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-xs text-[#0F172A] placeholder:text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-xs text-[#0F172A] placeholder:text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                   />
                 </div>
 
@@ -1138,17 +1138,17 @@ export function ProcurementCentreClient({
               {/* Calculation & Action Inspector */}
               {activeRecommendation ? (
                 <div className="space-y-2 pt-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-semibold uppercase tracking-[0.04em] text-[#475569]">
                       Selected Replenishment Calculation & Order Builder
                     </h2>
-                    <span className="text-xs text-[#64748B]">
+                    <span className="text-xs text-[#475569]">
                       Click any row above to inspect calculation or open{" "}
                       <Link
                         href={withShellParams(
                           `/procurement/${activeRecommendation.id}?kind=recommendation`,
                         )}
-                        className="font-medium text-[#2563EB] hover:underline"
+                        className="font-medium text-[#0F766E] hover:underline"
                       >
                         full detail page
                       </Link>
@@ -1204,7 +1204,7 @@ export function ProcurementCentreClient({
                         className={cn(
                           "rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors",
                           active
-                            ? "border-[#2563EB] bg-[#EFF6FF] text-[#1E40AF]"
+                            ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                             : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]",
                         )}
                       >

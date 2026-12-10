@@ -68,16 +68,16 @@ export function UserProfileMenu({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-2 text-left transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+        className="flex h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-2 text-left transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
       >
         <span className="sr-only">User profile and role menu </span>
-        <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-[11px] font-semibold text-white">
+        <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-md bg-[#0B1220] text-[11px] font-semibold text-white">
           {getInitials(user.name)}
         </span>
-        <span className="hidden max-w-[190px] truncate text-xs font-semibold text-[#0F172A] xl:inline 2xl:max-w-[240px]">
+        <span className="hidden max-w-[160px] truncate text-xs font-semibold text-[#0F172A] lg:inline xl:max-w-[195px]">
           {user.name}
         </span>
-        <span className="hidden rounded bg-[#EEF2FF] px-1.5 py-0.5 text-[10px] font-semibold text-[#3730A3] md:inline">
+        <span className="hidden rounded bg-[#F0FDFA] px-1.5 py-0.5 text-[10px] font-medium text-[#0F766E] 2xl:inline">
           {ROLE_DISPLAY_LABELS[primaryRole]}
         </span>
         <ChevronDown
@@ -123,7 +123,7 @@ export function UserProfileMenu({
           {/* Demo Role Preview Switcher (only shown when mock mode is active) */}
           {user.isMockPreview ? (
             <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#1E40AF]">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#0F766E]">
                 <FlaskConical className="size-3" aria-hidden="true" />
                 <span>UI Role Preview (Mock)</span>
               </div>
@@ -142,15 +142,15 @@ export function UserProfileMenu({
                       aria-checked={selected}
                       onClick={() => switchDemoRole(role)}
                       className={cn(
-                        "flex items-center justify-between rounded px-2 py-1 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                        "flex items-center justify-between rounded px-2 py-1 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                         selected
-                          ? "bg-[#EFF6FF] font-semibold text-[#1E40AF]"
+                          ? "bg-[#F0FDFA] font-semibold text-[#0F766E]"
                           : "text-[#334155] hover:bg-white",
                       )}
                     >
                       <span>{ROLE_DISPLAY_LABELS[role]}</span>
                       {selected ? (
-                        <Check className="size-3.5 text-[#2563EB]" aria-hidden="true" />
+                        <Check className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                       ) : null}
                     </button>
                   );
@@ -176,7 +176,7 @@ export function UserProfileMenu({
                   setOpen(false);
                   onSignOut();
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
                 <span>Sign out</span>
@@ -186,7 +186,7 @@ export function UserProfileMenu({
                 href="/login"
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
                 <span>Sign out</span>

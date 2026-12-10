@@ -1,13 +1,21 @@
 @import "tailwindcss";
+
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
-  --primary: #1d4ed8;
-  --primary-foreground: #fff;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
   --border: #cbd5e1;
-  --ring: #2563eb;
+  --ring: #0f766e;
   --radius: 0.5rem;
+  --destructive: #991b1b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --input: #cbd5e1;
 }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -16,22 +24,6 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
   --radius-md: var(--radius);
-}
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, sans-serif;
-}
-
-:root {
-  --destructive: #991b1b;
-  --accent: #e2e8f0;
-  --accent-foreground: #0f172a;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #0f172a;
-  --input: #cbd5e1;
-}
-@theme inline {
   --color-destructive: var(--destructive);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -40,7 +32,25 @@ body {
   --color-input: var(--input);
 }
 
+html {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+    system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+    system-ui, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #0f766e;
   outline-offset: 2px;
 }

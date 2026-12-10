@@ -307,13 +307,13 @@ export function ExecutiveDashboard({
       }
       banner={
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2 text-xs text-[#075985]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs text-[#475569]">
             <p className="font-medium">
-              <strong className="font-semibold">SYNTHETIC DEMONSTRATION</strong>{" "}
+              <strong className="font-semibold text-[#0F172A]">SYNTHETIC DEMONSTRATION</strong>{" "}
               · Clock: 2026-12-06 (Asia/Kolkata) · Simulated INR rate cards ·{" "}
               {snapshot.unavailableCalculationCount ?? 0} calculations unavailable
             </p>
-            <span className="mb-mono font-semibold">
+            <span className="mb-mono font-semibold text-[#0F766E]">
               Horizon: {horizonDays}d
             </span>
           </div>
@@ -346,11 +346,11 @@ export function ExecutiveDashboard({
     >
       <ShellSyncBridge onSync={handleShellSync} />
 
-      {/* Functional Dashboard Filter Toolbar */}
+      {/* Compact Filter Bar */}
       <Card>
-        <CardContent className="flex flex-wrap items-end justify-between gap-3 p-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <div>
+        <CardContent className="flex flex-wrap items-end justify-between gap-3 px-4 py-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-end gap-3">
+            <div className="min-w-0 w-full sm:w-auto">
               <label
                 htmlFor="dashboard-facility-filter"
                 className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]"
@@ -367,7 +367,7 @@ export function ExecutiveDashboard({
                     e.target.value === "ALL" ? null : e.target.value,
                   )
                 }
-                className="h-9 w-full max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:w-auto sm:min-w-[220px]"
+                className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto sm:min-w-[220px]"
               >
                 {globalScope || accessibleSelectOptions.length > 1 ? (
                   <option value="ALL">
@@ -414,7 +414,7 @@ export function ExecutiveDashboard({
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0 w-full sm:w-auto">
               <label
                 htmlFor="dashboard-criticality-filter"
                 className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]"
@@ -428,7 +428,7 @@ export function ExecutiveDashboard({
                 onChange={(e) =>
                   setCriticality(e.target.value as typeof criticality)
                 }
-                className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-sm text-[#0F172A] focus-visible:border-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
               >
                 <option value="ALL">All Criticalities</option>
                 <option value="CRITICAL">Critical Only</option>
@@ -449,7 +449,7 @@ export function ExecutiveDashboard({
       </Card>
 
       {/* 6 Executive KPI Summary Cards */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         <KpiStatCard
           label="Total Facilities"
           value={kpis.totalFacilities}
@@ -609,7 +609,7 @@ export function ExecutiveDashboard({
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mb-mono text-xs font-bold text-[#1E40AF] group-hover:underline">
+                        <span className="mb-mono text-xs font-bold text-[#0F766E] group-hover:underline">
                           {row.facility.code}
                         </span>
                         <FacilityTypeBadge type={row.facility.type} compact />
@@ -656,10 +656,10 @@ export function ExecutiveDashboard({
                         ) : null}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1E40AF] group-hover:underline">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] group-hover:underline">
                         <span>Inspect Facility</span>
                         <ArrowUpRight
-                          className="size-3.5 text-[#1E40AF]"
+                          className="size-3.5 text-[#0F766E]"
                           aria-hidden="true"
                         />
                       </div>
@@ -708,7 +708,7 @@ export function ExecutiveDashboard({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Link
                           href={`/facilities/${alert.facilityId}?tab=shortages`}
-                          className="mb-mono text-xs font-bold text-[#1E40AF] hover:underline"
+                          className="mb-mono text-xs font-bold text-[#0F766E] hover:underline"
                         >
                           {alert.facilityCode}
                         </Link>
@@ -739,7 +739,7 @@ export function ExecutiveDashboard({
                       </span>
                       <Link
                         href={`/facilities/${alert.facilityId}?tab=shortages`}
-                        className="font-semibold text-[#1E40AF] hover:underline"
+                        className="font-semibold text-[#0F766E] hover:underline"
                       >
                         Inspect Facility
                       </Link>
@@ -757,7 +757,7 @@ export function ExecutiveDashboard({
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <ClipboardCheck
-                    className="size-4 text-[#1E40AF]"
+                    className="size-4 text-[#0F766E]"
                     aria-hidden="true"
                   />
                   <span>Pending & Active Transfers</span>
@@ -769,7 +769,7 @@ export function ExecutiveDashboard({
               <Link
                 href="/transfers"
                 prefetch={false}
-                className="text-xs font-semibold text-[#1E40AF] hover:underline"
+                className="text-xs font-semibold text-[#0F766E] hover:underline"
               >
                 Pipeline →
               </Link>
@@ -790,7 +790,7 @@ export function ExecutiveDashboard({
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mb-mono font-bold text-[#1E40AF]">
+                        <span className="mb-mono font-bold text-[#0F766E]">
                           {row.transfer.code}
                         </span>
                         <TransferStatusBadge
@@ -805,14 +805,14 @@ export function ExecutiveDashboard({
                       <p className="text-[#64748B]">
                         <Link
                           href={`/facilities/${row.transfer.donorFacilityId}?tab=transfers`}
-                          className="mb-mono font-semibold text-[#334155] hover:text-[#1E40AF] hover:underline"
+                          className="mb-mono font-semibold text-[#334155] hover:text-[#0F766E] hover:underline"
                         >
                           {row.donorFacilityCode}
                         </Link>{" "}
                         →{" "}
                         <Link
                           href={`/facilities/${row.transfer.recipientFacilityId}?tab=transfers`}
-                          className="mb-mono font-semibold text-[#334155] hover:text-[#1E40AF] hover:underline"
+                          className="mb-mono font-semibold text-[#334155] hover:text-[#0F766E] hover:underline"
                         >
                           {row.recipientFacilityCode}
                         </Link>
@@ -856,7 +856,7 @@ export function ExecutiveDashboard({
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Activity
-                  className="size-4 text-[#1E40AF]"
+                  className="size-4 text-[#0F766E]"
                   aria-hidden="true"
                 />
                 <span>Recent Operational Activity</span>
@@ -926,7 +926,7 @@ export function ExecutiveDashboard({
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Link
                           href={`/facilities/${item.facilityId}`}
-                          className="mb-mono text-xs font-bold text-[#1E40AF] hover:underline"
+                          className="mb-mono text-xs font-bold text-[#0F766E] hover:underline"
                         >
                           {item.facilityCode}
                         </Link>

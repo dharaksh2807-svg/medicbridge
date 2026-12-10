@@ -16,7 +16,7 @@ export function buildBatchNumberColumn<
       <Link
         href={withShellParams(`/inventory/batches/${b.id}`)}
         onClick={(e) => e.stopPropagation()}
-        className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+        className="mb-mono font-semibold text-[#0F766E] hover:underline"
       >
         {b.batchNumber}
       </Link>
@@ -35,7 +35,7 @@ export function buildLedgerReferenceColumn<
       e.referenceType === "TRANSFER" ? (
         <Link
           href={withShellParams(`/transfers/${e.referenceId}`)}
-          className="text-xs text-[#1E40AF] hover:underline"
+          className="text-xs text-[#0F766E] hover:underline"
         >
           {e.referenceType} · {e.referenceId.slice(0, 8)}
         </Link>

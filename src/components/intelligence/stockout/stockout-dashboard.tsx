@@ -7,7 +7,6 @@ import { useShell } from "@/components/navigation/shell-context";
 import { Button } from "@/components/shared/button";
 import { ErrorBanner } from "@/components/shared/error-state";
 import { PageContainer } from "@/components/shared/page-container";
-import { ProvenanceBadge } from "@/components/shared/status-badge";
 import { useDialogFocus } from "@/components/shared/use-dialog-focus";
 import type { ForecastHorizonDays } from "@/components/shared/types";
 import {
@@ -416,13 +415,12 @@ export function StockoutDashboard({
       description="Predictive stockout risk monitoring, safety-stock breach detection, confirmed incoming supply tracking, and historical demand diagnostics."
       provenance={queryMeta.source === "MOCK_PREVIEW" ? "SIMULATED" : "ESTIMATED"}
       badge={
-        <span className="mb-mono rounded-full border border-[#E2E8F0] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#475569]">
+        <span className="mb-mono rounded-[5px] border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-medium text-[#475569]">
           Clock: {formatUtcDateTime(queryMeta.asOf)}
         </span>
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <ProvenanceBadge provenance="ESTIMATED" />
           <Button
             variant="outline"
             size="sm"

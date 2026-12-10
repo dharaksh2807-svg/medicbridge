@@ -562,7 +562,7 @@ export function MapEntityInspectorDrawer({
               className={cn(
                 "rounded-md px-2.5 py-2 text-xs font-semibold transition-colors",
                 active
-                  ? "bg-white text-[#1E40AF] shadow-sm ring-1 ring-[#E2E8F0]"
+                  ? "bg-white text-[#0F766E] shadow-sm ring-1 ring-[#E2E8F0]"
                   : "text-[#475569] hover:text-[#0F172A]",
               )}
             >
@@ -628,7 +628,7 @@ export function MapEntityInspectorDrawer({
                   selectedFacility.facility.latitude !== null &&
                   selectedFacility.facility.longitude !== null ? (
                     <span className="mb-mono inline-flex items-center gap-1 text-[#334155]">
-                      <MapPin className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                      <MapPin className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                       {selectedFacility.facility.latitude.toFixed(4)}° N,{" "}
                       {selectedFacility.facility.longitude.toFixed(4)}° E
                     </span>
@@ -714,7 +714,7 @@ export function MapEntityInspectorDrawer({
                           className={cn(
                             "rounded-lg border p-3 text-xs space-y-2",
                             isCurrent
-                              ? "border-[#2563EB] bg-[#EFF6FF]/60"
+                              ? "border-[#0F766E] bg-[#F0FDFA]/60"
                               : "border-[#E2E8F0] bg-[#F8FAFC]",
                           )}
                         >
@@ -967,7 +967,7 @@ export function MapEntityInspectorDrawer({
                           className={cn(
                             "w-full rounded-lg border p-3 text-left text-xs transition-colors space-y-1.5",
                             isSelected
-                              ? "border-[#2563EB] bg-[#EFF6FF]/70 ring-1 ring-[#2563EB]"
+                              ? "border-[#0F766E] bg-[#F0FDFA]/70 ring-1 ring-[#0F766E]"
                               : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]",
                           )}
                         >
@@ -1080,7 +1080,7 @@ export function MapEntityInspectorDrawer({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
                     <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#1E40AF]">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#0F766E]">
                         Selected Donor–Recipient Route
                       </div>
                       <div className="text-sm font-semibold text-[#0F172A]">
@@ -1139,7 +1139,7 @@ export function MapEntityInspectorDrawer({
                       onChange={(e) =>
                         onChangeTransportProfile(e.target.value)
                       }
-                      className="w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
+                      className="w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#0F766E] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#64748B]"
                     >
                       {transportProfiles.map((p) => (
                         <option key={p.key} value={p.key}>
@@ -1336,7 +1336,7 @@ export function MapEntityInspectorDrawer({
                   key={s.recommendation.id}
                   type="button"
                   onClick={() => onSelectShortage(s.recommendation.id)}
-                  className="flex w-full items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left hover:bg-[#EFF6FF]"
+                  className="flex w-full items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left hover:bg-[#F0FDFA]"
                 >
                   <div>
                     <div className="font-semibold text-[#0F172A]">
@@ -1382,7 +1382,7 @@ export function MapEntityInspectorDrawer({
                       className={cn(
                         "rounded-lg border p-3 text-xs space-y-2",
                         isActiveRow
-                          ? "border-[#2563EB] bg-[#EFF6FF]/60 ring-1 ring-[#2563EB]"
+                          ? "border-[#0F766E] bg-[#F0FDFA]/60 ring-1 ring-[#0F766E]"
                           : "border-[#E2E8F0] bg-white",
                       )}
                     >

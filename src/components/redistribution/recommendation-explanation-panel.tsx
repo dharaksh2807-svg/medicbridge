@@ -139,7 +139,7 @@ export function RecommendationExplanationPanel({
         ) : null}
 
         {/* Provenance & Verification Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#C7D2FE] bg-white/85 px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             {meta.isVerifiedGemini ? (
               <StatusBadge
@@ -170,7 +170,7 @@ export function RecommendationExplanationPanel({
             )}
 
             {meta.modelLabel ? (
-              <span className="mb-mono rounded border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-[11px] text-[#334155]">
+              <span className="mb-mono rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] text-[#334155]">
                 Model: {meta.modelLabel}
               </span>
             ) : null}
@@ -202,14 +202,14 @@ export function RecommendationExplanationPanel({
         </div>
 
         {/* Readable Narrative */}
-        <p className="rounded-md border border-[#C7D2FE]/60 bg-white/90 px-3.5 py-3 text-sm leading-6 text-[#0F172A]">
+        <p className="rounded-md border border-[#E0E7FF] bg-white px-3.5 py-3 text-sm leading-6 text-[#0F172A]">
           {explanation.text}
         </p>
 
         {/* Optional Technical Evidence Disclosure */}
         {factEntries.length > 0 ? (
-          <details className="rounded-md border border-[#C7D2FE]/70 bg-white/75 px-3 py-2 text-xs">
-            <summary className="cursor-pointer font-medium text-[#3730A3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]">
+          <details className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
+            <summary className="cursor-pointer font-medium text-[#3730A3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">
               Inspect verified fact bundle &amp; provider metadata (
               {factEntries.length} fields)
             </summary>

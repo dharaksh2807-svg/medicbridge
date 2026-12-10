@@ -313,14 +313,14 @@ export function TransfersPipelineClient({
         header: "Transfer & Priority",
         sortable: true,
         sortValue: (row) => row.transfer.code,
-        minWidthClass: "min-w-[165px]",
+        minWidthClass: "min-w-[125px]",
         renderCell: (row) => (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
               <Link
                 href={withShellParams(`/transfers/${row.transfer.id}`)}
                 onClick={(e) => e.stopPropagation()}
-                className="mb-mono font-semibold text-[#1E40AF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded"
+                className="mb-mono font-semibold text-[#0F766E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded"
               >
                 {row.transfer.code}
               </Link>
@@ -340,7 +340,7 @@ export function TransfersPipelineClient({
         sortable: true,
         sortValue: (row) =>
           `${row.donorFacility.code}-${row.recipientFacility.code}`,
-        minWidthClass: "min-w-[200px]",
+        minWidthClass: "min-w-[140px]",
         renderCell: (row) => (
           <div className="space-y-0.5 text-xs">
             <div className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
@@ -348,7 +348,7 @@ export function TransfersPipelineClient({
               <ArrowRight className="size-3 text-[#64748B]" aria-hidden="true" />
               <span>{row.recipientFacility.code}</span>
             </div>
-            <p className="max-w-[220px] truncate text-[11px] text-[#64748B]">
+            <p className="max-w-[140px] truncate text-[11px] text-[#64748B]">
               {row.donorFacility.name} → {row.recipientFacility.name}
             </p>
           </div>
@@ -359,7 +359,7 @@ export function TransfersPipelineClient({
         header: "Medicine & Batch",
         sortable: true,
         sortValue: (row) => row.medicine.displayName,
-        minWidthClass: "min-w-[200px]",
+        minWidthClass: "min-w-[145px]",
         renderCell: (row) => (
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -390,7 +390,7 @@ export function TransfersPipelineClient({
         numeric: true,
         sortable: true,
         sortValue: (row) => row.transfer.proposedQuantity,
-        minWidthClass: "min-w-[155px]",
+        minWidthClass: "min-w-[115px]",
         renderCell: (row) => {
           const receipt = getReceiptStatusMeta(row);
           return (
@@ -417,7 +417,7 @@ export function TransfersPipelineClient({
         header: "ETA & Deadline",
         sortable: true,
         sortValue: (row) => row.transfer.requiredBy ?? "",
-        minWidthClass: "min-w-[165px]",
+        minWidthClass: "min-w-[125px]",
         renderCell: (row) => {
           const margin = computeEtaDeadlineMarginMinutes(
             row.transfer.estimatedArrivalAt,
@@ -454,7 +454,7 @@ export function TransfersPipelineClient({
         numeric: true,
         sortable: true,
         sortValue: (row) => row.costSnapshot?.totalCostMinor ?? -1,
-        minWidthClass: "min-w-[130px]",
+        minWidthClass: "min-w-[90px]",
         renderCell: (row) => (
           <div className="space-y-1 text-right">
             <p className="mb-tabular text-xs font-semibold text-[#0F172A]">
@@ -472,7 +472,7 @@ export function TransfersPipelineClient({
         header: "Lifecycle & 3-Axis Status",
         sortable: true,
         sortValue: (row) => row.transfer.status,
-        minWidthClass: "min-w-[205px]",
+        minWidthClass: "min-w-[145px]",
         renderCell: (row) => {
           const reservation = getReservationStatusMeta(row, asOfIso);
           const dispatch = getDispatchStatusMeta(row);
@@ -496,7 +496,7 @@ export function TransfersPipelineClient({
         header: "Actions",
         align: "right",
         hideable: false,
-        minWidthClass: "min-w-[175px]",
+        minWidthClass: "min-w-[155px]",
         renderCell: (row) => (
           <div
             className="flex items-center justify-end gap-1.5"
@@ -714,18 +714,18 @@ export function TransfersPipelineClient({
                       aria-selected={active}
                       onClick={() => setTab(item.id)}
                       className={cn(
-                        "inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                        "inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                         active
-                          ? "border-[#2563EB] bg-[#EFF6FF] text-[#1E40AF]"
+                          ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                           : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]",
                       )}
                     >
                       <span>{item.label}</span>
                       <span
                         className={cn(
-                          "mb-tabular rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                          "mb-tabular rounded-[5px] px-1.5 py-0.5 text-[10px] font-semibold",
                           active
-                            ? "bg-[#2563EB] text-white"
+                            ? "bg-[#0F766E] text-white"
                             : "bg-[#F1F5F9] text-[#334155]",
                         )}
                       >
@@ -737,8 +737,8 @@ export function TransfersPipelineClient({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#F1F5F9] pt-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative">
+                <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+                  <div className="relative w-full min-w-0 sm:w-64">
                     <Search
                       className="pointer-events-none absolute left-2.5 top-2.5 size-3.5 text-[#64748B]"
                       aria-hidden="true"
@@ -749,7 +749,7 @@ export function TransfersPipelineClient({
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search code, batch, facility, medicine..."
                       aria-label="Search transfers"
-                      className="h-8 w-64 rounded-md border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      className="h-8 w-full rounded-md border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                     />
                   </div>
 
@@ -759,7 +759,7 @@ export function TransfersPipelineClient({
                     onChange={(e) =>
                       setPriority(e.target.value as UrgencyTier | "ALL")
                     }
-                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
                   >
                     <option value="ALL">All Priorities</option>
                     <option value="CRITICAL_IMMINENT">Tier 1 · Imminent</option>
@@ -775,7 +775,7 @@ export function TransfersPipelineClient({
                       onChange={(e) =>
                         setFacilityRole(e.target.value as FacilityScopeRoleFilter)
                       }
-                      className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      className="h-8 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
                     >
                       <option value="ALL">Donor or Recipient</option>
                       <option value="DONOR">Outbound (Donor)</option>

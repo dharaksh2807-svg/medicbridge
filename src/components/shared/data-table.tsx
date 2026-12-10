@@ -302,7 +302,7 @@ export function DataTable<T>({
                               checked={checked}
                               disabled={onlyOneLeft}
                               onChange={() => toggleColumnVisibility(col.id)}
-                              className="size-3.5 rounded border-[#CBD5E1] accent-[#2563EB]"
+                              className="size-3.5 rounded border-[#CBD5E1] accent-[#0F766E]"
                             />
                             <span className="truncate">{col.header}</span>
                           </label>
@@ -318,11 +318,11 @@ export function DataTable<T>({
       )}
 
       {/* Desktop / Tablet Operational Table */}
-      <div className="hidden overflow-hidden rounded-lg border border-[#E2E8F0] bg-white sm:block">
-        <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-[#2563EB]" role="region" aria-label={caption ?? "Data table"} tabIndex={0}>
+      <div className="hidden overflow-hidden rounded-lg border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:block">
+        <div className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-[#0F766E]" role="region" aria-label={caption ?? "Data table"} tabIndex={0}>
           <table className="w-full border-collapse text-left">
             {caption ? <caption className="sr-only">{caption}</caption> : null}
-            <thead className="sticky top-0 z-10 bg-[#F1F5F9]">
+            <thead className="sticky top-0 z-10 bg-[#F8FAFC]">
               <tr className="h-10 border-b border-[#E2E8F0]">
                 {visibleColumns.map((col) => {
                   const isSorted = activeSort?.columnId === col.id;
@@ -358,16 +358,16 @@ export function DataTable<T>({
                           type="button"
                           onClick={() => toggleSort(col)}
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded py-1 font-semibold uppercase tracking-[0.04em] text-[#475569] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                            "inline-flex items-center gap-1.5 rounded py-1 font-semibold uppercase tracking-[0.04em] text-[#475569] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                             col.align === "right" && "flex-row-reverse",
                           )}
                         >
                           <span>{col.header}</span>
                           {isSorted ? (
                             activeSort.direction === "asc" ? (
-                              <ArrowUp className="size-3.5 text-[#2563EB]" aria-hidden="true" />
+                              <ArrowUp className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3.5 text-[#2563EB]" aria-hidden="true" />
+                              <ArrowDown className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                             )
                           ) : (
                             <ArrowUpDown className="size-3.5 text-[#94A3B8]" aria-hidden="true" />
@@ -383,7 +383,7 @@ export function DataTable<T>({
                 })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-[13px] leading-[18px] text-[#0F172A]">
+            <tbody className="divide-y divide-[#F1F5F9] text-[13px] leading-[18px] text-[#0F172A]">
               {paginatedRows.map((row, index) => {
                 const rowId = getRowId(row, index);
                 const selected = selectedRowId === rowId;
@@ -406,8 +406,8 @@ export function DataTable<T>({
                       compact ? "h-[36px]" : "h-[44px]",
                       "transition-colors",
                       onRowClick &&
-                        "cursor-pointer hover:bg-[#F1F5F9] focus-visible:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB]",
-                      selected && "bg-[#EFF6FF]",
+                        "cursor-pointer hover:bg-[#F8FAFC] focus-visible:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F766E]",
+                      selected && "bg-[#F0FDFA] shadow-[inset_3px_0_0_#0F766E]",
                     )}
                   >
                     {visibleColumns.map((col) => {
@@ -469,10 +469,10 @@ export function DataTable<T>({
                 }
               }}
               className={cn(
-                "mb-2.5 flex cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB]",
+                "mb-2.5 flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#0F766E]",
                 selected
-                  ? "border-[#2563EB] bg-[#EFF6FF] text-[#1E40AF]"
-                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#1E40AF] hover:border-[#2563EB] hover:bg-[#EFF6FF]",
+                  ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F766E] hover:border-[#0F766E] hover:bg-[#F0FDFA]",
               )}
             >
               <span>{selected ? "Selected Row" : "Select / Inspect Row"}</span>
@@ -490,7 +490,7 @@ export function DataTable<T>({
                 className={cn(
                   "rounded-lg border border-[#E2E8F0] bg-white p-4",
                   onRowClick && "cursor-pointer",
-                  selected && "border-[#2563EB] bg-[#EFF6FF]/40",
+                  selected && "border-[#0F766E] bg-[#F0FDFA]/50",
                 )}
               >
                 {rowSelectControl}
@@ -506,7 +506,7 @@ export function DataTable<T>({
               className={cn(
                 "space-y-2 rounded-lg border border-[#E2E8F0] bg-white p-3.5",
                 onRowClick && "cursor-pointer",
-                selected && "border-[#2563EB] bg-[#EFF6FF]/40",
+                selected && "border-[#0F766E] bg-[#F0FDFA]/50",
               )}
             >
               {rowSelectControl}
@@ -552,7 +552,7 @@ export function DataTable<T>({
                   onChange={(e) =>
                     effectivePagination.onPageSizeChange?.(Number(e.target.value))
                   }
-                  className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   {(
                     effectivePagination.pageSizeOptions ?? [25, 50, 100]

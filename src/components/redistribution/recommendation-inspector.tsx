@@ -436,7 +436,7 @@ export function RecommendationInspector({
                   </Link>
                 </Button>
               ) : null}
-              <span className="mb-mono rounded border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-xs font-semibold text-[#1E40AF]">
+              <span className="mb-mono rounded border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-xs font-semibold text-[#0F766E]">
                 {record.code}
               </span>
               <UrgencyTierBadge tier={recommendation.priority} compact />
@@ -550,7 +550,7 @@ export function RecommendationInspector({
               <button
                 type="button"
                 onClick={() => setShowAllReasonCodes((prev) => !prev)}
-                className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#1E40AF] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 {showAllReasonCodes
                   ? "Show fewer"
@@ -570,7 +570,7 @@ export function RecommendationInspector({
         <Card>
           <CardHeader className="flex-wrap gap-2 py-3.5">
             <div className="flex items-center gap-2">
-              <Boxes className="size-4 text-[#1E40AF]" aria-hidden="true" />
+              <Boxes className="size-4 text-[#0F766E]" aria-hidden="true" />
               <CardTitle>Recipient Requirement &amp; Stock Position</CardTitle>
             </div>
             <CardAction>
@@ -702,7 +702,7 @@ export function RecommendationInspector({
         <CardHeader className="flex-wrap gap-3">
           <div className="flex min-w-0 items-start gap-2">
             <Send
-              className="mt-0.5 size-4 shrink-0 text-[#2563EB]"
+              className="mt-0.5 size-4 shrink-0 text-[#0F766E]"
               aria-hidden="true"
             />
             <div className="min-w-0">
@@ -931,7 +931,7 @@ export function RecommendationInspector({
                         onChange={(e) =>
                           setProposedQuantity(Number(e.target.value))
                         }
-                        className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:bg-[#F1F5F9]"
+                        className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:bg-[#F1F5F9]"
                       />
                     </div>
 
@@ -1040,7 +1040,7 @@ export function RecommendationInspector({
                       disabled={!canSubmit}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:bg-[#F1F5F9]"
+                      className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:bg-[#F1F5F9]"
                     />
                     {reasonInvalid ? (
                       <p className="text-xs font-medium text-[#991B1B]">
@@ -1167,7 +1167,7 @@ export function RecommendationInspector({
                   id="reject-category-select"
                   value={rejectCategory}
                   onChange={(e) => setRejectCategory(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mt-1 h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
                   {REJECTION_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -1192,7 +1192,7 @@ export function RecommendationInspector({
                   placeholder="Explain why this recommendation is rejected (e.g., escalating to direct supplier order or clinical demand update)..."
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="mt-1 w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
 

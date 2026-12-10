@@ -538,7 +538,7 @@ export function TransferDetailClient({
             <CardHeader className="py-3.5">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Building2 className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                  <Building2 className="size-4 text-[#0F766E]" aria-hidden="true" />
                   <span>Donor, Recipient &amp; Medicine Specification</span>
                 </CardTitle>
                 <CardDescription>
@@ -558,7 +558,7 @@ export function TransferDetailClient({
                     </span>
                     <Link
                       href={withShellParams(`/facilities/${donorFacility.id}`)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E40AF] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F766E] hover:underline"
                     >
                       <span>View</span>
                       <ExternalLink className="size-3" aria-hidden="true" />
@@ -580,7 +580,7 @@ export function TransferDetailClient({
                     </span>
                     <Link
                       href={withShellParams(`/facilities/${recipientFacility.id}`)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E40AF] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F766E] hover:underline"
                     >
                       <span>View</span>
                       <ExternalLink className="size-3" aria-hidden="true" />
@@ -674,7 +674,7 @@ export function TransferDetailClient({
             <CardHeader className="py-3.5">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Boxes className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                  <Boxes className="size-4 text-[#0F766E]" aria-hidden="true" />
                   <span>Batch Manifest &amp; Receipt Reconciliation</span>
                 </CardTitle>
                 <CardDescription>
@@ -737,7 +737,7 @@ export function TransferDetailClient({
                                   href={withShellParams(
                                     `/inventory/batches/${line.donorBatchId}`,
                                   )}
-                                  className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+                                  className="mb-mono font-semibold text-[#0F766E] hover:underline"
                                 >
                                   {line.batchNumberSnapshot}
                                 </Link>
@@ -775,7 +775,7 @@ export function TransferDetailClient({
                                     href={withShellParams(
                                       `/inventory/batches/${line.recipientBatchId}`,
                                     )}
-                                    className="mb-mono inline-flex items-center gap-1 text-[#1E40AF] hover:underline"
+                                    className="mb-mono inline-flex items-center gap-1 text-[#0F766E] hover:underline"
                                   >
                                     <span>
                                       {line.recipientBatchId.slice(0, 8)}

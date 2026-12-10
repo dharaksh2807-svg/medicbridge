@@ -653,7 +653,7 @@ export function LogisticsMapWorkspace({
                 compact
               />
               <span className="mb-mono rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] text-[#475569]">
-                asOf {payload.asOf.slice(0, 10)} (IST)
+                As of {payload.asOf.slice(0, 10)} (IST)
               </span>
             </div>
             <p className="text-xs text-[#475569]">
@@ -661,12 +661,12 @@ export function LogisticsMapWorkspace({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto">
             {/* Shortage Recipient Selector */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto">
               <label
                 htmlFor="shortage-recipient-select"
-                className="text-[11px] font-semibold text-[#475569]"
+                className="shrink-0 text-[11px] font-semibold text-[#475569]"
               >
                 Shortage Need:
               </label>
@@ -674,7 +674,7 @@ export function LogisticsMapWorkspace({
                 id="shortage-recipient-select"
                 value={selectedShortage?.recommendation.id ?? ""}
                 onChange={(e) => handleSelectShortage(e.target.value)}
-                className="max-w-[260px] rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+                className="w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none sm:w-auto sm:max-w-[260px]"
               >
                 {shortagesWithPreview.map((item) => (
                   <option
@@ -690,10 +690,10 @@ export function LogisticsMapWorkspace({
             </div>
 
             {/* Route Provenance / Adapter Mode Preview */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5 sm:w-auto">
               <label
                 htmlFor="adapter-preview-select"
-                className="text-[11px] font-semibold text-[#475569]"
+                className="shrink-0 text-[11px] font-semibold text-[#475569]"
               >
                 Routing Source:
               </label>
@@ -704,7 +704,7 @@ export function LogisticsMapWorkspace({
                 onChange={(e) =>
                   setAdapterPreview(e.target.value as AdapterPreviewMode)
                 }
-                className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#2563EB] focus:outline-none"
+                className="w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#0F766E] focus:outline-none sm:w-auto"
               >
                 <option value="SIMULATED_FALLBACK">
                   {previewFixtures ? "Simulated Fixtures (Default)" : "Server routing provenance"}
@@ -748,7 +748,7 @@ export function LogisticsMapWorkspace({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors",
                   viewMode === "map"
-                    ? "bg-white text-[#1E40AF] shadow-sm"
+                    ? "bg-white text-[#0F766E] shadow-sm font-semibold"
                     : "text-[#475569] hover:text-[#0F172A]",
                 )}
               >
@@ -762,7 +762,7 @@ export function LogisticsMapWorkspace({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors",
                   viewMode === "list"
-                    ? "bg-white text-[#1E40AF] shadow-sm"
+                    ? "bg-white text-[#0F766E] shadow-sm font-semibold"
                     : "text-[#475569] hover:text-[#0F172A]",
                 )}
               >
@@ -852,7 +852,7 @@ export function LogisticsMapWorkspace({
             {/* Top-Left Collapsible Layer & Filter Panel */}
             <div
               className={cn(
-                "pointer-events-auto absolute left-4 z-[450] flex max-h-[58%] w-[228px] max-w-[calc(100%-2rem)] flex-col overflow-y-auto rounded-lg border border-[#E2E8F0] bg-white/95 shadow-sm backdrop-blur-sm sm:left-6 sm:w-[260px]",
+                "pointer-events-auto absolute left-4 z-[450] flex max-h-[54%] w-[216px] max-w-[calc(100%-2rem)] flex-col overflow-y-auto rounded-lg border border-[#E2E8F0] bg-white/95 shadow-[0_6px_20px_-4px_rgba(15,23,42,0.12)] backdrop-blur-sm sm:left-6 sm:w-[232px]",
                 tileFallbackActive ? "top-14 sm:top-16" : "top-4 sm:top-6",
               )}
             >
@@ -863,7 +863,7 @@ export function LogisticsMapWorkspace({
                   className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]"
                   aria-expanded={effectiveLayerPanelOpen}
                 >
-                  <Layers className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                  <Layers className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                   <span>Layers & Filters</span>
                 </button>
                 <div className="flex items-center gap-1">
@@ -871,7 +871,7 @@ export function LogisticsMapWorkspace({
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#1E40AF] hover:bg-[#EFF6FF]"
+                      className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
                     >
                       Reset
                     </button>
@@ -914,7 +914,7 @@ export function LogisticsMapWorkspace({
                           searchQuery: e.target.value,
                         }))
                       }
-                      className="w-full rounded-md border border-[#CBD5E1] bg-white py-1.5 pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#2563EB] focus:outline-none"
+                      className="w-full rounded-md border border-[#CBD5E1] bg-white py-1.5 pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F766E] focus:outline-none"
                     />
                   </div>
 
@@ -953,7 +953,7 @@ export function LogisticsMapWorkspace({
                               [item.key]: e.target.checked,
                             }))
                           }
-                          className="size-3.5 rounded border-[#CBD5E1] accent-[#2563EB]"
+                          className="size-3.5 rounded border-[#CBD5E1] accent-[#0F766E]"
                         />
                       </label>
                     ))}
@@ -1005,7 +1005,7 @@ export function LogisticsMapWorkspace({
                             coldChainOnly: e.target.checked,
                           }))
                         }
-                        className="size-3.5 rounded border-[#CBD5E1] accent-[#2563EB]"
+                        className="size-3.5 rounded border-[#CBD5E1] accent-[#0F766E]"
                       />
                     </label>
 
@@ -1020,7 +1020,7 @@ export function LogisticsMapWorkspace({
                             feasibleDonorsOnly: e.target.checked,
                           }))
                         }
-                        className="size-3.5 rounded border-[#CBD5E1] accent-[#2563EB]"
+                        className="size-3.5 rounded border-[#CBD5E1] accent-[#0F766E]"
                       />
                     </label>
                   </div>

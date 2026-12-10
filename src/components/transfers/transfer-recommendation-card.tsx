@@ -71,7 +71,7 @@ export function TransferRecommendationCard({
       <CardHeader className="py-3.5">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <ClipboardList className="size-4 text-[#1E40AF]" aria-hidden="true" />
+            <ClipboardList className="size-4 text-[#0F766E]" aria-hidden="true" />
             <span>Linked Recommendation Details</span>
           </CardTitle>
           <CardDescription>

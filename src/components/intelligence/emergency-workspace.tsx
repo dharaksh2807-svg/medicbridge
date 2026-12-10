@@ -430,7 +430,7 @@ export function EmergencyWorkspace({
             <Link
               href={withShellParams(`/facilities/${row.facilityId}`)}
               onClick={(e) => e.stopPropagation()}
-              className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+              className="mb-mono font-semibold text-[#0F766E] hover:underline"
             >
               {row.facilityCode}
             </Link>
@@ -573,7 +573,11 @@ export function EmergencyWorkspace({
       }
       banner={
         <div className="space-y-2.5">
-          {payload?.endpointStatusNote ? (
+          {payload?.endpointStatusNote &&
+          !(
+            payload.dataSource === "api" &&
+            /\b0\b.*unavailable/i.test(payload.endpointStatusNote)
+          ) ? (
             <ErrorBanner
               tone="caution"
               title={payload.dataSource === "api" ? "Database-backed intelligence" : "Isolated Synthetic Fixture Mode"}
@@ -582,12 +586,12 @@ export function EmergencyWorkspace({
           ) : null}
           <div
             role="note"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] px-4 py-2.5 text-xs text-[#075985]"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs text-[#475569]"
           >
             <span>
-              <strong>Operational Policy:</strong> Where clinically approved data is
+              <strong className="text-[#0F172A]">Operational Policy:</strong> Where clinically approved data is
               unavailable, MediBridge uses explicit{" "}
-              <span className="mb-mono font-semibold">SIMULATED</span> classifications
+              <span className="mb-mono font-semibold text-[#0F766E]">SIMULATED</span> classifications
               and never predicts or invents clinical outcomes.
             </span>
             <ProvenanceBadge provenance="SIMULATED" compact />
@@ -671,8 +675,8 @@ export function EmergencyWorkspace({
                   updatePriorityFilter(active ? "ALL" : card.tier)
                 }
                 className={cn(
-                  "text-left rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
-                  active && "ring-2 ring-[#2563EB] ring-offset-2",
+                  "text-left rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
+                  active && "ring-2 ring-[#0F766E] ring-offset-2",
                 )}
               >
                 <KpiStatCard
@@ -693,8 +697,8 @@ export function EmergencyWorkspace({
             aria-pressed={surgeOnly}
             onClick={() => setSurgeOnly((prev) => !prev)}
             className={cn(
-              "text-left rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
-              surgeOnly && "ring-2 ring-[#2563EB] ring-offset-2",
+              "text-left rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
+              surgeOnly && "ring-2 ring-[#0F766E] ring-offset-2",
             )}
           >
             <KpiStatCard
@@ -737,10 +741,10 @@ export function EmergencyWorkspace({
                     aria-pressed={active}
                     onClick={() => updatePriorityFilter(opt.id)}
                     className={cn(
-                      "rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                      "rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                       active
                         ? "border-[#0F172A] bg-[#0F172A] text-white"
-                        : "border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F1F5F9]",
+                        : "border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F8FAFC]",
                     )}
                   >
                     {opt.label}
@@ -750,7 +754,7 @@ export function EmergencyWorkspace({
             </div>
 
             {/* Facility + Feasibility + Search */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
               <label className="sr-only" htmlFor="emergency-facility-filter">
                 Filter by facility
               </label>
@@ -760,7 +764,7 @@ export function EmergencyWorkspace({
                 onChange={(e) =>
                   setActiveFacilityId(e.target.value ? e.target.value : null)
                 }
-                className="h-9 min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
               >
                 {actorScope.isAdmin || facilities.length > 1 ? (
                   <option value="">All Accessible Facilities</option>
@@ -781,14 +785,14 @@ export function EmergencyWorkspace({
                 onChange={(e) =>
                   setFeasibilityFilter(e.target.value as DeadlineFeasibilityFilter)
                 }
-                className="h-9 min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
               >
                 <option value="ALL">All Deadline States</option>
                 <option value="ON_TIME">Feasible Donor Meets Deadline</option>
                 <option value="DEADLINE_BREACHED">Has Late / Missing Donor</option>
               </select>
 
-              <div className="relative">
+              <div className="relative w-full min-w-0 sm:w-56">
                 <Search
                   className="pointer-events-none absolute top-2.5 left-2.5 size-3.5 text-[#64748B]"
                   aria-hidden="true"
@@ -799,7 +803,7 @@ export function EmergencyWorkspace({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search facility, medicine, code..."
                   aria-label="Search emergency alerts"
-                  className="h-9 w-56 rounded-md border border-[#CBD5E1] bg-white pr-3 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
             </div>
@@ -812,7 +816,7 @@ export function EmergencyWorkspace({
                 aria-pressed={surgeOnly}
                 onClick={() => setSurgeOnly((p) => !p)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   surgeOnly
                     ? "border-[#991B1B] bg-[#FEF2F2] text-[#991B1B]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
@@ -826,7 +830,7 @@ export function EmergencyWorkspace({
                 aria-pressed={coldChainOnly}
                 onClick={() => setColdChainOnly((p) => !p)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   coldChainOnly
                     ? "border-[#075985] bg-[#F0F9FF] text-[#075985]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
@@ -841,9 +845,9 @@ export function EmergencyWorkspace({
                 aria-pressed={simulatedOnly}
                 onClick={() => setSimulatedOnly((p) => !p)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   simulatedOnly
-                    ? "border-[#1E40AF] bg-[#EFF6FF] text-[#1E40AF]"
+                    ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
                 )}
               >
@@ -957,7 +961,7 @@ export function EmergencyWorkspace({
                       <p className="mt-1 text-sm font-semibold text-[#0F172A]">
                         {row.medicineDisplayName}
                       </p>
-                      <p className="mb-mono text-xs text-[#1E40AF]">
+                      <p className="mb-mono text-xs text-[#0F766E]">
                         {row.facilityCode} · {row.facilityName}
                       </p>
                     </div>
@@ -972,7 +976,7 @@ export function EmergencyWorkspace({
                         ? `${row.daysOfSupply.toFixed(1)}d to stockout`
                         : "ETA unknown"}
                     </span>
-                    <span className="font-medium text-[#2563EB]">
+                    <span className="font-medium text-[#0F766E]">
                       Inspect Triage →
                     </span>
                   </div>
@@ -987,7 +991,7 @@ export function EmergencyWorkspace({
               aria-label="Selected emergency triage inspector"
               className="min-w-0 space-y-4 lg:col-span-5"
             >
-              <Card className="border-t-2 border-t-[#DC2626]">
+              <Card>
                 <CardHeader>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1011,7 +1015,7 @@ export function EmergencyWorkspace({
                     <CardDescription>
                       <Link
                         href={withShellParams(`/facilities/${selectedAlert.facilityId}`)}
-                        className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+                        className="mb-mono font-semibold text-[#0F766E] hover:underline"
                       >
                         {selectedAlert.facilityCode}
                       </Link>{" "}
@@ -1095,10 +1099,10 @@ export function EmergencyWorkspace({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#0F172A]">
-                        <Activity className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                        <Activity className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                         Urgency Score Contributing Factors
                       </h3>
-                      <span className="mb-tabular text-xs font-bold text-[#1E40AF]">
+                      <span className="mb-tabular text-xs font-bold text-[#0F766E]">
                         Weighted Sum = {selectedAlert.urgencyScore.toFixed(2)}
                       </span>
                     </div>
@@ -1120,7 +1124,7 @@ export function EmergencyWorkspace({
                             </span>
                             <div className="flex items-center gap-1.5">
                               <ProvenanceBadge provenance={factor.provenance} compact />
-                              <span className="mb-tabular font-bold text-[#1E40AF]">
+                              <span className="mb-tabular font-bold text-[#0F766E]">
                                 +{factor.weightedContribution.toFixed(3)}
                               </span>
                             </div>
@@ -1137,7 +1141,7 @@ export function EmergencyWorkspace({
                                   factor.dataStatus === "MISSING" ||
                                     factor.dataStatus === "SIMULATED_FALLBACK"
                                     ? "bg-[#0284C7]"
-                                    : "bg-[#1E40AF]",
+                                    : "bg-[#0F766E]",
                                 )}
                                 style={{
                                   width: `${Math.min(100, Math.round(factor.normalizedValue * 100))}%`,
@@ -1183,7 +1187,7 @@ export function EmergencyWorkspace({
                     className="space-y-2.5"
                   >
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#0F172A]">
-                      <Clock className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                      <Clock className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                       Candidate Donors vs. Hard Deadline
                     </h3>
 

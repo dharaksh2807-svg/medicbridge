@@ -498,7 +498,7 @@ export function MedicineDetailClient({
         sortValue: (r) => r.facility.code,
         renderCell: (r) => (
           <div>
-            <span className="mb-mono mr-1.5 font-semibold text-[#1E40AF]">
+            <span className="mb-mono mr-1.5 font-semibold text-[#0F766E]">
               {r.facility.code}
             </span>
             <span className="font-medium text-[#0F172A]">
@@ -616,7 +616,7 @@ export function MedicineDetailClient({
         renderCell: (e) => (
           <Link
             href={withShellParams(`/inventory/batches/${e.batchId}`)}
-            className="text-[#1E40AF] hover:underline"
+            className="text-[#0F766E] hover:underline"
           >
             {e.batchId.slice(0, 8)}…
           </Link>
@@ -862,7 +862,7 @@ export function MedicineDetailClient({
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <History className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <History className="size-4 text-[#0F766E]" aria-hidden="true" />
                 <div>
                   <CardTitle>
                     Recent Stock Movements at {selectedFacility.code}
@@ -911,7 +911,7 @@ export function MedicineDetailClient({
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Layers className="size-4 text-[#1E40AF]" aria-hidden="true" />
+              <Layers className="size-4 text-[#0F766E]" aria-hidden="true" />
               <div>
                 <CardTitle>
                   Facility-by-Facility Stock Positions (Accessible Scope)

@@ -84,16 +84,16 @@ export function FacilitySelector({ className }: { className?: string }) {
         aria-expanded={open}
         aria-haspopup="listbox"
         title="Facility scope selector"
-        className="flex h-9 max-w-[230px] items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+        className="flex h-9 max-w-[215px] items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
       >
         <Building2
-          className="size-3.5 shrink-0 text-[#1E40AF]"
+          className="size-3.5 shrink-0 text-[#0F766E]"
           aria-hidden="true"
         />
         <span className="truncate">
           {selectedFacility ? (
             <>
-              <span className="mb-mono mr-1.5 font-semibold text-[#1E40AF]">
+              <span className="mb-mono mr-1.5 font-semibold text-[#0F766E]">
                 {selectedFacility.code}
               </span>
               <span className="hidden sm:inline text-[#334155]">
@@ -140,7 +140,7 @@ export function FacilitySelector({ className }: { className?: string }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by code, name, or region..."
               aria-label="Filter facilities"
-              className="h-8 w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:border-[#2563EB] focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="h-8 w-full rounded-md border border-[#CBD5E1] bg-[#F8FAFC] pr-2.5 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:border-[#0F766E] focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             />
           </div>
 
@@ -152,9 +152,9 @@ export function FacilitySelector({ className }: { className?: string }) {
                 aria-selected={activeFacilityId === null}
                 onClick={() => handleSelect(null)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   activeFacilityId === null
-                    ? "bg-[#EFF6FF] font-semibold text-[#1E40AF]"
+                    ? "bg-[#F0FDFA] font-semibold text-[#0F766E]"
                     : "text-[#0F172A] hover:bg-[#F1F5F9]",
                 )}
               >
@@ -165,7 +165,7 @@ export function FacilitySelector({ className }: { className?: string }) {
                   </p>
                 </div>
                 {activeFacilityId === null ? (
-                  <Check className="size-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+                  <Check className="size-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
                 ) : null}
               </button>
             ) : null}
@@ -189,15 +189,15 @@ export function FacilitySelector({ className }: { className?: string }) {
                     aria-selected={isSelected}
                     onClick={() => handleSelect(facility.id)}
                     className={cn(
-                      "flex w-full items-start justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                      "flex w-full items-start justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                       isSelected
-                        ? "bg-[#EFF6FF] text-[#1E40AF]"
+                        ? "bg-[#F0FDFA] text-[#0F766E]"
                         : "text-[#0F172A] hover:bg-[#F1F5F9]",
                     )}
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mb-mono font-semibold text-[#1E40AF]">
+                        <span className="mb-mono font-semibold text-[#0F766E]">
                           {facility.code}
                         </span>
                         <span className="truncate font-medium">
@@ -232,7 +232,7 @@ export function FacilitySelector({ className }: { className?: string }) {
                     </div>
                     {isSelected ? (
                       <Check
-                        className="mt-0.5 size-4 shrink-0 text-[#2563EB]"
+                        className="mt-0.5 size-4 shrink-0 text-[#0F766E]"
                         aria-hidden="true"
                       />
                     ) : null}

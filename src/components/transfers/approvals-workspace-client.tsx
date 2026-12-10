@@ -539,9 +539,9 @@ export function ApprovalsWorkspaceClient({
                         aria-selected={active}
                         onClick={() => setActiveTab(tab.id)}
                         className={cn(
-                          "inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                          "inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                           active
-                            ? "border-[#2563EB] bg-[#EFF6FF] text-[#1E40AF]"
+                            ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                             : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]",
                         )}
                       >
@@ -550,7 +550,7 @@ export function ApprovalsWorkspaceClient({
                           className={cn(
                             "mb-tabular rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                             active
-                              ? "bg-[#2563EB] text-white"
+                              ? "bg-[#0F766E] text-white"
                               : "bg-[#F1F5F9] text-[#334155]",
                           )}
                         >
@@ -573,7 +573,7 @@ export function ApprovalsWorkspaceClient({
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search code, medicine, facility..."
                       aria-label="Search approval queue"
-                      className="h-8 w-56 rounded-md border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      className="h-8 w-56 rounded-md border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                     />
                   </div>
 
@@ -583,7 +583,7 @@ export function ApprovalsWorkspaceClient({
                     onChange={(e) =>
                       setPriorityFilter(e.target.value as UrgencyTier | "ALL")
                     }
-                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                   >
                     <option value="ALL">All Priorities</option>
                     <option value="CRITICAL_IMMINENT">Tier 1 · Imminent</option>
@@ -674,7 +674,7 @@ export function ApprovalsWorkspaceClient({
                             key={item.transfer.id}
                             className={cn(
                               "flex flex-col gap-3 p-4 transition-colors",
-                              selected ? "bg-[#EFF6FF]/70" : "hover:bg-[#F8FAFC]",
+                              selected ? "bg-[#F0FDFA]/70" : "hover:bg-[#F8FAFC]",
                             )}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -683,7 +683,7 @@ export function ApprovalsWorkspaceClient({
                                   <button
                                     type="button"
                                     onClick={() => setSelectedId(item.transfer.id)}
-                                    className="mb-mono text-sm font-semibold text-[#1E40AF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded"
+                                    className="mb-mono text-sm font-semibold text-[#0F766E] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded"
                                   >
                                     {item.transfer.code}
                                   </button>

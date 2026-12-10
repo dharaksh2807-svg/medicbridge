@@ -23,20 +23,20 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-start sm:justify-between",
+        "flex flex-col gap-3.5 border-b border-[#E2E8F0] pb-4 sm:flex-row sm:items-start sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[24px] leading-[32px] font-semibold tracking-[-0.02em] text-[#0F172A]">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-[22px] sm:text-[24px] leading-[30px] font-semibold tracking-[-0.025em] text-[#0F172A]">
             {title}
           </h1>
           {provenance ? <ProvenanceBadge provenance={provenance} /> : null}
           {badge}
         </div>
         {description ? (
-          <p className="max-w-3xl text-sm leading-5 text-[#475569]">
+          <p className="max-w-3xl text-[13.5px] leading-5 text-[#475569]">
             {description}
           </p>
         ) : null}
@@ -89,7 +89,7 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[1600px] space-y-5 px-4 py-5 sm:px-6 lg:px-8",
+        "mx-auto w-full max-w-[1520px] min-w-0 space-y-5 px-4 py-5 sm:px-6 lg:px-8",
         className,
       )}
     >

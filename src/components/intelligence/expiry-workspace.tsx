@@ -476,7 +476,7 @@ export function ExpiryWorkspace({
             <Link
               href={withShellParams(`/inventory/batches/${row.batchId}`)}
               onClick={(e) => e.stopPropagation()}
-              className="mb-mono font-semibold text-[#1E40AF] hover:underline"
+              className="mb-mono font-semibold text-[#0F766E] hover:underline"
             >
               {row.batchNumber}
             </Link>
@@ -504,7 +504,7 @@ export function ExpiryWorkspace({
           <Link
             href={withShellParams(`/facilities/${row.facilityId}`)}
             onClick={(e) => e.stopPropagation()}
-            className="mb-mono font-semibold text-[#0F172A] hover:text-[#2563EB] hover:underline"
+            className="mb-mono font-semibold text-[#0F172A] hover:text-[#0F766E] hover:underline"
           >
             {row.facilityCode}
           </Link>
@@ -670,7 +670,7 @@ export function ExpiryWorkspace({
                     setProposalModalState({ batch: row, recipientId: rec.facilityId });
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                    "flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                     eligible
                       ? "border-[#BAE6FD] bg-[#F0F9FF] text-[#075985] hover:bg-[#E0F2FE]"
                       : missingPolicy
@@ -755,7 +755,11 @@ export function ExpiryWorkspace({
       badge={<ProvenanceBadge provenance="SIMULATED" />}
       banner={
         <div className="space-y-2.5">
-          {payload?.endpointStatusNote ? (
+          {payload?.endpointStatusNote &&
+          !(
+            payload.dataSource === "api" &&
+            /\b0\b.*unavailable/i.test(payload.endpointStatusNote)
+          ) ? (
             <ErrorBanner
               tone="caution"
               title={payload.dataSource === "api" ? "Database-backed intelligence" : "Isolated Synthetic Fixture Mode"}
@@ -828,8 +832,8 @@ export function ExpiryWorkspace({
                 aria-pressed={active}
                 onClick={() => updateWindowFilter(summary.withinDays)}
                 className={cn(
-                  "text-left rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
-                  active && "ring-2 ring-[#2563EB] ring-offset-2",
+                  "text-left rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
+                  active && "ring-2 ring-[#0F766E] ring-offset-2",
                 )}
               >
                 <KpiStatCard
@@ -1006,11 +1010,11 @@ export function ExpiryWorkspace({
                 </CardDescription>
               </div>
               <CardAction>
-                <Layers className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <Layers className="size-4 text-[#0F766E]" aria-hidden="true" />
               </CardAction>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <div className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] p-2.5">
                   <p className="text-[11px] font-medium text-[#166534]">
                     FEFO Eligible
@@ -1066,7 +1070,7 @@ export function ExpiryWorkspace({
             </CardContent>
             <CardFooter>
               <span className="inline-flex items-center gap-1">
-                <FlaskConical className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                <FlaskConical className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                 Synthetic INR unit prices (CONFIGURED_SIMULATION)
               </span>
             </CardFooter>
@@ -1102,7 +1106,7 @@ export function ExpiryWorkspace({
                     aria-pressed={active}
                     onClick={() => updateWindowFilter(opt.id)}
                     className={cn(
-                      "rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                      "rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                       active
                         ? "border-[#0F172A] bg-[#0F172A] text-white"
                         : "border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F1F5F9]",
@@ -1115,7 +1119,7 @@ export function ExpiryWorkspace({
             </div>
 
             {/* Facility Scope Filter & Search */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
               <label className="sr-only" htmlFor="expiry-facility-filter">
                 Filter by facility
               </label>
@@ -1125,7 +1129,7 @@ export function ExpiryWorkspace({
                 onChange={(e) =>
                   setActiveFacilityId(e.target.value ? e.target.value : null)
                 }
-                className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
               >
                 {actorScope.isAdmin || facilities.length > 1 ? (
                   <option value="">All Accessible Facilities</option>
@@ -1137,7 +1141,7 @@ export function ExpiryWorkspace({
                 ))}
               </select>
 
-              <div className="relative">
+              <div className="relative w-full min-w-0 sm:w-56">
                 <Search
                   className="pointer-events-none absolute top-2.5 left-2.5 size-3.5 text-[#64748B]"
                   aria-hidden="true"
@@ -1148,7 +1152,7 @@ export function ExpiryWorkspace({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search batch, medicine, facility..."
                   aria-label="Search expiring batches"
-                  className="h-9 w-56 rounded-md border border-[#CBD5E1] bg-white pr-3 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-8 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 />
               </div>
             </div>
@@ -1161,7 +1165,7 @@ export function ExpiryWorkspace({
                 aria-pressed={wasteRiskOnly}
                 onClick={() => setWasteRiskOnly((p) => !p)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   wasteRiskOnly
                     ? "border-[#9A3412] bg-[#FFF7ED] text-[#9A3412]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
@@ -1175,7 +1179,7 @@ export function ExpiryWorkspace({
                 aria-pressed={fefoViolationOnly}
                 onClick={() => setFefoViolationOnly((p) => !p)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   fefoViolationOnly
                     ? "border-[#854D0E] bg-[#FEFCE8] text-[#854D0E]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
@@ -1189,7 +1193,7 @@ export function ExpiryWorkspace({
                 aria-pressed={coldChainOnly}
                 onClick={() => setColdChainOnly((p) => !p)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   coldChainOnly
                     ? "border-[#075985] bg-[#F0F9FF] text-[#075985]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
@@ -1204,9 +1208,9 @@ export function ExpiryWorkspace({
                 aria-pressed={hasRecipientsOnly}
                 onClick={() => setHasRecipientsOnly((p) => !p)}
                 className={cn(
-                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   hasRecipientsOnly
-                    ? "border-[#1E40AF] bg-[#EFF6FF] text-[#1E40AF]"
+                    ? "border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]"
                     : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]",
                 )}
               >
@@ -1287,7 +1291,7 @@ export function ExpiryWorkspace({
             <div className="space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+                  <span className="mb-mono text-xs font-semibold text-[#0F766E]">
                     {row.batchNumber}
                   </span>
                   <p className="text-sm font-semibold text-[#0F172A]">
@@ -1304,7 +1308,7 @@ export function ExpiryWorkspace({
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-2 rounded bg-[#F8FAFC] p-2 text-xs">
+              <div className="grid grid-cols-1 gap-2 rounded bg-[#F8FAFC] p-2 text-xs sm:grid-cols-3">
                 <div>
                   <p className="text-[10px] text-[#64748B]">FEFO</p>
                   <p className="font-semibold">
@@ -1328,7 +1332,7 @@ export function ExpiryWorkspace({
               <div className="flex items-center justify-between gap-2">
                 <Link
                   href={withShellParams(`/inventory/batches/${row.batchId}`)}
-                  className="text-xs font-medium text-[#2563EB] hover:underline"
+                  className="text-xs font-medium text-[#0F766E] hover:underline"
                 >
                   Batch Detail
                 </Link>

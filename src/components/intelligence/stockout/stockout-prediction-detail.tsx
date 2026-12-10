@@ -187,7 +187,7 @@ export function StockoutPredictionDetail({
         <CardHeader className="flex-col gap-4 sm:flex-row sm:items-start">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mb-mono rounded bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold text-[#1E40AF]">
+              <span className="mb-mono rounded bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold text-[#0F766E]">
                 {detail.facility.code}
               </span>
               <span className="mb-mono text-xs font-medium text-[#475569]">
@@ -205,7 +205,7 @@ export function StockoutPredictionDetail({
               </h2>
               <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#475569]">
                 <span className="inline-flex items-center gap-1 font-medium text-[#0F172A]">
-                  <Building2 className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+                  <Building2 className="size-3.5 text-[#0F766E]" aria-hidden="true" />
                   {detail.facility.name}
                 </span>
                 <span>·</span>
@@ -250,9 +250,9 @@ export function StockoutPredictionDetail({
                         })
                       }
                       className={cn(
-                        "rounded px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                        "rounded px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                         active
-                          ? "bg-[#1E40AF] text-white"
+                          ? "bg-[#0F766E] text-white"
                           : "text-[#475569] hover:text-[#0F172A]",
                       )}
                     >
@@ -428,7 +428,7 @@ export function StockoutPredictionDetail({
                 <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
                   Days of Stock Remaining
                 </span>
-                <CalendarClock className="size-4 text-[#1E40AF]" aria-hidden="true" />
+                <CalendarClock className="size-4 text-[#0F766E]" aria-hidden="true" />
               </div>
               <p
                 className={cn(
@@ -655,7 +655,7 @@ export function StockoutPredictionDetail({
                   ),
                 ].map((assumption, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#0F766E]" />
                     <span>{assumption}</span>
                   </li>
                 ))}

@@ -44,7 +44,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="relative inline-flex size-9 items-center justify-center rounded-md border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+        className="relative inline-flex size-9 items-center justify-center rounded-md border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:border-[#94A3B8] hover:bg-[#F8FAFC] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
       >
         <Bell className="size-4" aria-hidden="true" />
         <span className="sr-only">
@@ -55,7 +55,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
             aria-hidden="true"
             className={cn(
               "mb-tabular absolute -top-1.5 -right-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full px-1 py-0.5 text-[10px] leading-none font-bold text-white ring-2 ring-white",
-              hasCriticalUnread ? "bg-[#991B1B]" : "bg-[#2563EB]",
+              hasCriticalUnread ? "bg-[#991B1B]" : "bg-[#0F766E]",
             )}
           >
             {unreadCount}
@@ -84,7 +84,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
               <button
                 type="button"
                 onClick={markAllNotificationsRead}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-[#0F766E] hover:bg-[#F0FDFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <CheckCheck className="size-3.5" aria-hidden="true" />
                 Mark all read
@@ -100,7 +100,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
                 type="button"
                 onClick={() => setFilterMode(mode)}
                 className={cn(
-                  "rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                  "rounded-md px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                   filterMode === mode
                     ? "bg-[#0F172A] text-white"
                     : "bg-white text-[#475569] border border-[#E2E8F0] hover:bg-[#F1F5F9]",
@@ -146,7 +146,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
                     {!item.read ? (
                       <span
                         aria-label="Unread"
-                        className="mr-1.5 inline-block size-2 rounded-full bg-[#2563EB] align-middle"
+                        className="mr-1.5 inline-block size-2 rounded-full bg-[#0F766E] align-middle"
                       />
                     ) : null}
                     {item.title}
@@ -162,7 +162,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
                         markNotificationRead(item.id);
                         setOpen(false);
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:text-[#115E59] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                     >
                       <span>{item.actionLabel}</span>
                       <ArrowRight className="size-3" aria-hidden="true" />
@@ -172,7 +172,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
                       <button
                         type="button"
                         onClick={() => markNotificationRead(item.id)}
-                        className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                       >
                         Mark read
                       </button>
@@ -188,7 +188,7 @@ export function NotificationIndicator({ className }: { className?: string }) {
             <Link
               href={withShellParams("/intelligence/emergency")}
               onClick={() => setOpen(false)}
-              className="text-xs font-semibold text-[#1E40AF] hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="text-xs font-semibold text-[#0F766E] hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
             >
               Open Emergency Intelligence
             </Link>

@@ -38,15 +38,15 @@ const TONE_STYLES: Record<SemanticTone, string> = {
   warning:
     "bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA]",
   caution:
-    "bg-[#FEFCE8] text-[#854D0E] border-[#FEF08A]",
+    "bg-[#FEFCE8] text-[#854D0E] border-[#FDE68A]",
   healthy:
     "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]",
   surplus:
-    "bg-[#F0F9FF] text-[#075985] border-[#BAE6FD]",
+    "bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]",
   ai:
     "bg-[#EEF2FF] text-[#3730A3] border-[#C7D2FE]",
   neutral:
-    "bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]",
+    "bg-[#F8FAFC] text-[#334155] border-[#CBD5E1]",
 };
 
 const TONE_DEFAULT_ICONS: Record<SemanticTone, React.ComponentType<{ className?: string }>> = {
@@ -84,8 +84,8 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1 rounded-full border font-semibold whitespace-normal text-left sm:whitespace-nowrap",
-        compact ? "px-2 py-0.5 text-[10px] leading-4" : "px-2.5 py-0.5 text-[11px] leading-4 tracking-[0.02em]",
+        "inline-flex max-w-full items-center gap-1 rounded-[5px] border font-medium whitespace-normal text-left sm:whitespace-nowrap",
+        compact ? "px-1.5 py-0.5 text-[10px] leading-3.5" : "px-2 py-0.5 text-[11px] leading-4 tracking-[0.01em]",
         dashed ? "border-dashed" : "border-solid",
         TONE_STYLES[tone],
         className,

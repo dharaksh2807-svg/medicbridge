@@ -27,7 +27,7 @@ export function ShortageRowCard({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mb-mono text-xs font-bold text-[#1E40AF]">
+            <span className="mb-mono text-xs font-bold text-[#0F766E]">
               {item.medicine.canonicalCode}
             </span>
             <UrgencyTierBadge tier={item.urgencyTier} compact />
@@ -94,7 +94,7 @@ export function ShortageRowCard({
           {item.donorCandidateCode ? (
             <Link
               href={`/facilities/${item.donorCandidateCode}`}
-              className="font-semibold text-[#1E40AF] hover:underline"
+              className="font-semibold text-[#0F766E] hover:underline"
             >
               Inspect Donor {item.donorCandidateCode}
             </Link>

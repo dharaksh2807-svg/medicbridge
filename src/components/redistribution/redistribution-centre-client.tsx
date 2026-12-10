@@ -430,7 +430,7 @@ export function RedistributionCentreClient({
                 placeholder="Search medicine, facility, code, or reason..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-xs text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               />
             </div>
 
@@ -441,7 +441,7 @@ export function RedistributionCentreClient({
                 onChange={(e) =>
                   setPriority(e.target.value as UrgencyTier | "ALL")
                 }
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="CRITICAL_IMMINENT">Tier 1 · Imminent</option>
@@ -458,7 +458,7 @@ export function RedistributionCentreClient({
                 onChange={(e) =>
                   setFeasibility(e.target.value as FeasibilityFilterMode)
                 }
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <option value="ALL">All Feasibility States</option>
                 <option value="FEASIBLE_ONLY">Feasible Donor Available</option>
@@ -477,7 +477,7 @@ export function RedistributionCentreClient({
                     e.target.value as RecommendationReviewStatus | "ALL",
                   )
                 }
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
                 <option value="ALL">All Review Statuses</option>
                 <option value="OPEN">Open Recommendation</option>
@@ -502,13 +502,13 @@ export function RedistributionCentreClient({
               </Button>
 
               {recipientFacilityId ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-[11px] font-medium text-[#075985]">
+                <span className="inline-flex items-center gap-1 rounded-[5px] border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[11px] font-medium text-[#0F766E]">
                   Recipient filtered
                   <button
                     type="button"
                     aria-label="Clear recipient filter"
                     onClick={() => setRecipientFacilityId(null)}
-                    className="rounded-full hover:bg-[#BAE6FD]/60"
+                    className="rounded hover:bg-[#99F6E4]/60"
                   >
                     <X className="size-3" aria-hidden="true" />
                   </button>
@@ -516,13 +516,13 @@ export function RedistributionCentreClient({
               ) : null}
 
               {medicineId ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-[11px] font-medium text-[#075985]">
+                <span className="inline-flex items-center gap-1 rounded-[5px] border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[11px] font-medium text-[#0F766E]">
                   Medicine filtered
                   <button
                     type="button"
                     aria-label="Clear medicine filter"
                     onClick={() => setMedicineId(null)}
-                    className="rounded-full hover:bg-[#BAE6FD]/60"
+                    className="rounded hover:bg-[#99F6E4]/60"
                   >
                     <X className="size-3" aria-hidden="true" />
                   </button>
@@ -530,13 +530,13 @@ export function RedistributionCentreClient({
               ) : null}
 
               {donorBatchId ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#BAE6FD] bg-[#F0F9FF] px-2.5 py-0.5 text-[11px] font-medium text-[#075985]">
+                <span className="inline-flex items-center gap-1 rounded-[5px] border border-[#99F6E4] bg-[#F0FDFA] px-2 py-0.5 text-[11px] font-medium text-[#0F766E]">
                   Batch filtered
                   <button
                     type="button"
                     aria-label="Clear batch filter"
                     onClick={() => setDonorBatchId(null)}
-                    className="rounded-full hover:bg-[#BAE6FD]/60"
+                    className="rounded hover:bg-[#99F6E4]/60"
                   >
                     <X className="size-3" aria-hidden="true" />
                   </button>
@@ -655,7 +655,7 @@ export function RedistributionCentreClient({
                         className={cn(
                           "rounded-lg border p-3.5 transition-colors",
                           isSelected
-                            ? "border-[#2563EB] bg-[#EFF6FF]/60"
+                            ? "border-[#0F766E] bg-[#F0FDFA]/60"
                             : "border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]",
                         )}
                       >
@@ -664,10 +664,10 @@ export function RedistributionCentreClient({
                             type="button"
                             onClick={() => setSelectedId(rec.recommendation.id)}
                             aria-pressed={isSelected}
-                            className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                            className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                           >
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+                              <span className="mb-mono text-xs font-semibold text-[#0F766E]">
                                 {rec.code}
                               </span>
                               <UrgencyTierBadge

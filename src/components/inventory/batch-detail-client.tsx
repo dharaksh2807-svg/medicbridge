@@ -671,20 +671,20 @@ export function BatchDetailClient({
             </Card>
 
             {/* Facility Incoming / In-Transit Card (Distinct from Batch Physical Stock) */}
-            <Card className="border-[#BAE6FD] bg-[#F0F9FF]/45 lg:col-span-3">
-              <CardHeader className="border-[#BAE6FD] py-3.5">
+            <Card className="border-[#99F6E4] bg-[#F0FDFA]/50 lg:col-span-3">
+              <CardHeader className="border-[#99F6E4]/60 py-3.5">
                 <div>
-                  <CardTitle className="text-[#075985]">
+                  <CardTitle className="text-[#0F766E]">
                     Facility Incoming Stock
                   </CardTitle>
-                  <CardDescription className="text-[#075985]/80">
+                  <CardDescription className="text-[#115E59]/80">
                     Medicine-level inbound at {facility?.code ?? "facility"}
                   </CardDescription>
                 </div>
-                <Truck className="size-4 text-[#075985]" aria-hidden="true" />
+                <Truck className="size-4 text-[#0F766E]" aria-hidden="true" />
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="mb-tabular text-3xl font-bold text-[#075985]">
+                <p className="mb-tabular text-3xl font-semibold tracking-[-0.02em] text-[#0F766E]">
                   {position ? position.inTransitInboundQuantity : "—"}
                 </p>
                 <p className="text-xs text-[#334155]">
@@ -704,14 +704,14 @@ export function BatchDetailClient({
           {/* Batch Transaction Ledger */}
           <Card>
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <History className="size-4 text-[#1E40AF]" aria-hidden="true" />
-                <div>
+              <div className="flex min-w-0 items-center gap-2">
+                <History className="size-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                <div className="min-w-0">
                   <CardTitle>Batch Transaction History (Ledger)</CardTitle>
-                  <CardDescription>
+                  <CardDescription className="break-words">
                     Chronological immutable ledger entries for batch{" "}
                     <span className="mb-mono">{batch.batchNumber}</span> from{" "}
-                    <code className="mb-mono">
+                    <code className="mb-mono break-all">
                       GET /api/v1/facilities/{facility?.code ?? "..."}/ledger
                     </code>
                   </CardDescription>

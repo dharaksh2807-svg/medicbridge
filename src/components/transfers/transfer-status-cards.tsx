@@ -136,7 +136,7 @@ export function TransferLifecycleStepper({
                 className={cn(
                   "rounded-lg border p-3 transition-colors",
                   isComplete && "border-[#BBF7D0] bg-[#F0FDF4]",
-                  isCurrent && "border-[#2563EB] bg-[#EFF6FF]",
+                  isCurrent && "border-[#0F766E] bg-[#F0FDFA]",
                   !isComplete &&
                     !isCurrent &&
                     "border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]",
@@ -149,7 +149,7 @@ export function TransferLifecycleStepper({
                       isComplete
                         ? "text-[#166534]"
                         : isCurrent
-                          ? "text-[#1E40AF]"
+                          ? "text-[#0F766E]"
                           : "text-[#475569]",
                     )}
                   >
@@ -162,7 +162,7 @@ export function TransferLifecycleStepper({
                     />
                   ) : isCurrent ? (
                     <Clock
-                      className="size-4 shrink-0 text-[#2563EB]"
+                      className="size-4 shrink-0 text-[#0F766E]"
                       aria-hidden="true"
                     />
                   ) : null}
@@ -248,7 +248,7 @@ export function ThreeAxisStatusStrip({
         <CardContent className="space-y-2.5 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
-              <Truck className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+              <Truck className="size-3.5 text-[#0F766E]" aria-hidden="true" />
               Dispatch Status
             </span>
             <StatusBadge tone={dispatch.tone} label={dispatch.label} compact />
@@ -363,7 +363,7 @@ export function RejectionReasonBanner({
           <button
             type="button"
             onClick={onInspectTimeline}
-            className="shrink-0 rounded-md border border-[#FECACA] bg-white px-3 py-1.5 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="shrink-0 rounded-md border border-[#FECACA] bg-white px-3 py-1.5 text-xs font-medium text-[#991B1B] hover:bg-[#FEF2F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             Jump to Approval Timeline
           </button>
@@ -454,7 +454,7 @@ export function PartialDeliveryBanner({
           <button
             type="button"
             onClick={onRecordRemainingReceipt}
-            className="shrink-0 rounded-md bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="shrink-0 rounded-md bg-[#0F766E] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             Record Remaining Receipt
           </button>
@@ -605,7 +605,7 @@ export function SlaAndCostCard({
         <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
-              <Banknote className="size-4 text-[#1E40AF]" aria-hidden="true" />
+              <Banknote className="size-4 text-[#0F766E]" aria-hidden="true" />
               Transportation Cost Snapshot
             </span>
             <span className="rounded bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-[#075985] border border-[#BAE6FD]">

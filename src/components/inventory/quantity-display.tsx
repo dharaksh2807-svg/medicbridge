@@ -544,12 +544,12 @@ export function FacilityScopeSelectBar({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div className={cn("flex min-w-0 max-w-full flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2", className)}>
       <label
         htmlFor={id}
         className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
       >
-        <Building2 className="size-3.5 text-[#1E40AF]" aria-hidden="true" />
+        <Building2 className="size-3.5 text-[#0F766E]" aria-hidden="true" />
         <span>{label}</span>
       </label>
       <select
@@ -560,7 +560,7 @@ export function FacilityScopeSelectBar({
           const val = event.target.value;
           onSelectFacility(val ? val : null);
         }}
-        className="h-9 min-w-[220px] max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+        className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto sm:min-w-[220px]"
       >
         {allowAll ? <option value="">{allLabel}</option> : null}
         {facilities.map((facility) => (

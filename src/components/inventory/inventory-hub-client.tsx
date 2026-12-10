@@ -756,16 +756,16 @@ export function InventoryHubClient({
         sortValue: (r) => r.medicine?.genericName ?? r.medicineId,
         renderCell: (r) => (
           <div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               {r.medicine ? (
-                <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+                <span className="mb-mono shrink-0 whitespace-nowrap text-xs font-semibold text-[#0F766E]">
                   {r.medicine.canonicalCode}
                 </span>
               ) : null}
               <Link
                 href={withShellParams(`/medicines/${r.medicineId}`)}
                 onClick={(e) => e.stopPropagation()}
-                className="font-semibold text-[#0F172A] hover:text-[#1E40AF] hover:underline"
+                className="font-semibold text-[#0F172A] hover:text-[#0F766E] hover:underline"
               >
                 {r.medicine?.genericName ?? r.medicineId}
               </Link>
@@ -921,7 +921,7 @@ export function InventoryHubClient({
             <Link
               href={withShellParams(`/medicines/${b.medicineId}`)}
               onClick={(e) => e.stopPropagation()}
-              className="font-medium text-[#0F172A] hover:text-[#1E40AF] hover:underline"
+              className="font-medium text-[#0F172A] hover:text-[#0F766E] hover:underline"
             >
               {b.medicine?.genericName ?? b.medicineId}
             </Link>
@@ -1066,13 +1066,13 @@ export function InventoryHubClient({
           <div className="space-y-0.5">
             <Link
               href={withShellParams(`/medicines/${e.medicineId}`)}
-              className="block text-xs font-semibold text-[#0F172A] hover:text-[#1E40AF] hover:underline"
+              className="block text-xs font-semibold text-[#0F172A] hover:text-[#0F766E] hover:underline"
             >
               {e.medicine?.genericName ?? `Med ${e.medicineId.slice(0, 8)}…`}
             </Link>
             <Link
               href={withShellParams(`/inventory/batches/${e.batchId}`)}
-              className="mb-mono inline-block text-[11px] font-medium text-[#1E40AF] hover:underline"
+              className="mb-mono inline-block text-[11px] font-medium text-[#0F766E] hover:underline"
             >
               {e.batchNumber ?? `Batch ${e.batchId.slice(0, 8)}…`}
             </Link>
@@ -1259,7 +1259,7 @@ export function InventoryHubClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 border-t border-[#F1F5F9] pt-3">
-            <div className="relative min-w-[220px] flex-1 max-w-sm">
+            <div className="relative w-full min-w-0 flex-1 sm:min-w-[220px] sm:max-w-sm">
               <Search
                 className="pointer-events-none absolute top-2.5 left-3 size-4 text-[#64748B]"
                 aria-hidden="true"
@@ -1271,14 +1271,14 @@ export function InventoryHubClient({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search medicine, batch number, reason..."
                 aria-label="Search inventory and batches"
-                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white pr-3 pl-9 text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               />
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto">
               <label
                 htmlFor="inventory-category-filter"
-                className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
+                className="shrink-0 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
               >
                 Category
               </label>
@@ -1286,7 +1286,7 @@ export function InventoryHubClient({
                 id="inventory-category-filter"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="h-9 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full min-w-0 rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -1296,10 +1296,10 @@ export function InventoryHubClient({
               </select>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto">
               <label
                 htmlFor="inventory-medicine-filter"
-                className="text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
+                className="shrink-0 text-xs font-semibold uppercase tracking-[0.04em] text-[#475569]"
               >
                 Medicine
               </label>
@@ -1310,7 +1310,7 @@ export function InventoryHubClient({
                   setSelectedMedicineId(e.target.value);
                   setLedgerPage(1);
                 }}
-                className="h-9 max-w-[260px] rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-9 w-full min-w-0 max-w-full rounded-md border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:w-auto sm:max-w-[240px]"
               >
                 <option value="">All Medicines</option>
                 {medicines.map((m) => (
@@ -1337,7 +1337,7 @@ export function InventoryHubClient({
           <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
             Stocked SKUs ({effectiveFacility?.code ?? "—"})
           </p>
-          <p className="mb-tabular mt-1 text-2xl font-bold text-[#0F172A]">
+          <p className="mb-tabular mt-1 text-2xl font-semibold tracking-[-0.02em] text-[#0F172A]">
             {positions.length}
           </p>
           <p className="text-xs text-[#64748B]">
@@ -1346,10 +1346,10 @@ export function InventoryHubClient({
         </Card>
 
         <Card className="p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#075985]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
             SKUs with Reservations
           </p>
-          <p className="mb-tabular mt-1 text-2xl font-bold text-[#075985]">
+          <p className="mb-tabular mt-1 text-2xl font-semibold tracking-[-0.02em] text-[#0F766E]">
             {reservedSkuCount}
           </p>
           <p className="text-xs text-[#64748B]">
@@ -1358,10 +1358,10 @@ export function InventoryHubClient({
         </Card>
 
         <Card className="p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9A3412]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
             SKUs with Blocked / Expired Stock
           </p>
-          <p className="mb-tabular mt-1 text-2xl font-bold text-[#9A3412]">
+          <p className="mb-tabular mt-1 text-2xl font-semibold tracking-[-0.02em] text-[#9A3412]">
             {blockedSkuCount}
           </p>
           <p className="text-xs text-[#64748B]">
@@ -1369,14 +1369,14 @@ export function InventoryHubClient({
           </p>
         </Card>
 
-        <Card className="border-[#BAE6FD] bg-[#F0F9FF]/45 p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#075985]">
+        <Card className="p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
             SKUs with Incoming / In-Transit
           </p>
-          <p className="mb-tabular mt-1 text-2xl font-bold text-[#075985]">
+          <p className="mb-tabular mt-1 text-2xl font-semibold tracking-[-0.02em] text-[#0F766E]">
             {incomingSkuCount}
           </p>
-          <p className="text-xs text-[#075985]/80">
+          <p className="text-xs text-[#64748B]">
             Projected inbound only · Not on-hand
           </p>
         </Card>
@@ -1394,7 +1394,7 @@ export function InventoryHubClient({
           aria-selected={activeTab === "positions"}
           onClick={() => setActiveTab("positions")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+            "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
             activeTab === "positions"
               ? "bg-[#0F172A] text-white"
               : "border border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
@@ -1410,7 +1410,7 @@ export function InventoryHubClient({
           aria-selected={activeTab === "batches"}
           onClick={() => setActiveTab("batches")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+            "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
             activeTab === "batches"
               ? "bg-[#0F172A] text-white"
               : "border border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
@@ -1426,7 +1426,7 @@ export function InventoryHubClient({
           aria-selected={activeTab === "ledger"}
           onClick={() => setActiveTab("ledger")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+            "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
             activeTab === "ledger"
               ? "bg-[#0F172A] text-white"
               : "border border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
@@ -1466,7 +1466,7 @@ export function InventoryHubClient({
             <div className="space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="mb-mono text-xs font-semibold text-[#1E40AF]">
+                  <span className="mb-mono text-xs font-semibold text-[#0F766E]">
                     {r.medicine?.canonicalCode}
                   </span>
                   <p className="text-sm font-semibold text-[#0F172A]">
@@ -1516,7 +1516,7 @@ export function InventoryHubClient({
                   aria-pressed={active}
                   onClick={() => setBatchStatusFilter(st)}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+                    "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]",
                     active
                       ? "border-[#0F172A] bg-[#0F172A] text-white"
                       : "border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F1F5F9]",
@@ -1603,7 +1603,7 @@ export function InventoryHubClient({
                       );
                       setLedgerPage(1);
                     }}
-                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-8 rounded-md border border-[#CBD5E1] bg-white px-2 text-xs font-medium text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                   >
                     {LEDGER_EVENT_FILTERS.map((evt) => (
                       <option key={evt} value={evt}>

@@ -120,9 +120,9 @@ export function CandidateComparisonTable({
       return <ArrowUpDown className="size-3.5 text-[#94A3B8]" aria-hidden="true" />;
     }
     return sortDir === "asc" ? (
-      <ArrowUp className="size-3.5 text-[#2563EB]" aria-hidden="true" />
+      <ArrowUp className="size-3.5 text-[#0F766E]" aria-hidden="true" />
     ) : (
-      <ArrowDown className="size-3.5 text-[#2563EB]" aria-hidden="true" />
+      <ArrowDown className="size-3.5 text-[#0F766E]" aria-hidden="true" />
     );
   }
 
@@ -198,7 +198,7 @@ export function CandidateComparisonTable({
                         <button
                           type="button"
                           onClick={() => toggleVisualSort("road_distance")}
-                          className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.04em] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.04em] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                         >
                           <span>Distance</span>
                           {renderSortIcon("road_distance")}
@@ -208,7 +208,7 @@ export function CandidateComparisonTable({
                         <button
                           type="button"
                           onClick={() => toggleVisualSort("eta")}
-                          className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.04em] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.04em] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                         >
                           <span>ETA &amp; Margin</span>
                           {renderSortIcon("eta")}
@@ -218,7 +218,7 @@ export function CandidateComparisonTable({
                         <button
                           type="button"
                           onClick={() => toggleVisualSort("total_cost")}
-                          className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.04em] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                          className="inline-flex items-center gap-1 font-semibold uppercase tracking-[0.04em] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                         >
                           <span>Cost (INR)</span>
                           {renderSortIcon("total_cost")}
@@ -246,7 +246,7 @@ export function CandidateComparisonTable({
                           className={cn(
                             "align-top transition-colors",
                             isSelected
-                              ? "bg-[#EFF6FF]"
+                              ? "bg-[#F0FDFA]"
                               : candidate.feasible
                                 ? "hover:bg-[#F8FAFC]"
                                 : "bg-[#FEF2F2]/35",
@@ -359,7 +359,7 @@ export function CandidateComparisonTable({
                                     className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1"
                                   >
                                     <div className="flex items-center justify-between gap-2">
-                                      <span className="mb-mono font-semibold text-[#1E40AF]">
+                                      <span className="mb-mono font-semibold text-[#0F766E]">
                                         {b.batchNumber}
                                       </span>
                                       <span className="mb-tabular font-semibold text-[#0F172A]">
@@ -542,7 +542,7 @@ export function CandidateComparisonTable({
                       className={cn(
                         "space-y-2.5 rounded-lg border p-3.5 text-xs",
                         isSelected
-                          ? "border-[#2563EB] bg-[#EFF6FF]/60"
+                          ? "border-[#0F766E] bg-[#F0FDFA]/60"
                           : candidate.feasible
                             ? "border-[#E2E8F0] bg-white"
                             : "border-[#FECACA] bg-[#FEF2F2]/40",

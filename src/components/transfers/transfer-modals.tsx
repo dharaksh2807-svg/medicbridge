@@ -98,7 +98,7 @@ function ModalShell({
             disabled={disabled}
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="rounded-md p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -165,7 +165,7 @@ export function SubmitProposalModal({
     <ModalShell
       title={`Submit ${record.transfer.code} for Approval`}
       subtitle="Moves transfer from PROPOSED to PENDING_APPROVAL without reserving stock yet."
-      icon={<CheckCircle2 className="size-5 text-[#2563EB]" aria-hidden="true" />}
+      icon={<CheckCircle2 className="size-5 text-[#0F766E]" aria-hidden="true" />}
       onClose={onClose}
       disabled={submitting}
     >
@@ -321,7 +321,7 @@ export function ApproveTransferModal({
               setApprovedQuantity(Math.floor(Number(e.target.value)));
               setIdempotencyKey(createTransferIdempotencyKey("trf-approve"));
             }}
-            className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="mb-tabular h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           />
           <p className="text-[11px] text-[#64748B]">
             Must be between 1 and proposed quantity ({maxQty}).
@@ -355,7 +355,7 @@ export function ApproveTransferModal({
               setIdempotencyKey(createTransferIdempotencyKey("trf-approve"));
             }}
             placeholder="Optional operational instructions for donor dispatch team..."
-            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           />
         </div>
 
@@ -467,7 +467,7 @@ export function RejectTransferModal({
               setCategory(e.target.value);
               setIdempotencyKey(createTransferIdempotencyKey("trf-reject"));
             }}
-            className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             {REJECTION_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -495,7 +495,7 @@ export function RejectTransferModal({
               setIdempotencyKey(createTransferIdempotencyKey("trf-reject"));
             }}
             placeholder="Explain why this transfer proposal is being declined..."
-            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           />
           {reasonInvalid ? (
             <p className="text-[11px] text-[#64748B]">
@@ -603,7 +603,7 @@ export function DispatchTransferModal({
     <ModalShell
       title={`Record Dispatch Handoff · ${record.transfer.code}`}
       subtitle="Consumes reserved FEFO batch allocations and writes donor TRANSFER_OUT / DISPATCH ledger entries."
-      icon={<Truck className="size-5 text-[#1E40AF]" aria-hidden="true" />}
+      icon={<Truck className="size-5 text-[#0F766E]" aria-hidden="true" />}
       onClose={onClose}
       disabled={submitting}
     >
@@ -673,7 +673,7 @@ export function DispatchTransferModal({
               setIdempotencyKey(createTransferIdempotencyKey("trf-dispatch"));
             }}
             placeholder="Courier / vehicle seal / cold-chain verification note..."
-            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           />
         </div>
 
@@ -939,7 +939,7 @@ export function ReceiveTransferModal({
                             createTransferIdempotencyKey("trf-receive"),
                           );
                         }}
-                        className="mb-tabular mt-1 h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        className="mb-tabular mt-1 h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                       />
                     </div>
                     <div>
@@ -973,7 +973,7 @@ export function ReceiveTransferModal({
                             createTransferIdempotencyKey("trf-receive"),
                           );
                         }}
-                        className="mb-tabular mt-1 h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                        className="mb-tabular mt-1 h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                       />
                     </div>
                   </div>
@@ -1028,7 +1028,7 @@ export function ReceiveTransferModal({
               setReason(e.target.value);
               setIdempotencyKey(createTransferIdempotencyKey("trf-receive"));
             }}
-            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           />
         </div>
 
@@ -1186,7 +1186,7 @@ export function CancelOrExceptionModal({
                 ? "Explain why this pre-dispatch transfer is being cancelled..."
                 : "Document missing/short-shipped units before closing as EXCEPTION..."
             }
-            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           />
         </div>
 

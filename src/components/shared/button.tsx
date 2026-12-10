@@ -7,24 +7,24 @@ import { Loader2 } from "lucide-react";
 import { cn } from "./utils";
 
 export const sharedButtonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF]",
+          "bg-[#0F766E] text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:bg-[#115E59] active:bg-[#134E4A]",
         primary:
-          "bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF]",
-        navy: "bg-[#0F172A] text-white hover:bg-[#1E293B]",
+          "bg-[#0F766E] text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:bg-[#115E59] active:bg-[#134E4A]",
+        navy: "bg-[#0F172A] text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:bg-[#1E293B]",
         destructive:
-          "bg-[#991B1B] text-white hover:bg-[#7F1D1D] focus-visible:ring-[#991B1B]",
+          "bg-[#991B1B] text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] hover:bg-[#7F1D1D] focus-visible:ring-[#991B1B]",
         outline:
-          "border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F1F5F9] hover:border-[#94A3B8]",
+          "border border-[#CBD5E1] bg-white text-[#0F172A] shadow-[0_1px_1px_rgba(15,23,42,0.03)] hover:bg-[#F8FAFC] hover:border-[#94A3B8]",
         secondary:
           "border border-[#E2E8F0] bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0]",
         ghost:
-          "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
-        link: "text-[#2563EB] underline-offset-4 hover:underline",
+          "text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0F172A]",
+        link: "text-[#0F766E] underline-offset-4 hover:underline",
       },
       size: {
         xs: "h-7 gap-1 rounded px-2 text-xs [&_svg:not([class*='size-'])]:size-3.5",

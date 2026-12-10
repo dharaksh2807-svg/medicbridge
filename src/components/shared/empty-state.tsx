@@ -18,8 +18,8 @@ const VARIANT_CONFIG: Record<
 > = {
   default: {
     icon: Inbox,
-    containerClass: "border-[#E2E8F0] bg-white",
-    iconWrapperClass: "border-[#E2E8F0] bg-[#F1F5F9]",
+    containerClass: "border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
+    iconWrapperClass: "border-[#E2E8F0] bg-[#F8FAFC]",
     iconClass: "text-[#475569]",
     defaultTitle: "No records available",
     defaultDescription:
@@ -27,8 +27,8 @@ const VARIANT_CONFIG: Record<
   },
   filtered: {
     icon: FilterX,
-    containerClass: "border-[#E2E8F0] bg-white",
-    iconWrapperClass: "border-[#E2E8F0] bg-[#F1F5F9]",
+    containerClass: "border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]",
+    iconWrapperClass: "border-[#E2E8F0] bg-[#F8FAFC]",
     iconClass: "text-[#475569]",
     defaultTitle: "No records match active filters",
     defaultDescription:
@@ -36,7 +36,7 @@ const VARIANT_CONFIG: Record<
   },
   healthy: {
     icon: CheckCircle2,
-    containerClass: "border-[#BBF7D0] bg-[#F0FDF4]",
+    containerClass: "border-[#BBF7D0] bg-[#F0FDF4]/60",
     iconWrapperClass: "border-[#BBF7D0] bg-white",
     iconClass: "text-[#166534]",
     defaultTitle: "All monitored thresholds are healthy",
@@ -45,9 +45,9 @@ const VARIANT_CONFIG: Record<
   },
   unseeded: {
     icon: Database,
-    containerClass: "border-[#BAE6FD] bg-[#F0F9FF]",
-    iconWrapperClass: "border-[#BAE6FD] bg-white",
-    iconClass: "text-[#075985]",
+    containerClass: "border-[#99F6E4] bg-[#F0FDFA]/70",
+    iconWrapperClass: "border-[#99F6E4] bg-white",
+    iconClass: "text-[#0F766E]",
     defaultTitle: "Synthetic dataset not yet initialized",
     defaultDescription:
       "Ask an administrator to configure facilities or initialize the synthetic demonstration seed.",
@@ -93,11 +93,11 @@ export function EmptyState({
     >
       <div
         className={cn(
-          "flex size-12 items-center justify-center rounded-full border",
+          "flex size-11 items-center justify-center rounded-lg border",
           cfg.iconWrapperClass,
         )}
       >
-        <Icon className={cn("size-6", cfg.iconClass)} aria-hidden="true" />
+        <Icon className={cn("size-5", cfg.iconClass)} aria-hidden="true" />
       </div>
       <Heading className="mt-4 text-[15px] font-semibold text-[#0F172A]">
         {title ?? cfg.defaultTitle}

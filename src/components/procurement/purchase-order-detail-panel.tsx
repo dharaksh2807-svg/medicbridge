@@ -430,7 +430,7 @@ export function PurchaseOrderDetailPanel({
                   className={cn(
                     "rounded-lg border p-3 transition-colors",
                     state === "current"
-                      ? "border-[#2563EB] bg-[#EFF6FF]/60"
+                      ? "border-[#0F766E] bg-[#F0FDFA]/60"
                       : state === "done"
                         ? "border-[#BBF7D0] bg-[#F0FDF4]/60"
                         : "border-[#E2E8F0] bg-[#F8FAFC]",
@@ -441,7 +441,7 @@ export function PurchaseOrderDetailPanel({
                       className={cn(
                         "flex items-center gap-1.5 text-xs font-semibold",
                         state === "current"
-                          ? "text-[#1E40AF]"
+                          ? "text-[#0F766E]"
                           : state === "done"
                             ? "text-[#166534]"
                             : "text-[#64748B]",
@@ -485,7 +485,7 @@ export function PurchaseOrderDetailPanel({
                 Supplier Lead Time
               </p>
               <p className="mb-tabular mt-1 flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
-                <Clock className="size-4 text-[#2563EB]" aria-hidden="true" />
+                <Clock className="size-4 text-[#0F766E]" aria-hidden="true" />
                 <span>
                   {view.supplier ? `${view.supplier.leadTimeDays} days` : "Unknown"}
                 </span>
@@ -594,7 +594,7 @@ export function PurchaseOrderDetailPanel({
         <Card>
           <CardHeader className="py-3.5">
             <div className="flex items-center gap-2">
-              <Building2 className="size-4 text-[#1E40AF]" aria-hidden="true" />
+              <Building2 className="size-4 text-[#0F766E]" aria-hidden="true" />
               <div>
                 <CardTitle className="text-sm">
                   Facility Replenishment & Inbound Context
@@ -723,7 +723,7 @@ export function PurchaseOrderDetailPanel({
           >
             <div className="flex items-start gap-2.5">
               <CheckCircle2
-                className="mt-0.5 size-5 shrink-0 text-[#2563EB]"
+                className="mt-0.5 size-5 shrink-0 text-[#0F766E]"
                 aria-hidden="true"
               />
               <div>
@@ -773,7 +773,7 @@ export function PurchaseOrderDetailPanel({
                                   },
                                 }))
                               }
-                              className="size-4 accent-[#2563EB]"
+                              className="size-4 accent-[#0F766E]"
                             />
                             <span>
                               {line.medicine?.displayName ?? line.medicineId}

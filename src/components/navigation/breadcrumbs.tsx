@@ -81,7 +81,7 @@ export function Breadcrumbs({
           <Link
             href={withShellParams("/dashboard")}
             aria-label="Operational Dashboard Home"
-            className="inline-flex size-7 items-center justify-center rounded-md text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="inline-flex size-7 items-center justify-center rounded-md text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
           >
             <Home className="size-3.5" aria-hidden="true" />
           </Link>
@@ -109,7 +109,7 @@ export function Breadcrumbs({
               {item.href && !isLast ? (
                 <Link
                   href={withShellParams(item.href)}
-                  className="max-w-[160px] truncate rounded px-1.5 py-0.5 font-medium text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] sm:max-w-[240px]"
+                  className="max-w-[140px] truncate rounded px-1.5 py-0.5 font-medium text-[#475569] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:max-w-[220px] xl:max-w-[280px]"
                 >
                   {item.label}
                 </Link>
@@ -117,7 +117,7 @@ export function Breadcrumbs({
                 <span
                   aria-current={isLast ? "page" : undefined}
                   className={cn(
-                    "max-w-[190px] truncate px-1 sm:max-w-[320px]",
+                    "max-w-[170px] truncate px-1 sm:max-w-[260px] lg:max-w-[340px] xl:max-w-[420px]",
                     isLast
                       ? "font-semibold text-[#0F172A]"
                       : "font-medium text-[#64748B]",
